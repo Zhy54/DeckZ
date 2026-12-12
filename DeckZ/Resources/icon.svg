@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" role="img" aria-label="DeckZ">
+  <defs>
+    <linearGradient id="rear" x2=".9" y2=".7">
+      <stop stop-color="#9af6ff"/><stop offset="1" stop-color="#37cadc"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".14" y1="0" x2=".85" y2="1">
+      <stop stop-color="#413084"/><stop offset=".48" stop-color="#211958"/><stop offset="1" stop-color="#121439"/>
+    </linearGradient>
+    <linearGradient id="ink" x1=".1" y1=".15" x2=".78" y2=".92">
+      <stop stop-color="#fff"/><stop offset=".5" stop-color="#e7dbff"/><stop offset="1" stop-color="#aa8bff"/>
+    </linearGradient>
+  </defs>
+  <rect x="31" y="17" width="199" height="196" rx="46" fill="url(#rear)" transform="rotate(10 130 115)"/>
+  <rect x="20" y="28" width="201" height="198" rx="45" fill="#9975ff" transform="rotate(4 120 127)"/>
+  <rect x="10" y="42" width="204" height="202" rx="46" fill="url(#face)" stroke="#afa0ff" stroke-width="2"/>
+  <path fill="url(#ink)" d="M54 92 Q54 84 62 84 H163 Q172 84 172 93 V108 L96 174 H131 L112 201 H57 Q49 201 49 193 V177 L126 111 H54Z"/>
+  <path fill="#67f1ed" d="M143 169 Q143 163 149 166 L175 182 Q181 186 175 190 L149 206 Q143 209 143 203Z"/>
+</svg>

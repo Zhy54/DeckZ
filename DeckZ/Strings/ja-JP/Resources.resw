@@ -1,0 +1,686 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+ <xsd:element name="metadata">
+ <xsd:complexType>
+    <xsd:sequence>
+       <xsd:element name="value" type="xsd:string" minOccurs="0" />
+         </xsd:sequence>
+        <xsd:attribute name="name" use="required" type="xsd:string" />
+            <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+  <xsd:attribute ref="xml:space" />
+   </xsd:complexType>
+   </xsd:element>
+          <xsd:element name="assembly">
+    <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+          <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+   <xsd:element name="data">
+        <xsd:complexType>
+            <xsd:sequence>
+      <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+     <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+       </xsd:sequence>
+        <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+  <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+ </xsd:complexType>
+          </xsd:element>
+   <xsd:element name="resheader">
+          <xsd:complexType>
+        <xsd:sequence>
+     <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+     </xsd:sequence>
+   <xsd:attribute name="name" type="xsd:string" use="required" />
+  </xsd:complexType>
+          </xsd:element>
+    </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Main Window -->
+  <data name="AppTitle" xml:space="preserve">
+    <value>DeckZ - Windows用モダンアプリランチャー</value>
+  </data>
+  <data name="TrayTooltip" xml:space="preserve">
+    <value>DeckZ - ダブルクリックで開く</value>
+  </data>
+  <data name="TrayMenuOpen" xml:space="preserve">
+    <value>DeckZを開く</value>
+  </data>
+  <data name="TrayMenuExit" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>DeckZのすべてを検索</value>
+  </data>
+  <data name="AddFileButton" xml:space="preserve">
+    <value>ファイル追加</value>
+  </data>
+  <data name="AddFolderButton" xml:space="preserve">
+    <value>フォルダ追加</value>
+  </data>
+  <data name="AddWebsiteButton" xml:space="preserve">
+    <value>サイト追加</value>
+  </data>
+  <data name="EmptyNoticeTitle" xml:space="preserve">
+    <value>何もありません。</value>
+  </data>
+  <data name="EmptyNoticeMessage" xml:space="preserve">
+    <value>アイテムを追加するには、上のボタンをクリックするか、このウィンドウにドラッグしてください。</value>
+  </data>
+  <data name="LoadingMessage" xml:space="preserve">
+    <value>アイテムを読み込んでいます。お待ちください...</value>
+  </data>
+  <data name="LoadingWarning" xml:space="preserve">
+    <value>DeckZを閉じないでください。</value>
+  </data>
+  
+  <!-- Tab Context Menu -->
+  <data name="TabRename" xml:space="preserve">
+    <value>名前を変更</value>
+  </data>
+  <data name="TabChangeColor" xml:space="preserve">
+    <value>色を変更</value>
+  </data>
+  <data name="TabDelete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="TabRenameTitle" xml:space="preserve">
+    <value>タブ名を変更</value>
+  </data>
+  <data name="TabRenamePlaceholder" xml:space="preserve">
+ <value>タブ名を入力</value>
+  </data>
+  <data name="TabDeleteTitle" xml:space="preserve">
+    <value>タブの削除確認</value>
+  </data>
+  <data name="TabDeleteMessage" xml:space="preserve">
+    <value>このタブを削除しますか？</value>
+  </data>
+<data name="TabDeleteWithItemsMessage" xml:space="preserve">
+    <value>このタブには{0}個のアイテムがあります。&#10;タブを削除すると、すべてのアイテムも削除されます。&#10;&#10;本当に削除しますか？</value>
+  </data>
+  <data name="TabCannotDeleteTitle" xml:space="preserve">
+    <value>削除できません</value>
+  </data>
+  <data name="TabCannotDeleteMessage" xml:space="preserve">
+ <value>最後のタブは削除できません。</value>
+  </data>
+  <data name="DefaultTabName" xml:space="preserve">
+    <value>ホーム</value>
+  </data>
+  <data name="NewTabName" xml:space="preserve">
+    <value>新しいタブ {0}</value>
+  </data>
+  
+  <!-- Tab Colors -->
+  <data name="ColorDefault" xml:space="preserve">
+    <value>既定</value>
+  </data>
+  <data name="ColorRed" xml:space="preserve">
+    <value>赤</value>
+  </data>
+  <data name="ColorOrange" xml:space="preserve">
+    <value>オレンジ</value>
+  </data>
+  <data name="ColorYellow" xml:space="preserve">
+    <value>黄</value>
+  </data>
+  <data name="ColorGreen" xml:space="preserve">
+    <value>緑</value>
+  </data>
+  <data name="ColorBlue" xml:space="preserve">
+    <value>青</value>
+  </data>
+  <data name="ColorIndigo" xml:space="preserve">
+    <value>藍</value>
+  </data>
+  <data name="ColorPurple" xml:space="preserve">
+    <value>紫</value>
+  </data>
+  <data name="ColorPink" xml:space="preserve">
+    <value>ピンク</value>
+  </data>
+  <data name="ColorGray" xml:space="preserve">
+    <value>灰色</value>
+  </data>
+  
+  <!-- Common Buttons -->
+  <data name="ButtonOK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ButtonCancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="ButtonDelete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="ButtonClose" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  
+  <!-- Settings Window -->
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="SettingsSubtitle" xml:space="preserve">
+    <value>設定は変更されると自動的に保存されます。</value>
+  </data>
+  
+  <!-- Settings - General -->
+  <data name="SettingsFullscreenHeader" xml:space="preserve">
+    <value>全画面表示を有効にする</value>
+  </data>
+  <data name="SettingsFullscreenDescription" xml:space="preserve">
+    <value>DeckZを全画面モードで使用します。</value>
+  </data>
+  <data name="SettingsGridAlignmentHeader" xml:space="preserve">
+    <value>グリッド配置</value>
+  </data>
+  <data name="SettingsGridAlignmentDescription" xml:space="preserve">
+    <value>アイテムが表示されるグリッドの配置方法を選択します。</value>
+  </data>
+  <data name="SettingsKeepOpenOnLaunchHeader" xml:space="preserve">
+    <value>項目を開いた後もウィンドウを表示</value>
+  </data>
+  <data name="SettingsKeepOpenOnLaunchDescription" xml:space="preserve">
+    <value>アプリ、ファイル、フォルダー、Web サイトを開いた後も DeckZ ウィンドウを表示します。項目を中クリックすると、その時だけ設定が反転します。</value>
+  </data>
+  <data name="TooltipPinWindow" xml:space="preserve">
+    <value>ウィンドウを最前面に固定</value>
+  </data>
+  <data name="TooltipUnpinWindow" xml:space="preserve">
+    <value>最前面の固定を解除</value>
+  </data>
+  <data name="SettingsAlwaysOnTopHeader" xml:space="preserve">
+    <value>メインウィンドウを常に手前に表示</value>
+  </data>
+  <data name="SettingsAlwaysOnTopDescription" xml:space="preserve">
+    <value>複数の項目を続けて開けるように、DeckZ を他のウィンドウより手前に表示します。</value>
+  </data>
+  <data name="ContextMenu_OpenKeep" xml:space="preserve">
+    <value>開いて DeckZ を開いたままにする</value>
+  </data>
+  <data name="ContextMenu_OpenMinimize" xml:space="preserve">
+    <value>開いて DeckZ を最小化</value>
+  </data>
+  <data name="ContextMenu_OpenHide" xml:space="preserve">
+    <value>開いて DeckZ をトレイに格納</value>
+  </data>
+  <data name="SettingsKeepInTaskbarHeader" xml:space="preserve">
+    <value>タスクバーに常に表示</value>
+  </data>
+  <data name="SettingsKeepInTaskbarDescription" xml:space="preserve">
+    <value>ウィンドウを閉じるか非表示にすると、タスクバーに最小化します。終了するには通知領域のメニューから「終了」を選択してください。</value>
+  </data>
+  <data name="SettingsStartWithWindowsHeader" xml:space="preserve">
+    <value>Windowsと同時に起動</value>
+  </data>
+  <data name="SettingsStartWithWindowsDescription" xml:space="preserve">
+    <value>Windowsの起動時にDeckZを自動的に起動します。</value>
+  </data>
+  <data name="SettingsGlobalHotkeyHeader" xml:space="preserve">
+    <value>グローバルホットキー</value>
+  </data>
+  <data name="SettingsGlobalHotkeyDescription" xml:space="preserve">
+    <value>どこからでもホットキーを押してDeckZを表示/非表示。クリックして変更。</value>
+  </data>
+  <data name="SettingsLanguageHeader" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="HotkeyTooltip" xml:space="preserve">
+    <value>クリックしてホットキーを変更</value>
+  </data>
+  
+  <!-- Settings - Backup & Restore -->
+  <data name="SettingsBackupRestoreTitle" xml:space="preserve">
+    <value>バックアップと復元</value>
+  </data>
+  <data name="SettingsBackupRestoreSubtitle" xml:space="preserve">
+    <value>設定はユーザーごとに保存され、実行ファイルと一緒には移動しません。他のPCに設定を持っていくにはエクスポートしてください。</value>
+  </data>
+  <data name="SettingsExportHeader" xml:space="preserve">
+    <value>設定のエクスポート</value>
+  </data>
+  <data name="SettingsExportDescription" xml:space="preserve">
+    <value>設定、アイテム、タブを1つのファイルに保存します。</value>
+  </data>
+  <data name="SettingsExportButton" xml:space="preserve">
+    <value>エクスポート...</value>
+  </data>
+  <data name="SettingsImportHeader" xml:space="preserve">
+    <value>設定のインポート</value>
+  </data>
+  <data name="SettingsImportDescription" xml:space="preserve">
+    <value>エクスポートしたファイルから設定、アイテム、タブを復元します。復元後は再起動が必要です。</value>
+  </data>
+  <data name="SettingsImportButton" xml:space="preserve">
+    <value>インポート...</value>
+  </data>
+
+  <!-- Settings - Cache Management -->
+  <data name="SettingsCacheManagementTitle" xml:space="preserve">
+    <value>キャッシュ管理</value>
+  </data>
+  <data name="SettingsCacheManagementSubtitle" xml:space="preserve">
+    <value>ウェブサイトアイコンはこのPCにローカルにキャッシュされます。</value>
+  </data>
+  <data name="SettingsFaviconCacheHeader" xml:space="preserve">
+    <value>ファビコンキャッシュ</value>
+  </data>
+  <data name="SettingsFaviconCacheDescription" xml:space="preserve">
+    <value>キャッシュされたファビコンはUserCache\FaviconCache\フォルダに保存されます。</value>
+  </data>
+  <data name="SettingsCacheSizeCalculating" xml:space="preserve">
+  <value>キャッシュサイズ: 計算中...</value>
+  </data>
+  <data name="SettingsCacheSizeFormat" xml:space="preserve">
+    <value>キャッシュサイズ: {0}</value>
+  </data>
+  <data name="CacheSizeEmpty" xml:space="preserve">
+    <value>空</value>
+  </data>
+  <data name="SettingsClearCacheButton" xml:space="preserve">
+    <value>キャッシュをクリア</value>
+  </data>
+  <data name="SettingsCacheLocationHeader" xml:space="preserve">
+    <value>キャッシュの場所</value>
+  </data>
+  <data name="SettingsCacheLocationDescription" xml:space="preserve">
+    <value>キャッシュされたファビコンは、実行ファイルの場所に関係なくユーザーごとのフォルダに保存されます。</value>
+  </data>
+  <data name="SettingsOpenFolderButton" xml:space="preserve">
+    <value>フォルダを開く</value>
+  </data>
+  
+  <!-- Dialog Messages -->
+  <data name="DialogClearCacheTitle" xml:space="preserve">
+    <value>キャッシュをクリア</value>
+  </data>
+  <data name="DialogClearCacheContent" xml:space="preserve">
+    <value>キャッシュされたすべてのウェブサイトアイコンを削除しますか？必要に応じて再ダウンロードされます。</value>
+  </data>
+  <data name="DialogClearCacheConfirm" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="DialogSuccessTitle" xml:space="preserve">
+    <value>成功</value>
+  </data>
+  <data name="DialogCacheCleared" xml:space="preserve">
+    <value>キャッシュが正常にクリアされました！</value>
+  </data>
+  <data name="DialogExportSuccessContent" xml:space="preserve">
+    <value>設定をエクスポートしました。</value>
+  </data>
+  <data name="DialogExportErrorTitle" xml:space="preserve">
+    <value>エクスポートに失敗しました</value>
+  </data>
+  <data name="DialogImportConfirmTitle" xml:space="preserve">
+    <value>設定をインポートしますか？</value>
+  </data>
+  <data name="DialogImportConfirmContent" xml:space="preserve">
+    <value>現在の設定、アイテム、タブが上書きされます。続行しますか？</value>
+  </data>
+  <data name="ButtonImport" xml:space="preserve">
+    <value>インポート</value>
+  </data>
+  <data name="DialogImportSuccessTitle" xml:space="preserve">
+    <value>インポート完了</value>
+  </data>
+  <data name="DialogImportSuccessContent" xml:space="preserve">
+    <value>設定をインポートしました。変更を反映するにはDeckZを再起動してください。</value>
+  </data>
+  <data name="DialogImportErrorTitle" xml:space="preserve">
+    <value>インポートに失敗しました</value>
+  </data>
+  <data name="DialogHotkeyTitle" xml:space="preserve">
+    <value>グローバルホットキーを変更</value>
+  </data>
+  <data name="DialogHotkeySave" xml:space="preserve">
+  <value>保存</value>
+  </data>
+  <data name="DialogRestartTitle" xml:space="preserve">
+    <value>再起動が必要</value>
+  </data>
+  <data name="DialogRestartContent" xml:space="preserve">
+    <value>ホットキーの変更を適用するにはDeckZを再起動してください。</value>
+  </data>
+  <data name="HotkeyModifierLabel" xml:space="preserve">
+    <value>修飾キー:</value>
+  </data>
+  <data name="HotkeyKeyLabel" xml:space="preserve">
+    <value>キー:</value>
+  </data>
+  
+  <!-- Settings - About -->
+  <data name="SettingsAboutTitle" xml:space="preserve">
+    <value>について</value>
+  </data>
+  <data name="SettingsAboutHeader" xml:space="preserve">
+    <value>DeckZについて</value>
+  </data>
+  <data name="SettingsAboutDescription" xml:space="preserve">
+    <value>DeckZに関する情報を表示します。</value>
+  </data>
+  <data name="AboutSubtitle" xml:space="preserve">
+    <value>タブとグリッドをカスタマイズできる Windows ランチャー</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>バージョン:</value>
+  </data>
+  <data name="AboutForkBy" xml:space="preserve">
+    <value>メンテナー：</value>
+</data>
+  <data name="AboutBasedOn" xml:space="preserve">
+    <value>ベース:</value>
+  </data>
+  <data name="AboutGitHub" xml:space="preserve">
+    <value>GitHub:</value>
+  </data>
+<data name="AboutLicense" xml:space="preserve">
+  <value>ライセンス:</value>
+  </data>
+  <data name="AboutViewLicense" xml:space="preserve">
+  <value>MITライセンスを表示</value>
+  </data>
+  
+  <!-- Toggle Switch -->
+  <data name="ToggleSwitchOn" xml:space="preserve">
+    <value>はい</value>
+  </data>
+  <data name="ToggleSwitchOff" xml:space="preserve">
+    <value>いいえ</value>
+  </data>
+  
+  <!-- Grid Alignment Options -->
+  <data name="GridAlignmentLeft" xml:space="preserve">
+ <value>左</value>
+  </data>
+  <data name="GridAlignmentCenter" xml:space="preserve">
+    <value>中央</value>
+  </data>
+  <data name="GridAlignmentFixedColumns" xml:space="preserve">
+    <value>固定列（等余白）</value>
+  </data>
+  
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>言語</value>
+</data>
+  <data name="SettingsLanguageDescription" xml:space="preserve">
+  <value>お好みの言語を選択してください</value>
+  </data>
+  <data name="SettingsRestartRequired" xml:space="preserve">
+    <value>言語変更を適用するには再起動が必要です</value>
+  </data>
+  
+  <!-- Tooltips -->
+  <data name="TooltipSettings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="TooltipClose" xml:space="preserve">
+    <value>DeckZを閉じる</value>
+  </data>
+  
+  <!-- Drag and Drop -->
+  <data name="DragDropMessage" xml:space="preserve">
+    <value>ここにアイテムをドラッグ</value>
+  </data>
+  
+  <!-- Loading Dialog -->
+  <data name="LoadingTitle" xml:space="preserve">
+    <value>アイテムを読み込んでいます...</value>
+  </data>
+  <data name="LoadingSubtitle" xml:space="preserve">
+    <value>DeckZを閉じないでください。</value>
+  </data>
+
+  <data name="ContextMenu_OpenFile" xml:space="preserve">
+  <value>ファイルを開く</value>
+</data>
+<data name="ContextMenu_OpenFileLocation" xml:space="preserve">
+  <value>ファイルの場所を開く</value>
+</data>
+<data name="ContextMenu_RemoveFileFromGroup" xml:space="preserve">
+  <value>グループからファイルを削除</value>
+</data>
+<data name="ContextMenu_RemoveFileFromDeckZ" xml:space="preserve">
+  <value>DeckZからファイルを削除</value>
+</data>
+
+<data name="ContextMenu_OpenFolder" xml:space="preserve">
+  <value>フォルダを開く</value>
+</data>
+<data name="ContextMenu_OpenFolderLocation" xml:space="preserve">
+  <value>フォルダの場所を開く</value>
+</data>
+<data name="ContextMenu_RemoveFolderFromGroup" xml:space="preserve">
+  <value>グループからフォルダを削除</value>
+</data>
+<data name="ContextMenu_RemoveFolderFromDeckZ" xml:space="preserve">
+  <value>DeckZからフォルダを削除</value>
+</data>
+
+<data name="ContextMenu_OpenWebsite" xml:space="preserve">
+  <value>ウェブサイトを開く</value>
+</data>
+<data name="ContextMenu_RemoveWebsiteFromGroup" xml:space="preserve">
+  <value>グループからウェブサイトを削除</value>
+</data>
+<data name="ContextMenu_RemoveWebsiteFromDeckZ" xml:space="preserve">
+  <value>DeckZからウェブサイトを削除</value>
+</data>
+
+<data name="ContextMenu_RunAsAdmin" xml:space="preserve">
+  <value>管理者として実行を試みる</value>
+</data>
+<data name="ContextMenu_EditItem" xml:space="preserve">
+  <value>アイテムを編集</value>
+</data>
+
+<data name="EditItem_WindowTitle" xml:space="preserve">
+  <value>アイテムを編集</value>
+</data>
+
+<data name="EditItem_EditIconButton" xml:space="preserve">
+  <value>アイコンを編集</value>
+</data>
+
+<data name="EditItem_ResetIconButton" xml:space="preserve">
+  <value>アイコンをリセット</value>
+</data>
+
+<data name="EditItem_DisplayText" xml:space="preserve">
+  <value>表示テキスト:</value>
+</data>
+<data name="EditItem_DisplayTextTooltip" xml:space="preserve">
+  <value>DeckZで表示されるテキストです。クリック時に起動されるアイテムには影響しません。</value>
+</data>
+
+<data name="EditItem_Link" xml:space="preserve">
+  <value>リンク:</value>
+</data>
+<data name="EditItem_LinkTooltip" xml:space="preserve">
+  <value>実際に起動されるパスまたはURLです。通常は表示テキストと同じです。</value>
+</data>
+
+<data name="EditItem_LaunchArgs" xml:space="preserve">
+  <value>起動引数:</value>
+</data>
+
+<data name="EditItem_CloseButton" xml:space="preserve">
+  <value>閉じる</value>
+</data>
+
+<data name="EditItem_SaveButton" xml:space="preserve">
+  <value>保存して終了</value>
+</data>
+  <data name="EditItem_Description" xml:space="preserve">
+    <value>説明：</value>
+  </data>
+  <data name="EditItem_DescriptionHint" xml:space="preserve">
+    <value>マウスを重ねたときに表示します。空欄の場合はリンクを表示します。</value>
+  </data>
+  <data name="TileWidth" xml:space="preserve">
+    <value>タイル幅（1×）</value>
+  </data>
+  <data name="LabelFont" xml:space="preserve">
+    <value>項目名のフォント</value>
+  </data>
+  <data name="LabelSize" xml:space="preserve">
+    <value>項目名の文字サイズ</value>
+  </data>
+  <data name="DefaultLabelFont" xml:space="preserve">
+    <value>システム既定</value>
+  </data>
+  <data name="AddFileDialog_SelectLabel" xml:space="preserve">
+    <value>追加するファイルを選択：</value>
+  </data>
+  <data name="AddFileDialog_OpenButton" xml:space="preserve">
+    <value>ファイルを開く</value>
+  </data>
+  <data name="AddFileDialog_ListHelp" xml:space="preserve">
+    <value>選択したファイルが下の一覧に表示されます。追加後に並べ替えられます。</value>
+  </data>
+  <data name="AddFileDialog_EmptyList" xml:space="preserve">
+    <value>ファイルが選択されていません</value>
+  </data>
+  <data name="AddFolderDialog_SelectLabel" xml:space="preserve">
+    <value>追加するフォルダーを選択：</value>
+  </data>
+  <data name="AddFolderDialog_OpenButton" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="AddFolderDialog_ListHelp" xml:space="preserve">
+    <value>選択したフォルダーが下の一覧に表示されます。追加後に並べ替えられます。</value>
+  </data>
+  <data name="AddFolderDialog_EmptyList" xml:space="preserve">
+    <value>フォルダーが選択されていません</value>
+  </data>
+  <data name="AddWebsiteDialog_UrlLabel" xml:space="preserve">
+    <value>ウェブサイトの URL を入力してください：</value>
+  </data>
+  <data name="AddItemsDialog_RemoveTooltip" xml:space="preserve">
+    <value>DeckZ から削除</value>
+  </data>
+  <data name="LaunchArgumentsOptionalPlaceholder" xml:space="preserve">
+    <value>起動引数（省略可）</value>
+  </data>
+  <data name="EditItem_PathOrUrlPlaceholder" xml:space="preserve">
+    <value>パスまたは URL</value>
+  </data>
+  <data name="Group_CreateIndicator" xml:space="preserve">
+    <value>新しいグループを作成</value>
+  </data>
+  <data name="Group_AddItemIndicator" xml:space="preserve">
+    <value>グループに項目を追加</value>
+  </data>
+  <data name="Group_NameLabel" xml:space="preserve">
+    <value>グループ名：</value>
+  </data>
+  <data name="Group_RemoveFromDeckZ" xml:space="preserve">
+    <value>DeckZ からグループを削除</value>
+  </data>
+  <data name="LinkedFolder_UnlinkParent" xml:space="preserve">
+    <value>親フォルダーと DeckZ の連携を解除</value>
+  </data>
+  <data name="AddItemsError_Title" xml:space="preserve">
+    <value>項目の追加中にエラーが発生しました</value>
+  </data>
+  <data name="AddItemsError_Message" xml:space="preserve">
+    <value>次の項目を DeckZ に読み込めませんでした。ファイルまたはフォルダーが移動または削除された可能性があります。保存場所を確認してから、もう一度追加してください。</value>
+  </data>
+  <data name="DragDrop_AddToDeckZ" xml:space="preserve">
+    <value>DeckZ に追加</value>
+  </data>
+  <data name="Group_DefaultName" xml:space="preserve">
+    <value>新しいグループ</value>
+  </data>
+  <data name="IconScale_Tooltip" xml:space="preserve">
+    <value>アイコンの倍率</value>
+  </data>
+  <data name="IconScale_AdjustTooltip" xml:space="preserve">
+    <value>アイコンの倍率を調整</value>
+  </data>
+  <data name="IconScale_CurrentTooltip" xml:space="preserve">
+    <value>現在の倍率</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>エラー</value>
+  </data>
+  <data name="PathNotFound" xml:space="preserve">
+    <value>パスが見つかりません</value>
+  </data>
+  <data name="Search_OpenUrlError" xml:space="preserve">
+    <value>URL を開けませんでした：\n{query}\n\nエラー：{ex.Message}</value>
+  </data>
+  <data name="Search_OpenPathError" xml:space="preserve">
+    <value>開けませんでした：\n{query}\n\nエラー：{ex.Message}</value>
+  </data>
+  <data name="Search_PathNotFoundMessage" xml:space="preserve">
+    <value>指定されたパスが存在しません：\n{query}\n\nパスを確認してもう一度お試しください。</value>
+  </data>
+  <data name="Item_RunErrorTitle" xml:space="preserve">
+    <value>項目を実行できませんでした</value>
+  </data>
+  <data name="Item_RunErrorMessage" xml:space="preserve">
+    <value>管理者として実行する場合は、この項目が管理者権限での実行に対応しているか確認してください。また、ファイルやフォルダーが移動または削除されていないか確認してください。</value>
+  </data>
+  <data name="Item_OpenLocationErrorTitle" xml:space="preserve">
+    <value>保存場所を開けませんでした</value>
+  </data>
+  <data name="Item_OpenLocationErrorMessage" xml:space="preserve">
+    <value>ディスク上の保存場所を開けませんでした。ファイルやフォルダーが移動または削除されていないか確認するか、しばらくしてからもう一度お試しください。</value>
+  </data>
+  <data name="EditIcon_FileFilter" xml:space="preserve">
+    <value>画像ファイル|*.jpg;*.jpeg;*.png;*.tif;*.tiff;*.bmp;*.ico</value>
+  </data>
+  <data name="Backup_ExportFileFilter" xml:space="preserve">
+    <value>DeckZ の設定 (*.slauncherbackup)|*.slauncherbackup</value>
+  </data>
+  <data name="Backup_ImportFileFilter" xml:space="preserve">
+    <value>DeckZ の設定 (*.slauncherbackup)|*.slauncherbackup|すべてのファイル (*.*)|*.*</value>
+  </data>
+  <data name="Backup_InvalidFileMessage" xml:space="preserve">
+    <value>このファイルは有効な DeckZ 設定ファイルではありません。</value>
+  </data>
+  <data name="LinkedFolder_MissingSuffix" xml:space="preserve">
+    <value>（連携フォルダー）</value>
+  </data>
+  <data name="Legacy_DefaultTabName" xml:space="preserve">
+    <value>新しいタブ</value>
+  </data>
+  <data name="Legacy_NullTabNameFallback" xml:space="preserve">
+    <value>タブ {tabIndex + 1}</value>
+  </data>
+  <data name="AddFileDialog_Title" xml:space="preserve">
+    <value>ファイルを追加</value>
+  </data>
+  <data name="AddFolderDialog_Title" xml:space="preserve">
+    <value>フォルダーを追加</value>
+  </data>
+  <data name="AddWebsiteDialog_Confirm" xml:space="preserve">
+    <value>ウェブサイトを追加</value>
+  </data>
+</root>

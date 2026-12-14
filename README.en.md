@@ -1,42 +1,48 @@
 <img src="DeckZ/Resources/icon.png" width="96" alt="DeckZ">
 
-# DeckZ 1.0.0.1
+# DeckZ
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
 [Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.0.1/DeckZ-1.0.0.1-x64.zip) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
 
-A Windows launcher maintained by Zhy54. Pin the window, open several apps in a row and unpin it when you are done.
-
-## What's new in 1.0.0.1
-
-Resize the window and click Save beside the zoom slider. Save a second size, then click a number to switch between them without moving the window or changing the icon scale.
-
-- **Five size presets.** Save fills the first empty slot. Hold a number for about 0.4 seconds and drag it to move or swap presets. Right-click to lock or delete one. Free a slot before saving a sixth size.
-- **Two locks.** Lock a preset to prevent deletion or reordering. The padlock beside Save locks the window itself, disabling resizing, maximising, fullscreen changes and preset switching until you unlock it.
-- **Fixed columns.** Tiles can narrow slightly as another column fits. A small buffer keeps the column count from jumping back and forth when you reverse direction.
-- **Display.** Settings opens on the launcher's monitor. Inactive tabs are readable in dark mode. Settings cards and dropdowns have more room, the three Add buttons share a style and About uses the vector logo.
-- **Website icons.** Under Cache location, choose Change folder. Existing icons are copied into a dedicated `DeckZ.FaviconCache` subfolder. Originals stay in place. You can restore the default location. Clearing the cache removes top-level PNG files in the active cache folder, so keep personal images elsewhere.
-
-There's a hidden Easter egg, too.
-
-Upgrading from 1.0.0.0? Quit from the tray, extract the full ZIP into a new folder and launch DeckZ. It reads your existing profile. Check shortcuts and startup settings if the path changes.
+DeckZ is a Windows desktop launcher for apps, folders and websites. Organise shortcuts in tabs or find them with search. For example, put your editor, terminal and project folder on one tab to open them in quick succession.
 
 ## Origins
 
-[LauncherX](https://github.com/Apollo199999999/LauncherX) by Apollo199999999 provides the grid, search and groups. The direct upstream, [SLauncher](https://github.com/siriz/SLauncher) by SIRIZ, added coloured tabs and language switching. DeckZ continues my SLauncher-ChS branch as a separate MIT project.
+Zhy54 maintains DeckZ as an independent MIT-licensed project derived from [SLauncher-ChS](https://github.com/Zhy54/SLauncher-ChS). The grid, search and groups come from Apollo199999999’s [LauncherX](https://github.com/Apollo199999999/LauncherX). Coloured tabs and language switching come from SIRIZ’s [SLauncher](https://github.com/siriz/SLauncher).
 
-## Added in DeckZ
+## Features
 
-- Choose independently whether to minimise after launch and keep a taskbar button on close. Middle-click reverses the launch preference once. The context menu describes the alternative.
-- A filled grey pin beside Minimise means always on top. The setting persists. Starting with Windows is opt-in.
-- Keep left and centre alignment or fit whole columns with equal side margins. Adjust tile width (80–240, default 120), label font and size (10–24).
-- Add an optional tooltip description. Blank descriptions fall back to the link. Resize the editor to review wrapped links and launch arguments.
-- A second launch recalls the existing window.
+### Organising and launching
+
+- Use coloured tabs to separate activities and drag related items together to group them. Hover over an item to see its description or, if blank, its link. The resizable editor wraps long links and launch arguments.
+- Choose whether to minimise after launching an item and whether to keep a taskbar button when closing the window. Middle-click an item to reverse the minimise setting for one launch, or choose the corresponding action from its context menu.
+- Click the title bar pin to keep DeckZ on top. A filled grey pin means it is active. Launching DeckZ again brings back the existing window. Settings opens on the same monitor as the launcher.
+
+### Window sizes
+
+**Save up to five sizes.** Resize the window in normal mode and click Save beside the zoom slider. DeckZ fills the first empty slot. Click a number to restore the width and height without changing the window position or icon scale.
+
+- Hold a number for about 0.4 seconds and drag it to an empty slot to move it, or to another preset to swap them. Right-click to delete a preset. If all five slots are full, free one before saving.
+- Right-click a number and choose **Lock preset** to prevent deletion or reordering.
+- Click the padlock beside Save to lock the current window size. This disables resizing, maximising, fullscreen changes and switching presets. Click again to unlock.
+
+### Grid and labels
+
+Choose left alignment, centred alignment or fixed columns with balanced margins. Fixed columns keep the last row aligned with the rows above. As you resize the window, tiles can narrow slightly to fit another column. A small buffer keeps the column count steady when you reverse direction.
+
+Set tile width from 80 to 240 (default 120), select a label font and choose a size from 10 to 24. Use the slider at the bottom to scale icons.
 
 ## Setup and migration
 
-Extract the entire ZIP and run the outer `DeckZ.exe` beside `app`. Data lives in `%LOCALAPPDATA%\DeckZ\UserCache`. Export a `.slauncherbackup` from SLauncher-ChS, exit it, import your trusted backup in DeckZ settings and fully restart DeckZ. Import replaces the profile and keeps the old folder as `UserCache.previous-*`. External paths must remain valid. Assign distinct global shortcuts if running both launchers.
+**First launch.** Extract the entire ZIP and run the outer `DeckZ.exe` beside the `app` folder. Starting with Windows is opt-in.
+
+**Upgrading.** Quit DeckZ from the system tray, extract the ZIP into a new folder and launch it. DeckZ reads your profile from `%LOCALAPPDATA%\DeckZ\UserCache`. Check shortcuts and startup settings if the executable path changes.
+
+**Moving from SLauncher-ChS.** Export a `.slauncherbackup` and exit SLauncher-ChS. Import the trusted backup under Backup & Restore in DeckZ, then quit from the tray and restart. Import replaces the current profile and keeps the previous one in a sibling folder named `UserCache.previous-*`. External apps, shortcuts and icons must remain at their original paths. Use different global shortcuts if running both launchers.
+
+**Website icons.** In Settings, select **Change folder** under Cache location. DeckZ copies icons into a dedicated `DeckZ.FaviconCache` subfolder and keeps the originals. You can restore the default location. Clearing the cache deletes top-level PNG files in the active cache folder, so keep other images elsewhere.
 
 ## Translation notes
 

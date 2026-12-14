@@ -20,9 +20,26 @@ namespace DeckZ.Controls
 {
     public sealed partial class AboutSectionControl : UserControl
     {
+        internal event EventHandler DeveloperRequested;
+        private int maintainerClicks;
+        private long lastClick;
+
+        private void MaintainerPressed(object sender, PointerRoutedEventArgs e)
+        {
+            if (!e.GetCurrentPoint((UIElement)sender).Properties.IsLeftButtonPressed) return;
+            long now = Environment.TickCount64;
+            if (now - lastClick > 1300) maintainerClicks = 0;
+            lastClick = now;
+            if (++maintainerClicks < 5) return;
+            maintainerClicks = 0;
+            DeveloperRequested?.Invoke(this, EventArgs.Empty);
+        }
+
         public AboutSectionControl()
         {
             this.InitializeComponent();
+            ForkByLabel.PointerPressed += MaintainerPressed;
+            MaintainerName.PointerPressed += MaintainerPressed;
             this.Loaded += AboutSectionControl_Loaded;
             this.Unloaded += AboutSectionControl_Unloaded;
         }

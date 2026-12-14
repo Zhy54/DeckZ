@@ -18,6 +18,7 @@ namespace DeckZ
         /// </summary>
         private void LoadLocalizedXamlElements()
         {
+            LoadLocalOptions();
             SettingsHeading.Text = LocalizationManager.GetString("SettingsTitle");
             SettingsSubheading.Text = LocalizationManager.GetString("SettingsSubtitle");
             FullscreenSettingsCard.Header = LocalizationManager.GetString("SettingsFullscreenHeader");

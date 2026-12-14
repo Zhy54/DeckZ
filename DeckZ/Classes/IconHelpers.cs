@@ -33,54 +33,13 @@ namespace DeckZ.Classes
                                                             .Select(e => e.Replace("*", "").ToLower())
                                                             .ToList();
 
-        /// <summary>
-        /// Get the favicon cache directory path.
-        /// Stored under UserSettingsClass.SettingsDir (a stable per-user location) rather than next to the
-        /// executable, so the cache doesn't disappear on every rebuild/reinstall.
-        /// </summary>
-        public static string GetFaviconCacheDirectory()
+        internal static readonly IconCacheLocation Cache = new(UserSettingsClass.SettingsDir);
+        public static string GetFaviconCacheDirectory() => Cache.DirectoryPath;
+        public static void ClearFaviconCache() => Cache.Clear();
+        public static long GetFaviconCacheSize()
         {
-            return Path.Combine(UserSettingsClass.SettingsDir, "FaviconCache");
-        }
-
-    /// <summary>
- /// Clear all cached favicons
-        /// </summary>
-        public static void ClearFaviconCache()
-        {
-     try
-        {
-     string cacheDir = GetFaviconCacheDirectory();
-       if (Directory.Exists(cacheDir))
- {
-          Directory.Delete(cacheDir, true);
-    Directory.CreateDirectory(cacheDir);
-           }
- }
-        catch
-   {
-                // Ignore errors
-          }
-        }
-
-        /// <summary>
-  /// Get the size of favicon cache in bytes
-        /// </summary>
-   public static long GetFaviconCacheSize()
-        {
-            try
-        {
-       string cacheDir = GetFaviconCacheDirectory();
-   if (Directory.Exists(cacheDir))
-     {
-  return new DirectoryInfo(cacheDir).GetFiles().Sum(file => file.Length);
-  }
-        }
-  catch
-            {
-                // Ignore errors
-     }
-      return 0;
+            try { return Cache.Icons().Sum(file => file.Length); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return 0; }
         }
 
         // The following 2 functions are modified from WinLaunch

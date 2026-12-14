@@ -340,7 +340,7 @@
     <value>网站图标缓存</value>
   </data>
   <data name="SettingsFaviconCacheDescription" xml:space="preserve">
-    <value>网站图标缓存保存在 UserCache\FaviconCache\ 文件夹中。</value>
+    <value>仅清理当前缓存目录中的网站图标。</value>
   </data>
   <data name="SettingsCacheSizeCalculating" xml:space="preserve">
     <value>缓存大小：正在计算…</value>
@@ -358,7 +358,7 @@
     <value>缓存位置</value>
   </data>
   <data name="SettingsCacheLocationDescription" xml:space="preserve">
-    <value>网站图标缓存保存在各用户的专用文件夹中，不受可执行文件位置影响。</value>
+    <value>选择父文件夹后会创建 DeckZ.FaviconCache，复制现有图标并保留原件。</value>
   </data>
   <data name="SettingsOpenFolderButton" xml:space="preserve">
     <value>打开文件夹</value>
@@ -698,5 +698,77 @@
   </data>
   <data name="DefaultLabelFont" xml:space="preserve">
     <value>系统默认</value>
+  </data>
+  <data name="PresetSave" xml:space="preserve">
+    <value>保存当前窗口尺寸</value>
+  </data>
+  <data name="PresetFull" xml:space="preserve">
+    <value>已保存五套尺寸，请先删除一套</value>
+  </data>
+  <data name="PresetEmpty" xml:space="preserve">
+    <value>空位</value>
+  </data>
+  <data name="PresetUse" xml:space="preserve">
+    <value>点击应用，长按拖动换位，右键管理</value>
+  </data>
+  <data name="PresetLocked" xml:space="preserve">
+    <value>已锁定，点击应用，右键解锁</value>
+  </data>
+  <data name="PresetLock" xml:space="preserve">
+    <value>锁定</value>
+  </data>
+  <data name="PresetUnlock" xml:space="preserve">
+    <value>解锁</value>
+  </data>
+  <data name="PresetDelete" xml:space="preserve">
+    <value>删除此尺寸</value>
+  </data>
+  <data name="PresetWindowed" xml:space="preserve">
+    <value>请先切换到普通窗口再操作。</value>
+  </data>
+  <data name="PresetError" xml:space="preserve">
+    <value>无法读写窗口尺寸预设。</value>
+  </data>
+  <data name="PresetLockWindow" xml:space="preserve">
+    <value>锁定窗口尺寸，禁用最大化和调节大小</value>
+  </data>
+  <data name="PresetUnlockWindow" xml:space="preserve">
+    <value>解除窗口尺寸锁定</value>
+  </data>
+  <data name="PresetLockSlot" xml:space="preserve">
+    <value>锁定预设</value>
+  </data>
+  <data name="PresetUnlockSlot" xml:space="preserve">
+    <value>解锁预设</value>
+  </data>
+  <data name="PresetUnlockFirst" xml:space="preserve">
+    <value>请先点击保存按钮左侧的锁，解除窗口尺寸锁定。</value>
+  </data>
+  <data name="DevOptions" xml:space="preserve">
+    <value>开发者选项</value>
+  </data>
+  <data name="DevBounds" xml:space="preserve">
+    <value>显示卡片碰撞箱</value>
+  </data>
+  <data name="DevLegend" xml:space="preserve">
+    <value>蓝框显示卡片范围。W 为网格宽度，列数 × 列距，L / R 为两侧空白，tile 为卡片宽度。</value>
+  </data>
+  <data name="DevHide" xml:space="preserve">
+    <value>关闭开发者模式</value>
+  </data>
+  <data name="CacheChoose" xml:space="preserve">
+    <value>修改文件夹</value>
+  </data>
+  <data name="CacheDefault" xml:space="preserve">
+    <value>恢复默认位置</value>
+  </data>
+  <data name="CachePicker" xml:space="preserve">
+    <value>选择网站图标缓存的父文件夹</value>
+  </data>
+  <data name="CacheError" xml:space="preserve">
+    <value>无法操作缓存。请检查文件夹权限和可用空间，或选择其他位置。</value>
+  </data>
+  <data name="LocalError" xml:space="preserve">
+    <value>无法保存本机选项。</value>
   </data>
 </root>

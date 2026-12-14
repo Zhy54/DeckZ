@@ -18,10 +18,10 @@
     <Authors>Zhy54</Authors>
     <Copyright>© 2026 Zhy54. Based on SLauncher by SIRIZ and LauncherX by Apollo199999999.</Copyright>
     <PackageProjectUrl>https://github.com/Zhy54/DeckZ</PackageProjectUrl>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
-    <Version>1.0.0.0</Version>
-    <InformationalVersion>1.0.0.0</InformationalVersion>
+    <AssemblyVersion>1.0.0.1</AssemblyVersion>
+    <FileVersion>1.0.0.1</FileVersion>
+    <Version>1.0.0.1</Version>
+    <InformationalVersion>1.0.0.1</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <PackageIcon>icon.png</PackageIcon>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
@@ -138,6 +138,9 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Resources\icon.svg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Resources\icon.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>

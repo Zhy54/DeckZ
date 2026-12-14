@@ -17,6 +17,8 @@ namespace DeckZ
   public SettingsWindow()
      {
             this.InitializeComponent();
+            AboutDetails.DeveloperRequested += RevealDeveloper;
+            PlaceOnLauncherScreen();
   
             // Subscribe to language change event
  LocalizationManager.LanguageChanged += OnLanguageChanged;
@@ -38,6 +40,7 @@ namespace DeckZ
   // Event Handlers
         private void Container_Loaded(object sender, RoutedEventArgs e)
         {
+          PlaceOnLauncherScreen();
           // Set placeholder titlebar for now, before WASDK 1.6
       this.ExtendsContentIntoTitleBar = true;
             this.SetTitleBar(AppTitleBar);

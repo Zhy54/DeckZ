@@ -53,7 +53,8 @@ namespace DeckZ
  if (result == ContentDialogResult.Primary)
             {
          // Clear cache
-          IconHelpers.ClearFaviconCache();
+          try { IconHelpers.ClearFaviconCache(); }
+          catch (Exception) { await LocalError("CacheError"); return; }
 
          // Update cache info
       UpdateCacheInfo();
@@ -73,8 +74,9 @@ namespace DeckZ
       /// <summary>
   /// Handle open cache folder button click
    /// </summary>
-        private void OpenCacheFolderButton_Click(object sender, RoutedEventArgs e)
+        private async void OpenCacheFolderButton_Click(object sender, RoutedEventArgs e)
         {
+     try {
      string cacheDir = IconHelpers.GetFaviconCacheDirectory();
 
  // Create directory if it doesn't exist
@@ -84,7 +86,11 @@ namespace DeckZ
             }
 
             // Open in Windows Explorer
-      Process.Start("explorer.exe", cacheDir);
+      var start = new ProcessStartInfo("explorer.exe");
+      start.ArgumentList.Add(cacheDir);
+      Process.Start(start);
+     }
+     catch (Exception) { await LocalError("CacheError"); }
         }
     }
 }

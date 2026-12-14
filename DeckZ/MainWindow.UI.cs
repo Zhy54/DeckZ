@@ -97,6 +97,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
         // directly when the tray icon is created
         trayIcon?.UpdateTooltip(LocalizationManager.GetString("TrayTooltip"));
         UpdateIconScaleTooltips();
+        RefreshSizePresets();
 
         System.Diagnostics.Debug.WriteLine("[MainWindow.UI] Localized UI initialized successfully");
  }
@@ -145,6 +146,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             // Apply after switching presenter, including when leaving fullscreen.
             UpdateCaptionLayout();
             ApplyPinState();
+            ApplyWindowLock();
 
     // Align the GridView (Update from GridPosition)
             ApplyGridAlignment();
@@ -208,7 +210,25 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             foreach (var item in ItemsGridView.Items) RefreshItem(item);
         }
 
+        // Keep the final row reachable above the 50 DIP toolbar and its bottom inset.
+        private const double ToolbarClearance = 72;
         private ItemsWrapGrid _fixedColumnsPanel;
+        private int previousColumns;
+        private double previousTile;
+        private double tileLimit = double.PositiveInfinity;
+
+        private void SetTileLimit(double value)
+        {
+            if (tileLimit == value) return;
+            tileLimit = value;
+            foreach (var item in ItemsGridView.Items) LimitTile(item);
+        }
+
+        private void LimitTile(object item)
+        {
+            if (item is UserControl { Content: Border border })
+                border.MaxWidth = tileLimit;
+        }
 
         internal void ApplyGridAlignment()
         {
@@ -227,10 +247,12 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             if (ItemsGridView.ReadLocalValue(ItemsControl.ItemsPanelProperty) != DependencyProperty.UnsetValue)
             {
                 _fixedColumnsPanel = null;
+                previousColumns = 0;
+                SetTileLimit(double.PositiveInfinity);
                 ItemsGridView.ClearValue(ItemsControl.ItemsPanelProperty);
                 ItemsGridView.ClearValue(Control.PaddingProperty);
-                ItemsGridView.Margin = new Thickness(20, 10, 20, 20);
             }
+            ItemsGridView.Margin = new Thickness(20, 10, 20, ToolbarClearance);
 
             if (UserSettingsClass.GridPosition == "Center")
                 AlignGridViewCenter();
@@ -256,18 +278,18 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             double width = GridViewBackground.ActualWidth;
             if (width <= 0) return;
 
-            // The tile container has a trailing 4-DIP margin. Center the visible tiles.
-            const double gap = 4;
-            const double sideMargin = 20;
-            double cell = Math.Ceiling(UserSettingsClass.ScaledTileWidth + gap);
-            int columns = Math.Max(1, (int)Math.Floor((width - 2 * sideMargin + gap) / cell));
-            // Avoid rounding both the grid margin and the tile alignment upward.
-            double rasterScale = GridViewBackground.XamlRoot?.RasterizationScale ?? 1;
-            double left = Math.Max(0, Math.Floor((width - columns * cell + gap) * rasterScale / 2) / rasterScale);
-            panel.ItemWidth = cell;
-            panel.MaximumRowsOrColumns = columns;
+            double tileWidth = UserSettingsClass.ScaledTileWidth;
+            var layout = BalancedColumns.Measure(width, tileWidth,
+                GridViewBackground.XamlRoot?.RasterizationScale ?? 1,
+                previousTile == tileWidth ? previousColumns : 0);
+            previousColumns = layout.Columns;
+            previousTile = tileWidth;
+            double left = layout.Left;
+            SetTileLimit(layout.Pitch - 4);
+            panel.ItemWidth = layout.Pitch;
+            panel.MaximumRowsOrColumns = layout.Columns;
             // Leave the unused space on the right available to the scrollbar.
-            ItemsGridView.Margin = new Thickness(left, 10, 0, 20);
+            ItemsGridView.Margin = new Thickness(left, 10, 0, ToolbarClearance);
         }
 
         /// <summary>
@@ -356,6 +378,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
        IconScaleContainer.Children.Add(icon);
      IconScaleContainer.Children.Add(IconScaleSlider);
                 IconScaleContainer.Children.Add(ScaleValueText);
+                CreateSizePresets();
        }
    catch (Exception ex)
        {

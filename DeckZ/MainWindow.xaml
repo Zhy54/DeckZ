@@ -202,11 +202,7 @@
                IsAddTabButtonVisible="True"
                 SelectionChanged="MainTabView_SelectionChanged"
  TabCloseRequested="MainTabView_TabCloseRequested"
-            TabWidthMode="SizeToContent">
-  <muxc:TabView.Background>
-  <SolidColorBrush Color="#EEEEEE" />
-</muxc:TabView.Background>
-                </muxc:TabView>
+            TabWidthMode="SizeToContent" />
 
                     <!--  Buttons  -->
                     <Grid
@@ -230,8 +226,7 @@
                                 MinWidth="105"
                                 MinHeight="32"
                                 Click="AddFileBtn_Click"
-                                Content="Add a file"
-                                Style="{ThemeResource AccentButtonStyle}" />
+                                Content="Add a file" />
                             <Button
                                 x:Name="AddFolderBtn"
                                 MinWidth="110"
@@ -315,6 +310,7 @@
                             </GridView.ItemContainerStyle>
                         </GridView>
 
+                        <Canvas x:Name="BoundsCanvas" IsHitTestVisible="False" />
                         <!--  Icon Scale Slider Container  -->
                         <Border
                             x:Name="IconScaleBorder"

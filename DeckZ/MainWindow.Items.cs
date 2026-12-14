@@ -101,6 +101,9 @@ gridViewTile.Drop += GridViewTile_Drop;
 
         private void ItemsGridViewItems_VectorChanged(Windows.Foundation.Collections.IObservableVector<object> sender, Windows.Foundation.Collections.IVectorChangedEventArgs @event)
         {
+            if (@event.CollectionChange == Windows.Foundation.Collections.CollectionChange.ItemInserted ||
+                @event.CollectionChange == Windows.Foundation.Collections.CollectionChange.ItemChanged)
+                LimitTile(sender[(int)@event.Index]);
             // Show/Hide the EmptyNotice depending on whether there are items in the ItemsGridView
     if (ItemsGridView.Items.Count > 0)
     {

@@ -28,8 +28,11 @@ x:Name="LogoContainer"
          Height="32"
       Margin="0"
       HorizontalAlignment="Left"
-          VerticalAlignment="Top"
-    Source="/Resources/icon.ico" />
+          VerticalAlignment="Top">
+        <Image.Source>
+            <SvgImageSource UriSource="ms-appx:///Resources/icon.svg" />
+        </Image.Source>
+    </Image>
    <TextBlock
             Margin="42,0,0,0"
     HorizontalAlignment="Left"
@@ -103,7 +106,7 @@ FontWeight="Medium" />
          Margin="0,5,0,0"
 FontSize="13"
          Opacity="0.7"
-         Text="Zhy54 © 2026" />
+         x:Name="MaintainerName" Text="Zhy54 © 2026" />
 
            <TextBlock
            Margin="0,5,0,0"

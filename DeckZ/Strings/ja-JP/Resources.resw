@@ -291,7 +291,7 @@
     <value>ファビコンキャッシュ</value>
   </data>
   <data name="SettingsFaviconCacheDescription" xml:space="preserve">
-    <value>キャッシュされたファビコンはUserCache\FaviconCache\フォルダに保存されます。</value>
+    <value>現在のキャッシュのサイトアイコンのみを削除します。</value>
   </data>
   <data name="SettingsCacheSizeCalculating" xml:space="preserve">
   <value>キャッシュサイズ: 計算中...</value>
@@ -309,7 +309,7 @@
     <value>キャッシュの場所</value>
   </data>
   <data name="SettingsCacheLocationDescription" xml:space="preserve">
-    <value>キャッシュされたファビコンは、実行ファイルの場所に関係なくユーザーごとのフォルダに保存されます。</value>
+    <value>選択先の DeckZ.FaviconCache にアイコンをコピーします。元のファイルは残ります。</value>
   </data>
   <data name="SettingsOpenFolderButton" xml:space="preserve">
     <value>フォルダを開く</value>
@@ -682,5 +682,77 @@
   </data>
   <data name="AddWebsiteDialog_Confirm" xml:space="preserve">
     <value>ウェブサイトを追加</value>
+  </data>
+  <data name="PresetSave" xml:space="preserve">
+    <value>現在のウィンドウサイズを保存</value>
+  </data>
+  <data name="PresetFull" xml:space="preserve">
+    <value>空きを作るにはサイズを削除してください</value>
+  </data>
+  <data name="PresetEmpty" xml:space="preserve">
+    <value>未登録</value>
+  </data>
+  <data name="PresetUse" xml:space="preserve">
+    <value>クリックで適用、長押しで移動、右クリックで管理</value>
+  </data>
+  <data name="PresetLocked" xml:space="preserve">
+    <value>ロック中。クリックで適用、右クリックで解除</value>
+  </data>
+  <data name="PresetLock" xml:space="preserve">
+    <value>ロック</value>
+  </data>
+  <data name="PresetUnlock" xml:space="preserve">
+    <value>ロック解除</value>
+  </data>
+  <data name="PresetDelete" xml:space="preserve">
+    <value>サイズを削除</value>
+  </data>
+  <data name="PresetWindowed" xml:space="preserve">
+    <value>通常のウィンドウに戻してください。</value>
+  </data>
+  <data name="PresetError" xml:space="preserve">
+    <value>ウィンドウサイズを読み書きできません。</value>
+  </data>
+  <data name="PresetLockWindow" xml:space="preserve">
+    <value>サイズ変更と最大化を禁止</value>
+  </data>
+  <data name="PresetUnlockWindow" xml:space="preserve">
+    <value>ウィンドウサイズのロック解除</value>
+  </data>
+  <data name="PresetLockSlot" xml:space="preserve">
+    <value>プリセットをロック</value>
+  </data>
+  <data name="PresetUnlockSlot" xml:space="preserve">
+    <value>プリセットのロック解除</value>
+  </data>
+  <data name="PresetUnlockFirst" xml:space="preserve">
+    <value>保存の横の鍵でサイズのロックを解除してください。</value>
+  </data>
+  <data name="DevOptions" xml:space="preserve">
+    <value>開発者向けオプション</value>
+  </data>
+  <data name="DevBounds" xml:space="preserve">
+    <value>タイルの当たり判定を表示</value>
+  </data>
+  <data name="DevLegend" xml:space="preserve">
+    <value>W はグリッド幅、列数 × 列間隔、L / R は左右の余白、tile はタイル幅です。</value>
+  </data>
+  <data name="DevHide" xml:space="preserve">
+    <value>開発者モードを終了</value>
+  </data>
+  <data name="CacheChoose" xml:space="preserve">
+    <value>フォルダーを変更</value>
+  </data>
+  <data name="CacheDefault" xml:space="preserve">
+    <value>既定の場所に戻す</value>
+  </data>
+  <data name="CachePicker" xml:space="preserve">
+    <value>キャッシュの親フォルダーを選択</value>
+  </data>
+  <data name="CacheError" xml:space="preserve">
+    <value>アクセス権と空き容量を確認するか、別の場所を選択してください。</value>
+  </data>
+  <data name="LocalError" xml:space="preserve">
+    <value>設定を保存できませんでした。</value>
   </data>
 </root>

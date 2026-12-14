@@ -1,12 +1,26 @@
 <img src="DeckZ/Resources/icon.png" width="96" alt="DeckZ">
 
-# DeckZ 1.0.0.0
+# DeckZ 1.0.0.1
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.0.0/DeckZ-1.0.0.0-x64.zip) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.0.1/DeckZ-1.0.0.1-x64.zip) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
 
 A Windows launcher maintained by Zhy54. Pin the window, open several apps in a row and unpin it when you are done.
+
+## What's new in 1.0.0.1
+
+Resize the window and click Save beside the zoom slider. Save a second size, then click a number to switch between them without moving the window or changing the icon scale.
+
+- **Five size presets.** Save fills the first empty slot. Hold a number for about 0.4 seconds and drag it to move or swap presets. Right-click to lock or delete one. Free a slot before saving a sixth size.
+- **Two locks.** Lock a preset to prevent deletion or reordering. The padlock beside Save locks the window itself, disabling resizing, maximising, fullscreen changes and preset switching until you unlock it.
+- **Fixed columns.** Tiles can narrow slightly as another column fits. A small buffer keeps the column count from jumping back and forth when you reverse direction.
+- **Display.** Settings opens on the launcher's monitor. Inactive tabs are readable in dark mode. Settings cards and dropdowns have more room, the three Add buttons share a style and About uses the vector logo.
+- **Website icons.** Under Cache location, choose Change folder. Existing icons are copied into a dedicated `DeckZ.FaviconCache` subfolder. Originals stay in place. You can restore the default location. Clearing the cache removes top-level PNG files in the active cache folder, so keep personal images elsewhere.
+
+There's a hidden Easter egg, too.
+
+Upgrading from 1.0.0.0? Quit from the tray, extract the full ZIP into a new folder and launch DeckZ. It reads your existing profile. Check shortcuts and startup settings if the path changes.
 
 ## Origins
 
@@ -26,7 +40,7 @@ Extract the entire ZIP and run the outer `DeckZ.exe` beside `app`. Data lives in
 
 ## Translation notes
 
-Simplified Chinese and new English text were AI-assisted. Japanese and Korean retain upstream translations, with AI-translated additions and revisions pending native-speaker review. All four locales have 194 keys each. Key sets, format placeholders and file filters have been checked.
+Simplified Chinese and new English text were AI-assisted. Japanese and Korean retain upstream translations, with AI-translated additions and revisions pending native-speaker review. All four locales have 218 keys each. Key sets, format placeholders and file filters have been checked.
 
 ## Build
 

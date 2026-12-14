@@ -44,10 +44,13 @@
 
         <ScrollViewer
             Grid.Row="1"
-            Margin="10,0,10,0"
-            Padding="10,0,10,0"
+            Margin="0"
+            Padding="0"
+            HorizontalScrollMode="Disabled"
+            HorizontalScrollBarVisibility="Disabled"
+            HorizontalContentAlignment="Stretch"
             VerticalAlignment="Stretch">
-            <StackPanel Orientation="Vertical">
+            <StackPanel Margin="20,0,20,0" Orientation="Vertical">
               <!--  Settings section  -->
                 <TextBlock x:Name="SettingsHeading"
                     FontSize="20"
@@ -84,7 +87,7 @@
                     </wct:SettingsCard.HeaderIcon>
                     <ComboBox
                         x:Name="GridAlignComboBox"
-                        Width="150"
+                        Width="220"
                         SelectedIndex="0">
                         <x:String>Left</x:String>
                         <x:String>Center</x:String>
@@ -281,10 +284,14 @@
                MaxWidth="250"
                HorizontalAlignment="Right"
      TextTrimming="CharacterEllipsis"/>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+       <Button x:Name="ChangeCache" Click="ChooseCache" />
        <Button x:Name="OpenCacheFolderButton" Content="Open Folder"
         Click="OpenCacheFolderButton_Click"
            MinWidth="100"
            HorizontalAlignment="Right"/>
+       </StackPanel>
+       <HyperlinkButton x:Name="DefaultCache" Padding="0" HorizontalAlignment="Right" Click="ChooseCache" />
      </StackPanel>
       </wct:SettingsCard>
 
@@ -307,10 +314,17 @@
          <wct:SettingsExpander.Items>
             <!--  Expander content  -->
  <wct:SettingsCard ContentAlignment="Left">
-      <local:AboutSectionControl />
+      <local:AboutSectionControl x:Name="AboutDetails" />
     </wct:SettingsCard>
                </wct:SettingsExpander.Items>
       </wct:SettingsExpander>
+      <StackPanel x:Name="DeveloperPanel" Visibility="Collapsed" Margin="0,15,0,10" Spacing="8">
+          <TextBlock x:Name="DeveloperHeading" FontSize="20" FontWeight="Bold"/>
+          <wct:SettingsCard x:Name="BoundsCard">
+              <ToggleSwitch x:Name="BoundsSwitch" Toggled="BoundsChanged" />
+          </wct:SettingsCard>
+          <Button x:Name="HideDev" HorizontalAlignment="Right" Click="HideDeveloper" />
+      </StackPanel>
           </StackPanel>
         </ScrollViewer>
 

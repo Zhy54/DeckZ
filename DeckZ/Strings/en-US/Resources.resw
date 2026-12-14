@@ -340,7 +340,7 @@
     <value>Favicon Cache</value>
   </data>
   <data name="SettingsFaviconCacheDescription" xml:space="preserve">
-    <value>Cached favicons are stored in UserCache\FaviconCache\ folder.</value>
+    <value>Clear only website icons in the current cache.</value>
   </data>
   <data name="SettingsCacheSizeCalculating" xml:space="preserve">
     <value>Cache size: Calculating...</value>
@@ -358,7 +358,7 @@
     <value>Cache Location</value>
   </data>
   <data name="SettingsCacheLocationDescription" xml:space="preserve">
-    <value>Cached favicons are stored in a per-user folder, not tied to the executable location.</value>
+    <value>Icons are copied to DeckZ.FaviconCache in the selected folder. Originals are kept.</value>
   </data>
   <data name="SettingsOpenFolderButton" xml:space="preserve">
     <value>Open Folder</value>
@@ -698,5 +698,77 @@
   </data>
   <data name="DefaultLabelFont" xml:space="preserve">
     <value>System default</value>
+  </data>
+  <data name="PresetSave" xml:space="preserve">
+    <value>Save current window size</value>
+  </data>
+  <data name="PresetFull" xml:space="preserve">
+    <value>Delete a preset to free a slot</value>
+  </data>
+  <data name="PresetEmpty" xml:space="preserve">
+    <value>Empty</value>
+  </data>
+  <data name="PresetUse" xml:space="preserve">
+    <value>Click to apply, hold to reorder, right-click for options</value>
+  </data>
+  <data name="PresetLocked" xml:space="preserve">
+    <value>Locked. Click to apply or right-click to unlock.</value>
+  </data>
+  <data name="PresetLock" xml:space="preserve">
+    <value>Lock</value>
+  </data>
+  <data name="PresetUnlock" xml:space="preserve">
+    <value>Unlock</value>
+  </data>
+  <data name="PresetDelete" xml:space="preserve">
+    <value>Delete size</value>
+  </data>
+  <data name="PresetWindowed" xml:space="preserve">
+    <value>Restore the window first.</value>
+  </data>
+  <data name="PresetError" xml:space="preserve">
+    <value>Cannot read or save window sizes.</value>
+  </data>
+  <data name="PresetLockWindow" xml:space="preserve">
+    <value>Lock window size and disable maximize</value>
+  </data>
+  <data name="PresetUnlockWindow" xml:space="preserve">
+    <value>Unlock window size</value>
+  </data>
+  <data name="PresetLockSlot" xml:space="preserve">
+    <value>Lock preset</value>
+  </data>
+  <data name="PresetUnlockSlot" xml:space="preserve">
+    <value>Unlock preset</value>
+  </data>
+  <data name="PresetUnlockFirst" xml:space="preserve">
+    <value>Unlock the window using the padlock beside Save first.</value>
+  </data>
+  <data name="DevOptions" xml:space="preserve">
+    <value>Developer options</value>
+  </data>
+  <data name="DevBounds" xml:space="preserve">
+    <value>Show tile hitboxes</value>
+  </data>
+  <data name="DevLegend" xml:space="preserve">
+    <value>W is grid width, followed by columns × pitch, left and right space, and tile width in DIP.</value>
+  </data>
+  <data name="DevHide" xml:space="preserve">
+    <value>Turn off developer mode</value>
+  </data>
+  <data name="CacheChoose" xml:space="preserve">
+    <value>Change folder</value>
+  </data>
+  <data name="CacheDefault" xml:space="preserve">
+    <value>Restore default location</value>
+  </data>
+  <data name="CachePicker" xml:space="preserve">
+    <value>Select the parent folder for website icons</value>
+  </data>
+  <data name="CacheError" xml:space="preserve">
+    <value>Check folder permissions and free space or select a different cache location.</value>
+  </data>
+  <data name="LocalError" xml:space="preserve">
+    <value>Could not save local options.</value>
   </data>
 </root>

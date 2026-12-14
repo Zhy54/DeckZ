@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.0.1/DeckZ-1.0.0.1-x64.zip) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.0.1/DeckZ-1.0.0.1-x64.zip) · [Version history](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
 
 DeckZ is a Windows desktop launcher for apps, folders and websites. Organise shortcuts in tabs or find them with search. For example, put your editor, terminal and project folder on one tab to open them in quick succession.
 

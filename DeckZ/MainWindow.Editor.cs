@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.System;
+using DeckZ.Classes;
+using DeckZ.Controls.GridViewItems;
+using Tab = Microsoft.UI.Xaml.Controls.TabViewItem;
+
+namespace DeckZ;
+
+public sealed partial class MainWindow
+{
+    BatchWindow batch;
+    Window singleEditor;
+    internal bool Editing => batch != null || singleEditor != null || UserSettingsClass.RestartPending;
+    internal readonly HashSet<GridViewTile> Recent = new();
+    internal Tab CurrentPage => MainTabView.SelectedItem as Tab;
+    internal Tab[] Pages => MainTabView.TabItems.Cast<Tab>().ToArray();
+    internal static List<UserControl> Members(Tab tab) => (List<UserControl>)tab.Tag;
+    readonly DispatcherTimer weekly = new() { Interval=TimeSpan.FromHours(2) };
+
+    void InitializeEditorFeatures()
+    {
+        var key = new KeyboardAccelerator { Key=VirtualKey.E, Modifiers=VirtualKeyModifiers.Control|VirtualKeyModifiers.Shift };
+        key.Invoked += (_,e)=>{ e.Handled=true; OpenBatch(); };
+        Container.KeyboardAccelerators.Add(key);
+        GridViewBackground.RightTapped += (_,e)=>{
+            for(var node=e.OriginalSource as DependencyObject; node!=null && node!=GridViewBackground; node=VisualTreeHelper.GetParent(node))
+                if(node is GridViewTile or GridViewTileGroup or GridViewItem or Microsoft.UI.Xaml.Controls.Primitives.ScrollBar) return;
+            e.Handled=true;
+            var menu=new MenuFlyout();
+            void Entry(string title,Action action,bool enabled=true)
+            {
+                var item=new MenuFlyoutItem{Text=title,IsEnabled=enabled};
+                item.Click+=(_,_)=>action();
+                menu.Items.Add(item);
+            }
+            Entry(LocalizationManager.GetString("Editor_Mode")+"     Ctrl+Shift+E",()=>OpenBatch());
+            if (undoMove!=null) Entry(LocalizationManager.GetString("Editor_UndoMove"),UndoTransfer,!Editing);
+            menu.Items.Add(new MenuFlyoutSeparator());
+            Entry(AddFileBtn.Content.ToString(),()=>AddFileBtn_Click(null,null),!Editing);
+            Entry(AddFolderBtn.Content.ToString(),()=>AddFolderBtn_Click(null,null),!Editing);
+            Entry(AddWebsiteBtn.Content.ToString(),()=>AddWebsiteBtn_Click(null,null),!Editing);
+            Entry(LocalizationManager.GetString("Editor_Settings"),()=>SettingsButton_Click(null,null));
+            menu.ShowAt(GridViewBackground,e.GetPosition(GridViewBackground));
+        };
+        LoadPalette();
+        Container.ActualThemeChanged+=(_,_)=>PaintTabs();
+        void Check()
+        {
+            try { ProfileStore.Due(()=>SaveAllTabs(true)); }
+            catch(Exception ex) { Notice(LocalizationManager.GetString("Editor_BackupError"),ex.Message); }
+        }
+        weekly.Tick+=(_,_)=>Check();
+        weekly.Start();
+        if(Pages.Any(t=>Members(t).Count!=0)) Check();
+    }
+
+    internal async void Notice(string title,string text)
+    {
+        try { await new ContentDialog {XamlRoot=Container.XamlRoot,Title=title,Content=text,CloseButtonText=LocalizationManager.GetString("Editor_OK")}.ShowAsync(); }
+        catch(Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+    }
+
+    internal void TrackSingle(Window w)
+    {
+        singleEditor=w;
+        Guard();
+        w.Closed+=(_,_)=>{ singleEditor=null; Guard(); };
+    }
+
+    void Guard()
+    {
+        bool allow=!Editing;
+        AddFileBtn.IsEnabled=AddFolderBtn.IsEnabled=AddWebsiteBtn.IsEnabled=allow;
+        ItemsGridView.CanReorderItems=ItemsGridView.CanDragItems=allow;
+        MainTabView.IsAddTabButtonVisible=allow;
+        foreach(var tab in Pages)
+        {
+            tab.IsClosable=allow;
+            if(tab.ContextFlyout is MenuFlyout menu)
+                foreach(var command in menu.Items)command.IsEnabled=allow;
+        }
+    }
+
+    internal void OpenBatch(GridViewTile tile=null,DraftSeed seed=null)
+    {
+        if(UserSettingsClass.RestartPending){ Notice(LocalizationManager.GetString("Editor_Restart"),LocalizationManager.GetString("Editor_Restored"));return; }
+        if(singleEditor!=null){singleEditor.Activate();return;}
+        if(LoadingDialog.Visibility==Visibility.Visible)return;
+        if(batch==null)
+        {
+            tile?.GroupParent?.CloseForEdit();
+            undoMove=null;
+            SaveCurrentTabItems();
+            batch=new BatchWindow(this);
+            batch.Closed+=(_,_)=>{batch=null;Guard();};
+            Guard();
+        }
+        batch.Activate();
+        if(tile!=null) batch.Locate(tile,seed);
+    }
+
+    bool quitting;
+    void QuitLauncher()
+    {
+        if (quitting) return;
+        if (batch?.Dirty == true) { batch.RequestExit(); return; }
+        ExitAfterBatch();
+    }
+
+    internal void ExitAfterBatch()
+    {
+        if (quitting) return;
+        if (LoadingDialog.Visibility == Visibility.Visible)
+        {
+            ShowLauncher();
+            Notice(LocalizationManager.GetString("Editor_Wait"),LocalizationManager.GetString("Editor_Loading"));
+            return;
+        }
+        try { SaveAllTabs(true); }
+        catch(Exception ex)
+        {
+            ShowLauncher();
+            Notice(LocalizationManager.GetString("Editor_QuitError"),ex.Message);
+            return;
+        }
+        // Explicit quit must not follow the title-bar hide/minimize path.
+        quitting=true;
+        weekly.Stop();
+        batch?.Close();
+        singleEditor?.Close();
+        preferences?.Close();
+        Close();
+        Application.Current.Exit();
+    }
+
+    internal void RestoreProfile(string file)
+    {
+        if(Editing) throw new InvalidOperationException(LocalizationManager.GetString("Editor_Busy"));
+        SaveAllTabs(true);
+        ProfileStore.Backup("BeforeRestore",file);
+        UserSettingsClass.ImportSettings(file);
+        Guard();
+    }
+
+    (UserControl item,Tab from,Tab to,int index)? transfer,undoMove;
+    void WireTab(Tab tab,MenuFlyoutSubItem colors)
+    {
+        var clear=new MenuFlyoutItem{Text=LocalizationManager.GetString("Editor_None")};
+        clear.Click+=(_,_)=>{_tabColors.Remove(tab);tab.IconSource=null;PaintTabs();SaveAllTabs();};
+        colors.Items.Add(clear);
+        var custom=new MenuFlyoutItem{Text=LocalizationManager.GetString("Editor_Custom")};
+        custom.Click+=async (_,_)=>{
+            var picker=new ColorPicker{IsAlphaEnabled=false,Color=_tabColors.GetValueOrDefault(tab,Microsoft.UI.Colors.DodgerBlue)};
+            var d=new ContentDialog{Title=LocalizationManager.GetString("Editor_Color"),Content=picker,XamlRoot=Container.XamlRoot,PrimaryButtonText=LocalizationManager.GetString("Editor_Apply"),CloseButtonText=LocalizationManager.GetString("Editor_Cancel")};
+            if(await d.ShowAsync()==ContentDialogResult.Primary) ChangeTabColor_Click(tab,picker.Color);
+        };
+        colors.Items.Add(custom);
+        colors.Items.Add(new MenuFlyoutSeparator());
+        tab.HeaderTemplate=(DataTemplate)Container.Resources["PreviewHeader"];
+        tab.AllowDrop=true;
+        UserControl Source(DragEventArgs e) => !Editing && tab!=CurrentPage && e.Data!=null &&
+            e.Data.Properties.TryGetValue("DraggedControl",out var o) && o is UserControl c && ItemsGridView.Items.Contains(c) ? c : null;
+        tab.DragOver+=(_,e)=>{
+            if(Source(e)==null)return;
+            e.Handled=true;
+            e.AcceptedOperation=DataPackageOperation.Move;
+            e.DragUIOverride.Caption=LocalizationManager.GetString("Editor_Move",tab.Header);
+            tab.Opacity=.65;
+        };
+        tab.DragLeave+=(_,_)=>tab.Opacity=1;
+        tab.Drop+=(_,e)=>{
+            tab.Opacity=1;
+            if(Source(e) is not UserControl item)return;
+            e.Handled=true;
+            e.AcceptedOperation=DataPackageOperation.Move;
+            transfer=(item,CurrentPage,tab,ItemsGridView.Items.IndexOf(item));
+        };
+    }
+    void FinishTransfer()
+    {
+        if(transfer is not {} move)return;
+        transfer=null;
+        if(CurrentPage!=move.from || !Pages.Contains(move.to))return;
+        ItemsGridView.Items.Remove(move.item);
+        if(!Members(move.to).Contains(move.item)) Members(move.to).Add(move.item);
+        undoMove=move;
+        PaintTabs();
+    }
+    void UndoTransfer()
+    {
+        SaveCurrentTabItems();
+        if(undoMove is not {} m || !Pages.Contains(m.from) || !Pages.Contains(m.to) || !Members(m.to).Remove(m.item))return;
+        Members(m.from).Insert(Math.Clamp(m.index,0,Members(m.from).Count),m.item);
+        undoMove=null;
+        LoadCurrentTabItems();
+        SaveAllTabs();
+    }
+    internal void RefreshBatch()
+    {
+        LoadCurrentTabItems();
+        PaintTabs();
+    }
+}

@@ -755,4 +755,382 @@
   <data name="LocalError" xml:space="preserve">
     <value>설정을 저장할 수 없습니다.</value>
   </data>
+  <data name="Editor_WidthError" xml:space="preserve">
+    <value>열 너비를 저장하지 못했습니다.</value>
+  </data>
+  <data name="Editor_Ungrouped" xml:space="preserve">
+    <value>그룹 없음</value>
+  </data>
+  <data name="Editor_WidthTip" xml:space="preserve">
+    <value>드래그로 너비 조절 · 두 번 클릭으로 자동 맞춤 · 오른쪽 클릭으로 초기화</value>
+  </data>
+  <data name="Editor_Search" xml:space="preserve">
+    <value>모든 필드 검색</value>
+  </data>
+  <data name="Editor_DirtyOnly" xml:space="preserve">
+    <value>미저장만</value>
+  </data>
+  <data name="Editor_Recent" xml:space="preserve">
+    <value>최근 추가</value>
+  </data>
+  <data name="Editor_Icons" xml:space="preserve">
+    <value>모든 아이콘</value>
+  </data>
+  <data name="Editor_DefaultIcon" xml:space="preserve">
+    <value>기본 아이콘</value>
+  </data>
+  <data name="Editor_CustomIcon" xml:space="preserve">
+    <value>사용자 지정</value>
+  </data>
+  <data name="Editor_Group" xml:space="preserve">
+    <value>그룹</value>
+  </data>
+  <data name="Editor_Batch" xml:space="preserve">
+    <value>일괄 편집</value>
+  </data>
+  <data name="Editor_Clear" xml:space="preserve">
+    <value>필터 지우기</value>
+  </data>
+  <data name="Editor_Widths" xml:space="preserve">
+    <value>모든 너비 초기화</value>
+  </data>
+  <data name="Editor_Undo" xml:space="preserve">
+    <value>실행 취소</value>
+  </data>
+  <data name="Editor_Redo" xml:space="preserve">
+    <value>다시 실행</value>
+  </data>
+  <data name="Editor_Paste" xml:space="preserve">
+    <value>여러 행 붙여넣기</value>
+  </data>
+  <data name="Editor_Page" xml:space="preserve">
+    <value>탭</value>
+  </data>
+  <data name="Editor_GroupName" xml:space="preserve">
+    <value>그룹</value>
+  </data>
+  <data name="Editor_Name" xml:space="preserve">
+    <value>표시 이름</value>
+  </data>
+  <data name="Editor_Link" xml:space="preserve">
+    <value>링크 / 경로</value>
+  </data>
+  <data name="Editor_Args" xml:space="preserve">
+    <value>실행 인수</value>
+  </data>
+  <data name="Editor_Note" xml:space="preserve">
+    <value>설명</value>
+  </data>
+  <data name="Editor_Filter" xml:space="preserve">
+    <value>필터…</value>
+  </data>
+  <data name="Editor_Preview" xml:space="preserve">
+    <value>아이콘 미리 보기</value>
+  </data>
+  <data name="Editor_Down" xml:space="preserve">
+    <value>다음 행</value>
+  </data>
+  <data name="Editor_Up" xml:space="preserve">
+    <value>이전 행</value>
+  </data>
+  <data name="Editor_Next" xml:space="preserve">
+    <value>다음 열</value>
+  </data>
+  <data name="Editor_SaveAll" xml:space="preserve">
+    <value>모두 저장</value>
+  </data>
+  <data name="Editor_Save" xml:space="preserve">
+    <value>행 저장</value>
+  </data>
+  <data name="Editor_Hide" xml:space="preserve">
+    <value>미리 보기 숨기기</value>
+  </data>
+  <data name="Editor_Show" xml:space="preserve">
+    <value>미리 보기 표시</value>
+  </data>
+  <data name="Editor_Revert" xml:space="preserve">
+    <value>행 되돌리기</value>
+  </data>
+  <data name="Editor_Close" xml:space="preserve">
+    <value>닫기</value>
+  </data>
+  <data name="Editor_Pick" xml:space="preserve">
+    <value>변경</value>
+  </data>
+  <data name="Editor_Reset" xml:space="preserve">
+    <value>초기화</value>
+  </data>
+  <data name="Editor_Select" xml:space="preserve">
+    <value>행을 선택하세요</value>
+  </data>
+  <data name="Editor_Status" xml:space="preserve">
+    <value>{0} / {1}개 표시 · 미저장 {2}개</value>
+  </data>
+  <data name="Editor_AllTabs" xml:space="preserve">
+    <value>모든 탭 ▾</value>
+  </data>
+  <data name="Editor_TabCount" xml:space="preserve">
+    <value>탭 {0} / {1} ▾</value>
+  </data>
+  <data name="Editor_Empty" xml:space="preserve">
+    <value>편집기를 닫고 런처에서 파일, 폴더 또는 웹사이트를 추가하세요.</value>
+  </data>
+  <data name="Editor_SearchTabs" xml:space="preserve">
+    <value>탭 검색</value>
+  </data>
+  <data name="Editor_All" xml:space="preserve">
+    <value>전체</value>
+  </data>
+  <data name="Editor_Invert" xml:space="preserve">
+    <value>반전</value>
+  </data>
+  <data name="Editor_ApplyFilter" xml:space="preserve">
+    <value>필터 적용</value>
+  </data>
+  <data name="Editor_PasteError" xml:space="preserve">
+    <value>한 열만 복사하고 편집 가능한 행이 충분히 표시되는지 확인하세요.</value>
+  </data>
+  <data name="Editor_Pasted" xml:space="preserve">
+    <value>{0}개 행을 붙여넣었습니다. 한 번에 취소할 수 있습니다.</value>
+  </data>
+  <data name="Editor_Images" xml:space="preserve">
+    <value>이미지</value>
+  </data>
+  <data name="Editor_Saved" xml:space="preserve">
+    <value>{0}개 저장됨</value>
+  </data>
+  <data name="Editor_SaveError" xml:space="preserve">
+    <value>저장하지 못했습니다. 초안은 유지됩니다.</value>
+  </data>
+  <data name="Editor_Unsaved" xml:space="preserve">
+    <value>미저장 항목 {0}개</value>
+  </data>
+  <data name="Editor_Summary" xml:space="preserve">
+    <value>변경한 필드 {0}개, 필터로 숨긴 미저장 항목 {1}개입니다.</value>
+  </data>
+  <data name="Editor_SaveExit" xml:space="preserve">
+    <value>모두 저장 후 종료</value>
+  </data>
+  <data name="Editor_Discard" xml:space="preserve">
+    <value>버리고 종료</value>
+  </data>
+  <data name="Editor_Return" xml:space="preserve">
+    <value>돌아가기</value>
+  </data>
+  <data name="Editor_Mode" xml:space="preserve">
+    <value>편집 모드</value>
+  </data>
+  <data name="Editor_UndoMove" xml:space="preserve">
+    <value>마지막 탭 간 이동 취소</value>
+  </data>
+  <data name="Editor_Settings" xml:space="preserve">
+    <value>설정</value>
+  </data>
+  <data name="Editor_BackupError" xml:space="preserve">
+    <value>자동 백업 실패</value>
+  </data>
+  <data name="Editor_OK" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="Editor_Restart" xml:space="preserve">
+    <value>다시 시작 필요</value>
+  </data>
+  <data name="Editor_Restored" xml:space="preserve">
+    <value>설정을 복원했습니다. 트레이에서 DeckZ를 종료하고 다시 여세요.</value>
+  </data>
+  <data name="Editor_Wait" xml:space="preserve">
+    <value>아직 종료할 수 없음</value>
+  </data>
+  <data name="Editor_Loading" xml:space="preserve">
+    <value>항목을 모두 불러온 후 다시 시도하세요.</value>
+  </data>
+  <data name="Editor_QuitError" xml:space="preserve">
+    <value>설정을 저장할 수 없어 종료를 취소했습니다</value>
+  </data>
+  <data name="Editor_Busy" xml:space="preserve">
+    <value>편집기를 닫거나 보류 중인 다시 시작을 완료하세요.</value>
+  </data>
+  <data name="Editor_None" xml:space="preserve">
+    <value>색상 없음</value>
+  </data>
+  <data name="Editor_Custom" xml:space="preserve">
+    <value>사용자 지정 색상…</value>
+  </data>
+  <data name="Editor_Color" xml:space="preserve">
+    <value>탭 색상</value>
+  </data>
+  <data name="Editor_Apply" xml:space="preserve">
+    <value>적용</value>
+  </data>
+  <data name="Editor_Cancel" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="Editor_Move" xml:space="preserve">
+    <value>{0}(으)로 이동</value>
+  </data>
+  <data name="Editor_Bay" xml:space="preserve">
+    <value>해안</value>
+  </data>
+  <data name="Editor_Hex" xml:space="preserve">
+    <value>6자리 16진수 색상 코드를 입력하세요.</value>
+  </data>
+  <data name="Editor_Large" xml:space="preserve">
+    <value>테마 파일이 너무 큽니다</value>
+  </data>
+  <data name="Editor_Invalid" xml:space="preserve">
+    <value>테마 형식이 잘못되었습니다</value>
+  </data>
+  <data name="Editor_Hint" xml:space="preserve">
+    <value>런처에서 미리 봅니다. 색상은 6자리 16진수로 입력하세요.</value>
+  </data>
+  <data name="Editor_ThemeName" xml:space="preserve">
+    <value>테마 이름</value>
+  </data>
+  <data name="Editor_System" xml:space="preserve">
+    <value>시스템 설정</value>
+  </data>
+  <data name="Editor_Light" xml:space="preserve">
+    <value>밝게</value>
+  </data>
+  <data name="Editor_Dark" xml:space="preserve">
+    <value>어둡게</value>
+  </data>
+  <data name="Editor_EditLight" xml:space="preserve">
+    <value>밝은 색 편집</value>
+  </data>
+  <data name="Editor_EditDark" xml:space="preserve">
+    <value>어두운 색 편집</value>
+  </data>
+  <data name="Editor_Accent" xml:space="preserve">
+    <value>표시선에 탭 색상 사용</value>
+  </data>
+  <data name="Editor_Frame" xml:space="preserve">
+    <value>창 배경</value>
+  </data>
+  <data name="Editor_Edge" xml:space="preserve">
+    <value>테두리</value>
+  </data>
+  <data name="Editor_Home" xml:space="preserve">
+    <value>배경</value>
+  </data>
+  <data name="Editor_Labels" xml:space="preserve">
+    <value>항목 이름</value>
+  </data>
+  <data name="Editor_Strip" xml:space="preserve">
+    <value>탭 표시줄</value>
+  </data>
+  <data name="Editor_Text" xml:space="preserve">
+    <value>탭 글자</value>
+  </data>
+  <data name="Editor_Active" xml:space="preserve">
+    <value>선택한 탭</value>
+  </data>
+  <data name="Editor_ActiveText" xml:space="preserve">
+    <value>선택한 글자</value>
+  </data>
+  <data name="Editor_Line" xml:space="preserve">
+    <value>선택 표시선</value>
+  </data>
+  <data name="Editor_Live" xml:space="preserve">
+    <value>미리 보는 중입니다. 취소하면 이전 색상으로 돌아갑니다.</value>
+  </data>
+  <data name="Editor_RevertColor" xml:space="preserve">
+    <value>복원</value>
+  </data>
+  <data name="Editor_Default" xml:space="preserve">
+    <value>기본값</value>
+  </data>
+  <data name="Editor_Import" xml:space="preserve">
+    <value>가져오기</value>
+  </data>
+  <data name="Editor_Theme" xml:space="preserve">
+    <value>DeckZ 테마</value>
+  </data>
+  <data name="Editor_Export" xml:space="preserve">
+    <value>내보내기</value>
+  </data>
+  <data name="Editor_Folder" xml:space="preserve">
+    <value>테마 폴더</value>
+  </data>
+  <data name="Editor_Appearance" xml:space="preserve">
+    <value>모양 및 테마</value>
+  </data>
+  <data name="Editor_Set" xml:space="preserve">
+    <value>저장 및 적용</value>
+  </data>
+  <data name="Editor_Check" xml:space="preserve">
+    <value>이름, 색상 및 다시 시작 여부를 확인하세요.</value>
+  </data>
+  <data name="Editor_Auto" xml:space="preserve">
+    <value>자동 백업</value>
+  </data>
+  <data name="Editor_Daily" xml:space="preserve">
+    <value>매일</value>
+  </data>
+  <data name="Editor_Weekly" xml:space="preserve">
+    <value>매주</value>
+  </data>
+  <data name="Editor_Fortnight" xml:space="preserve">
+    <value>2주마다</value>
+  </data>
+  <data name="Editor_Monthly" xml:space="preserve">
+    <value>30일마다</value>
+  </data>
+  <data name="Editor_Keep" xml:space="preserve">
+    <value>{0}개 유지</value>
+  </data>
+  <data name="Editor_Policy" xml:space="preserve">
+    <value>유형별로 보관합니다. 잠긴 백업은 제외하며 수동 백업은 기본적으로 잠깁니다.</value>
+  </data>
+  <data name="Editor_Now" xml:space="preserve">
+    <value>지금 백업</value>
+  </data>
+  <data name="Editor_Manual" xml:space="preserve">
+    <value>수동</value>
+  </data>
+  <data name="Editor_Copied" xml:space="preserve">
+    <value>저장된 설정을 백업했습니다.</value>
+  </data>
+  <data name="Editor_Lock" xml:space="preserve">
+    <value>잠금 전환</value>
+  </data>
+  <data name="Editor_Choose" xml:space="preserve">
+    <value>백업을 선택하세요.</value>
+  </data>
+  <data name="Editor_Directory" xml:space="preserve">
+    <value>백업 폴더</value>
+  </data>
+  <data name="Editor_Confirm" xml:space="preserve">
+    <value>현재 설정 백업 후 선택한 버전 복원</value>
+  </data>
+  <data name="Editor_History" xml:space="preserve">
+    <value>백업 및 복원</value>
+  </data>
+  <data name="Editor_Restore" xml:space="preserve">
+    <value>선택 항목 복원</value>
+  </data>
+  <data name="Editor_ConfirmError" xml:space="preserve">
+    <value>백업을 선택하고 확인란을 선택하세요.</value>
+  </data>
+  <data name="Editor_IconFile" xml:space="preserve">
+    <value>아이콘 또는 이미지 파일을 선택하세요.</value>
+  </data>
+  <data name="Editor_InvalidBackup" xml:space="preserve">
+    <value>백업에 설정 또는 탭이 없습니다.</value>
+  </data>
+  <data name="Editor_Scheduled" xml:space="preserve">
+    <value>예약</value>
+  </data>
+  <data name="Editor_BeforeEdit" xml:space="preserve">
+    <value>편집 전</value>
+  </data>
+  <data name="Editor_BeforeRestore" xml:space="preserve">
+    <value>복원 전</value>
+  </data>
+  <data name="Editor_ReadIcon" xml:space="preserve">
+    <value>아이콘 읽기 실패</value>
+  </data>
+  <data name="Editor_BatchDefault" xml:space="preserve">
+    <value>기본으로 일괄 편집 사용</value>
+  </data>
 </root>

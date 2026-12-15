@@ -170,10 +170,8 @@ namespace DeckZ
         // Hook up window closing event
             this.AppWindow.Closing += Window_Closing;
 
- // Hook up window closed event (for saving)
-    this.Closed += WindowEx_Closed;
-
-            // Initialize global hotkey (Ctrl+Space)
+ // Closed is registered once in MainWindow.xaml.
+    // Initialize global hotkey (Ctrl+Space)
      InitializeGlobalHotkey();
 
    // Show LoadingDialog while loading items and settings
@@ -234,6 +232,7 @@ namespace DeckZ
          await Task.Delay(20);
           LoadingDialog.Visibility = Visibility.Collapsed;
 
+      InitializeEditorFeatures();
       // Set focus to SearchBox
             SearchBox.Focus(FocusState.Programmatic);
       }
@@ -242,40 +241,8 @@ namespace DeckZ
         private void WindowEx_Closed(object sender, WindowEventArgs args)
         {
             if (Container.XamlRoot != null) Container.XamlRoot.Changed -= Root_Changed;
-            System.Diagnostics.Debug.WriteLine("===========================================");
-   System.Diagnostics.Debug.WriteLine("DEBUG: WindowEx_Closed - Starting save process");
-            System.Diagnostics.Debug.WriteLine($"Current time: {System.DateTime.Now}");
-        System.Diagnostics.Debug.WriteLine($"MainTabView.TabItems.Count: {MainTabView?.TabItems?.Count ?? -1}");
-        System.Diagnostics.Debug.WriteLine($"ItemsGridView.Items.Count: {ItemsGridView?.Items?.Count ?? -1}");
-    
-            // Save all tabs (this will also save all items)
-     SaveAllTabs();
-         
-    // Note: SaveAllTabs now handles saving items internally
-        // UserSettingsClass.SaveItems is called inside SaveAllTabs
-
-         System.Diagnostics.Debug.WriteLine("DEBUG: WindowEx_Closed - Save complete");
-  
-            // Verify tabs.json was created
-    string tabsFilePath = System.IO.Path.Combine(UserSettingsClass.SettingsDir, "tabs.json");
-  if (System.IO.File.Exists(tabsFilePath))
-      {
-             System.Diagnostics.Debug.WriteLine($"? tabs.json EXISTS at: {tabsFilePath}");
-     try
-        {
-           string content = System.IO.File.ReadAllText(tabsFilePath);
- System.Diagnostics.Debug.WriteLine($"tabs.json content:\n{content}");
-     }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error reading tabs.json: {ex.Message}");
-}
-          }
-   else
-            {
-System.Diagnostics.Debug.WriteLine($"? tabs.json DOES NOT EXIST at: {tabsFilePath}");
- }
-        System.Diagnostics.Debug.WriteLine("===========================================");
+            weekly.Stop();
+            if (!quitting) SaveAllTabs();
 
        // Dispose resources
        trayIcon?.Dispose();

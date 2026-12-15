@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.0.1/DeckZ-1.0.0.1-x64.zip) · [버전 기록](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.1.0/DeckZ-1.0.1.0-x64.zip) · [버전 기록](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
 
 DeckZ는 앱, 폴더, 웹사이트를 탭으로 정리하고 검색할 수 있는 Windows용 런처입니다. 편집기, 터미널, 프로젝트 폴더를 한 탭에 모아 두면 작업을 시작할 때 차례로 열 수 있습니다.
 
@@ -34,6 +34,13 @@ DeckZ는 [SLauncher-ChS](https://github.com/Zhy54/SLauncher-ChS)에서 독립한
 
 타일 너비는 80~240(기본값 120), 글자 크기는 10~24 범위에서 조정할 수 있으며 글꼴도 선택할 수 있습니다. 하단 슬라이더로 아이콘 배율을 조절합니다.
 
+### 일괄 편집, 테마 및 백업
+
+- 런처의 빈 공간을 마우스 오른쪽 버튼으로 클릭하거나 **Ctrl+Shift+E**를 누르세요. 탭이나 열로 필터링하고 Enter로 다음 행으로 이동합니다. 열 경계를 끌어 너비를 조절하거나 두 번 클릭해 내용에 맞춥니다. 오른쪽으로 스크롤해도 표시 이름은 왼쪽에 남습니다.
+- 아이콘, 경로, 인수, 설명 및 그룹을 편집하세요. 한 행만 저장하거나 **Ctrl+S로 숨겨진 행까지 모두 저장**할 수 있습니다. 편집 중에도 저장된 항목을 실행할 수 있습니다.
+- 아이콘을 탭 제목에 놓으면 해당 탭으로 이동합니다. 색상 없음을 선택하면 표시가 사라집니다. 설정에서 밝은 테마와 어두운 테마를 편집하고 JSON으로 가져오거나 내보낼 수 있습니다.
+- 기본적으로 매주, 일괄 편집의 첫 저장 전, 복원 전에 백업합니다. 유형별로 잠기지 않은 최신 백업 5개를 유지하며 수동 백업은 기본으로 잠깁니다. 복원 후 트레이에서 종료하고 다시 실행하세요.
+
 ## 사용 및 이전
 
 **처음 실행할 때** ZIP 전체를 풀고 `app` 폴더 옆의 `DeckZ.exe`를 실행하세요. Windows 시작 시 자동 실행은 기본적으로 꺼져 있습니다.
@@ -46,7 +53,7 @@ DeckZ는 [SLauncher-ChS](https://github.com/Zhy54/SLauncher-ChS)에서 독립한
 
 ## 번역 안내
 
-중국어 간체와 새 영어 문구 작성에 AI를 활용했습니다. 일본어와 한국어는 기존 번역을 유지하고 추가 및 수정한 항목에 AI 번역을 사용했습니다. 아직 원어민 전체 검수를 거치지 않았습니다. 네 언어별로 리소스 키 218개와 서식 자리표시자, 파일 필터를 대조했습니다.
+중국어 간체와 새 영어 문구 작성에 AI를 활용했습니다. 일본어와 한국어는 기존 번역을 유지하고 추가 및 수정한 항목에 AI 번역을 사용했습니다. 아직 원어민 전체 검수를 거치지 않았습니다. 네 언어별로 리소스 키 344개와 서식 자리표시자, 파일 필터를 대조했습니다.
 
 ## 빌드
 

@@ -20,7 +20,7 @@ try
      var iconPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "icon.ico");
           var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
 
-      trayIcon = new SystemTrayIcon(hwnd, iconPath, LocalizationManager.GetString("TrayTooltip"));
+      trayIcon = new SystemTrayIcon(hwnd, iconPath, LocalizationManager.GetString("TrayTooltip") + (ProfileLocation.Current.IsTest ? " [TEST]" : ""));
 
     // Set left click handler (double-click)
      trayIcon.SetOnLeftClick(() =>
@@ -46,28 +46,11 @@ try
 {
           ShowLauncher();
   
- // Open settings window
-          var settingsWindow = new SettingsWindow();
-     UIFunctionsClass.CreateModalWindow(settingsWindow, this);
-     settingsWindow.Closed += (s, e) => UpdateUIFromSettings();
+ SettingsButton_Click(null, null);
           });
     });
 
-            trayIcon.SetOnExitMenu(() =>
-    {
-       this.DispatcherQueue.TryEnqueue(() =>
-       {
-     // Save all tabs before exit
-     SaveAllTabs();
-  
-       // Dispose tray icon
-  trayIcon?.Dispose();
- hotkeyManager?.Dispose();
-    
-       // Exit application
-      Microsoft.UI.Xaml.Application.Current.Exit();
-      });
-    });
+    trayIcon.SetOnExitMenu(() => DispatcherQueue.TryEnqueue(QuitLauncher));
     }
 catch (Exception ex)
    {
@@ -77,10 +60,16 @@ catch (Exception ex)
 
         private void Window_Closing(object sender, Microsoft.UI.Windowing.AppWindowClosingEventArgs args)
         {
+            if (quitting) return;
             if (UserSettingsClass.KeepInTaskbar || UserSettingsClass.MinimizeToTray)
             {
                 args.Cancel = true;
                 MinimizeOrHide();
+            }
+            else
+            {
+                args.Cancel = true;
+                DispatcherQueue.TryEnqueue(QuitLauncher);
             }
         }
 
@@ -117,6 +106,7 @@ catch (Exception ex)
   {
 try
     {
+    if (ProfileLocation.Current.IsTest) return;
     var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
     hotkeyManager = new GlobalHotkeyManager(hwnd);
 

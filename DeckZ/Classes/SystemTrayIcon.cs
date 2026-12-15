@@ -210,8 +210,11 @@ namespace DeckZ.Classes
             _onExitMenu = action;
         }
 
+        private bool disposed;
         public void Dispose()
         {
+            if (disposed) return;
+            disposed = true;
             // Restore original window procedure
             if (_oldWndProc != IntPtr.Zero && _windowHandle != IntPtr.Zero)
             {

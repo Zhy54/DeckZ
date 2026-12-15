@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.0.1/DeckZ-1.0.0.1-x64.zip) · [Version history](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.1.0/DeckZ-1.0.1.0-x64.zip) · [Version history](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
 
 DeckZ is a Windows desktop launcher for apps, folders and websites. Organise shortcuts in tabs or find them with search. For example, put your editor, terminal and project folder on one tab to open them in quick succession.
 
@@ -34,6 +34,13 @@ Choose left alignment, centred alignment or fixed columns with balanced margins.
 
 Set tile width from 80 to 240 (default 120), select a label font and choose a size from 10 to 24. Use the slider at the bottom to scale icons.
 
+### Batch editing, themes and backups
+
+- Right-click an empty area of the launcher or press **Ctrl+Shift+E**. Filter by tab or column, then press Enter to move down. Drag a column divider to resize or double-click it to fit the contents. The display name stays visible as you scroll right.
+- Edit icons, paths, arguments, descriptions and groups. Save one row or press **Ctrl+S to save all drafts, including hidden rows**. You can still launch saved items while editing.
+- Drop a tile on a tab to move it. Choose No color to remove the marker. Settings lets you edit light and dark palettes and exchange themes as JSON.
+- Scheduled backups run weekly by default. DeckZ also backs up before the first batch save and before restoring. Each category keeps five unlocked copies by default. Manual backups start locked. After restoring, quit from the tray and reopen DeckZ.
+
 ## Setup and migration
 
 **First launch.** Extract the entire ZIP and run the outer `DeckZ.exe` beside the `app` folder. Starting with Windows is opt-in.
@@ -46,7 +53,7 @@ Set tile width from 80 to 240 (default 120), select a label font and choose a si
 
 ## Translation notes
 
-Simplified Chinese and new English text were AI-assisted. Japanese and Korean retain upstream translations, with AI-translated additions and revisions pending native-speaker review. All four locales have 218 keys each. Key sets, format placeholders and file filters have been checked.
+Simplified Chinese and new English text were AI-assisted. Japanese and Korean retain upstream translations, with AI-translated additions and revisions pending native-speaker review. All four locales have 344 keys each. Key sets, format placeholders and file filters have been checked.
 
 ## Build
 

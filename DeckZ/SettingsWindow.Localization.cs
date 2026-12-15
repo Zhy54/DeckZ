@@ -19,6 +19,10 @@ namespace DeckZ
         private void LoadLocalizedXamlElements()
         {
             LoadLocalOptions();
+            BatchAction.Content = LocalizationManager.GetString("Editor_Batch");
+            AppearanceAction.Content = LocalizationManager.GetString("Editor_Appearance");
+            HistoryAction.Content = LocalizationManager.GetString("Editor_History");
+            DefaultBatch.Header = LocalizationManager.GetString("Editor_BatchDefault");
             SettingsHeading.Text = LocalizationManager.GetString("SettingsTitle");
             SettingsSubheading.Text = LocalizationManager.GetString("SettingsSubtitle");
             FullscreenSettingsCard.Header = LocalizationManager.GetString("SettingsFullscreenHeader");

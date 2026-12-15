@@ -43,6 +43,7 @@ namespace DeckZ.Controls.GridViewItems
 
             // Properly set the decode pixel width and height of the icon rendered
             BitmapImage ItemIcon = EditDialogImage.Source as BitmapImage;
+            if (ItemIcon == null) return;
             OriginalDecodeWidth = ItemIcon.DecodePixelWidth;
             ItemIcon.DecodePixelWidth = (int)EditDialogImage.Width * 2;
         }
@@ -54,6 +55,7 @@ namespace DeckZ.Controls.GridViewItems
         {
             // Window title
             this.Title = LocalizationManager.GetString("EditItem_WindowTitle");
+            BatchButton.Content = LocalizationManager.GetString("Editor_Batch");
             AppTitleBar.Title = LocalizationManager.GetString("EditItem_WindowTitle");
 
             // Buttons
@@ -76,7 +78,7 @@ namespace DeckZ.Controls.GridViewItems
         {
             // Reset DecodePixelWidth and DecodePixelHeight of the BitmapImage in the EditDialogImage control - otherwise things will look weird in the main items grid
             BitmapImage ItemIcon = EditDialogImage.Source as BitmapImage;
-            ItemIcon.DecodePixelWidth = OriginalDecodeWidth;
+            if (ItemIcon != null) ItemIcon.DecodePixelWidth = OriginalDecodeWidth;
             this.Close();
         }
     }

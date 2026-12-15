@@ -771,4 +771,382 @@
   <data name="LocalError" xml:space="preserve">
     <value>Could not save local options.</value>
   </data>
+  <data name="Editor_WidthError" xml:space="preserve">
+    <value>Could not remember the new column widths.</value>
+  </data>
+  <data name="Editor_Ungrouped" xml:space="preserve">
+    <value>Ungrouped</value>
+  </data>
+  <data name="Editor_WidthTip" xml:space="preserve">
+    <value>Drag to resize · Double-click to fit · Right-click to reset</value>
+  </data>
+  <data name="Editor_Search" xml:space="preserve">
+    <value>Search all fields</value>
+  </data>
+  <data name="Editor_DirtyOnly" xml:space="preserve">
+    <value>Unsaved only</value>
+  </data>
+  <data name="Editor_Recent" xml:space="preserve">
+    <value>Last added</value>
+  </data>
+  <data name="Editor_Icons" xml:space="preserve">
+    <value>All icons</value>
+  </data>
+  <data name="Editor_DefaultIcon" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Editor_CustomIcon" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Editor_Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Editor_Batch" xml:space="preserve">
+    <value>Batch edit</value>
+  </data>
+  <data name="Editor_Clear" xml:space="preserve">
+    <value>Clear filters</value>
+  </data>
+  <data name="Editor_Widths" xml:space="preserve">
+    <value>Reset widths</value>
+  </data>
+  <data name="Editor_Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Editor_Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="Editor_Paste" xml:space="preserve">
+    <value>Paste rows</value>
+  </data>
+  <data name="Editor_Page" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="Editor_GroupName" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Editor_Name" xml:space="preserve">
+    <value>Display text</value>
+  </data>
+  <data name="Editor_Link" xml:space="preserve">
+    <value>Link / path</value>
+  </data>
+  <data name="Editor_Args" xml:space="preserve">
+    <value>Arguments</value>
+  </data>
+  <data name="Editor_Note" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Editor_Filter" xml:space="preserve">
+    <value>Filter…</value>
+  </data>
+  <data name="Editor_Preview" xml:space="preserve">
+    <value>Icon preview</value>
+  </data>
+  <data name="Editor_Down" xml:space="preserve">
+    <value>Next row</value>
+  </data>
+  <data name="Editor_Up" xml:space="preserve">
+    <value>Previous row</value>
+  </data>
+  <data name="Editor_Next" xml:space="preserve">
+    <value>Next column</value>
+  </data>
+  <data name="Editor_SaveAll" xml:space="preserve">
+    <value>Save all</value>
+  </data>
+  <data name="Editor_Save" xml:space="preserve">
+    <value>Save row</value>
+  </data>
+  <data name="Editor_Hide" xml:space="preserve">
+    <value>Hide preview</value>
+  </data>
+  <data name="Editor_Show" xml:space="preserve">
+    <value>Show preview</value>
+  </data>
+  <data name="Editor_Revert" xml:space="preserve">
+    <value>Revert row</value>
+  </data>
+  <data name="Editor_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Editor_Pick" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Editor_Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Editor_Select" xml:space="preserve">
+    <value>Select a row</value>
+  </data>
+  <data name="Editor_Status" xml:space="preserve">
+    <value>{0} / {1} shown · {2} unsaved</value>
+  </data>
+  <data name="Editor_AllTabs" xml:space="preserve">
+    <value>All tabs ▾</value>
+  </data>
+  <data name="Editor_TabCount" xml:space="preserve">
+    <value>Tabs {0} / {1} ▾</value>
+  </data>
+  <data name="Editor_Empty" xml:space="preserve">
+    <value>Close the editor and add files, folders or websites in the launcher.</value>
+  </data>
+  <data name="Editor_SearchTabs" xml:space="preserve">
+    <value>Search tabs</value>
+  </data>
+  <data name="Editor_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Editor_Invert" xml:space="preserve">
+    <value>Invert</value>
+  </data>
+  <data name="Editor_ApplyFilter" xml:space="preserve">
+    <value>Apply filters</value>
+  </data>
+  <data name="Editor_PasteError" xml:space="preserve">
+    <value>Copy one column and check that enough editable rows are visible.</value>
+  </data>
+  <data name="Editor_Pasted" xml:space="preserve">
+    <value>Pasted {0} rows. Undo reverts them together.</value>
+  </data>
+  <data name="Editor_Images" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="Editor_Saved" xml:space="preserve">
+    <value>Saved {0} items</value>
+  </data>
+  <data name="Editor_SaveError" xml:space="preserve">
+    <value>Save failed. Drafts kept.</value>
+  </data>
+  <data name="Editor_Unsaved" xml:space="preserve">
+    <value>Unsaved items: {0}</value>
+  </data>
+  <data name="Editor_Summary" xml:space="preserve">
+    <value>Changed fields: {0}. Unsaved items hidden by filters: {1}.</value>
+  </data>
+  <data name="Editor_SaveExit" xml:space="preserve">
+    <value>Save all and exit</value>
+  </data>
+  <data name="Editor_Discard" xml:space="preserve">
+    <value>Discard and exit</value>
+  </data>
+  <data name="Editor_Return" xml:space="preserve">
+    <value>Go back</value>
+  </data>
+  <data name="Editor_Mode" xml:space="preserve">
+    <value>Edit mode</value>
+  </data>
+  <data name="Editor_UndoMove" xml:space="preserve">
+    <value>Undo last tab move</value>
+  </data>
+  <data name="Editor_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Editor_BackupError" xml:space="preserve">
+    <value>Automatic backup failed</value>
+  </data>
+  <data name="Editor_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Editor_Restart" xml:space="preserve">
+    <value>Restart required</value>
+  </data>
+  <data name="Editor_Restored" xml:space="preserve">
+    <value>Settings restored. Exit DeckZ from the tray and reopen it.</value>
+  </data>
+  <data name="Editor_Wait" xml:space="preserve">
+    <value>Cannot exit yet</value>
+  </data>
+  <data name="Editor_Loading" xml:space="preserve">
+    <value>Wait for items to finish loading and try again.</value>
+  </data>
+  <data name="Editor_QuitError" xml:space="preserve">
+    <value>Exit canceled because settings could not be saved</value>
+  </data>
+  <data name="Editor_Busy" xml:space="preserve">
+    <value>Close the editor or finish the pending restart first.</value>
+  </data>
+  <data name="Editor_None" xml:space="preserve">
+    <value>No color</value>
+  </data>
+  <data name="Editor_Custom" xml:space="preserve">
+    <value>Custom color…</value>
+  </data>
+  <data name="Editor_Color" xml:space="preserve">
+    <value>Tab color</value>
+  </data>
+  <data name="Editor_Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Editor_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Editor_Move" xml:space="preserve">
+    <value>Move to {0}</value>
+  </data>
+  <data name="Editor_Bay" xml:space="preserve">
+    <value>Bay</value>
+  </data>
+  <data name="Editor_Hex" xml:space="preserve">
+    <value>Enter a six-digit hex color.</value>
+  </data>
+  <data name="Editor_Large" xml:space="preserve">
+    <value>Theme file is too large</value>
+  </data>
+  <data name="Editor_Invalid" xml:space="preserve">
+    <value>Invalid theme format</value>
+  </data>
+  <data name="Editor_Hint" xml:space="preserve">
+    <value>Preview changes in the launcher. Use six-digit hex colors.</value>
+  </data>
+  <data name="Editor_ThemeName" xml:space="preserve">
+    <value>Theme name</value>
+  </data>
+  <data name="Editor_System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Editor_Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Editor_Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Editor_EditLight" xml:space="preserve">
+    <value>Edit light</value>
+  </data>
+  <data name="Editor_EditDark" xml:space="preserve">
+    <value>Edit dark</value>
+  </data>
+  <data name="Editor_Accent" xml:space="preserve">
+    <value>Use tab color for indicator</value>
+  </data>
+  <data name="Editor_Frame" xml:space="preserve">
+    <value>Window</value>
+  </data>
+  <data name="Editor_Edge" xml:space="preserve">
+    <value>Border</value>
+  </data>
+  <data name="Editor_Home" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="Editor_Labels" xml:space="preserve">
+    <value>Item text</value>
+  </data>
+  <data name="Editor_Strip" xml:space="preserve">
+    <value>Tab bar</value>
+  </data>
+  <data name="Editor_Text" xml:space="preserve">
+    <value>Tab text</value>
+  </data>
+  <data name="Editor_Active" xml:space="preserve">
+    <value>Active tab</value>
+  </data>
+  <data name="Editor_ActiveText" xml:space="preserve">
+    <value>Active text</value>
+  </data>
+  <data name="Editor_Line" xml:space="preserve">
+    <value>Indicator</value>
+  </data>
+  <data name="Editor_Live" xml:space="preserve">
+    <value>Live preview. Cancel to restore the previous colors.</value>
+  </data>
+  <data name="Editor_RevertColor" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="Editor_Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Editor_Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Editor_Theme" xml:space="preserve">
+    <value>DeckZ theme</value>
+  </data>
+  <data name="Editor_Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Editor_Folder" xml:space="preserve">
+    <value>Themes folder</value>
+  </data>
+  <data name="Editor_Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="Editor_Set" xml:space="preserve">
+    <value>Save and apply</value>
+  </data>
+  <data name="Editor_Check" xml:space="preserve">
+    <value>Check the name, color values and any pending restart.</value>
+  </data>
+  <data name="Editor_Auto" xml:space="preserve">
+    <value>Auto backup</value>
+  </data>
+  <data name="Editor_Daily" xml:space="preserve">
+    <value>Daily</value>
+  </data>
+  <data name="Editor_Weekly" xml:space="preserve">
+    <value>Weekly</value>
+  </data>
+  <data name="Editor_Fortnight" xml:space="preserve">
+    <value>Every 2 weeks</value>
+  </data>
+  <data name="Editor_Monthly" xml:space="preserve">
+    <value>Every 30 days</value>
+  </data>
+  <data name="Editor_Keep" xml:space="preserve">
+    <value>Keep {0}</value>
+  </data>
+  <data name="Editor_Policy" xml:space="preserve">
+    <value>Limits apply per type. Locked backups do not count. Manual backups start locked.</value>
+  </data>
+  <data name="Editor_Now" xml:space="preserve">
+    <value>Back up now</value>
+  </data>
+  <data name="Editor_Manual" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="Editor_Copied" xml:space="preserve">
+    <value>Saved settings backed up.</value>
+  </data>
+  <data name="Editor_Lock" xml:space="preserve">
+    <value>Toggle lock</value>
+  </data>
+  <data name="Editor_Choose" xml:space="preserve">
+    <value>Select a backup first.</value>
+  </data>
+  <data name="Editor_Directory" xml:space="preserve">
+    <value>Backup folder</value>
+  </data>
+  <data name="Editor_Confirm" xml:space="preserve">
+    <value>Restore selection after backing up current settings</value>
+  </data>
+  <data name="Editor_History" xml:space="preserve">
+    <value>Backups</value>
+  </data>
+  <data name="Editor_Restore" xml:space="preserve">
+    <value>Restore selected</value>
+  </data>
+  <data name="Editor_ConfirmError" xml:space="preserve">
+    <value>Select a backup and check the confirmation box.</value>
+  </data>
+  <data name="Editor_IconFile" xml:space="preserve">
+    <value>Choose an icon or image file.</value>
+  </data>
+  <data name="Editor_InvalidBackup" xml:space="preserve">
+    <value>Settings or tabs missing from backup.</value>
+  </data>
+  <data name="Editor_Scheduled" xml:space="preserve">
+    <value>Scheduled</value>
+  </data>
+  <data name="Editor_BeforeEdit" xml:space="preserve">
+    <value>Before editing</value>
+  </data>
+  <data name="Editor_BeforeRestore" xml:space="preserve">
+    <value>Before restore</value>
+  </data>
+  <data name="Editor_ReadIcon" xml:space="preserve">
+    <value>Could not read icon</value>
+  </data>
+  <data name="Editor_BatchDefault" xml:space="preserve">
+    <value>Use batch editing by default</value>
+  </data>
 </root>

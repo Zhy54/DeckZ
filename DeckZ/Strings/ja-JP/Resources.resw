@@ -755,4 +755,382 @@
   <data name="LocalError" xml:space="preserve">
     <value>設定を保存できませんでした。</value>
   </data>
+  <data name="Editor_WidthError" xml:space="preserve">
+    <value>変更した列幅を保存できませんでした。</value>
+  </data>
+  <data name="Editor_Ungrouped" xml:space="preserve">
+    <value>グループなし</value>
+  </data>
+  <data name="Editor_WidthTip" xml:space="preserve">
+    <value>ドラッグで幅を変更、ダブルクリックで自動調整、右クリックでリセット</value>
+  </data>
+  <data name="Editor_Search" xml:space="preserve">
+    <value>すべての項目を検索</value>
+  </data>
+  <data name="Editor_DirtyOnly" xml:space="preserve">
+    <value>未保存のみ</value>
+  </data>
+  <data name="Editor_Recent" xml:space="preserve">
+    <value>直近の追加分</value>
+  </data>
+  <data name="Editor_Icons" xml:space="preserve">
+    <value>全アイコン</value>
+  </data>
+  <data name="Editor_DefaultIcon" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="Editor_CustomIcon" xml:space="preserve">
+    <value>カスタム</value>
+  </data>
+  <data name="Editor_Group" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="Editor_Batch" xml:space="preserve">
+    <value>一括編集</value>
+  </data>
+  <data name="Editor_Clear" xml:space="preserve">
+    <value>絞り込みを解除</value>
+  </data>
+  <data name="Editor_Widths" xml:space="preserve">
+    <value>全列幅を戻す</value>
+  </data>
+  <data name="Editor_Undo" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="Editor_Redo" xml:space="preserve">
+    <value>やり直す</value>
+  </data>
+  <data name="Editor_Paste" xml:space="preserve">
+    <value>複数行貼付</value>
+  </data>
+  <data name="Editor_Page" xml:space="preserve">
+    <value>タブ</value>
+  </data>
+  <data name="Editor_GroupName" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="Editor_Name" xml:space="preserve">
+    <value>表示名</value>
+  </data>
+  <data name="Editor_Link" xml:space="preserve">
+    <value>リンク / パス</value>
+  </data>
+  <data name="Editor_Args" xml:space="preserve">
+    <value>起動引数</value>
+  </data>
+  <data name="Editor_Note" xml:space="preserve">
+    <value>説明</value>
+  </data>
+  <data name="Editor_Filter" xml:space="preserve">
+    <value>絞り込み…</value>
+  </data>
+  <data name="Editor_Preview" xml:space="preserve">
+    <value>アイコンのプレビュー</value>
+  </data>
+  <data name="Editor_Down" xml:space="preserve">
+    <value>次の行</value>
+  </data>
+  <data name="Editor_Up" xml:space="preserve">
+    <value>前の行</value>
+  </data>
+  <data name="Editor_Next" xml:space="preserve">
+    <value>次の列</value>
+  </data>
+  <data name="Editor_SaveAll" xml:space="preserve">
+    <value>すべて保存</value>
+  </data>
+  <data name="Editor_Save" xml:space="preserve">
+    <value>行を保存</value>
+  </data>
+  <data name="Editor_Hide" xml:space="preserve">
+    <value>プレビューを隠す</value>
+  </data>
+  <data name="Editor_Show" xml:space="preserve">
+    <value>プレビューを表示</value>
+  </data>
+  <data name="Editor_Revert" xml:space="preserve">
+    <value>行を元に戻す</value>
+  </data>
+  <data name="Editor_Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Editor_Pick" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="Editor_Reset" xml:space="preserve">
+    <value>戻す</value>
+  </data>
+  <data name="Editor_Select" xml:space="preserve">
+    <value>行を選択</value>
+  </data>
+  <data name="Editor_Status" xml:space="preserve">
+    <value>{0} / {1} 件表示 · 未保存 {2} 件</value>
+  </data>
+  <data name="Editor_AllTabs" xml:space="preserve">
+    <value>すべてのタブ ▾</value>
+  </data>
+  <data name="Editor_TabCount" xml:space="preserve">
+    <value>タブ {0} / {1} ▾</value>
+  </data>
+  <data name="Editor_Empty" xml:space="preserve">
+    <value>エディターを閉じ、ランチャーでファイル、フォルダー、サイトを追加してください。</value>
+  </data>
+  <data name="Editor_SearchTabs" xml:space="preserve">
+    <value>タブを検索</value>
+  </data>
+  <data name="Editor_All" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="Editor_Invert" xml:space="preserve">
+    <value>反転</value>
+  </data>
+  <data name="Editor_ApplyFilter" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="Editor_PasteError" xml:space="preserve">
+    <value>1 列だけコピーし、表示中の編集可能な行数を確認してください。</value>
+  </data>
+  <data name="Editor_Pasted" xml:space="preserve">
+    <value>{0} 行を貼り付けました。一括で元に戻せます。</value>
+  </data>
+  <data name="Editor_Images" xml:space="preserve">
+    <value>画像</value>
+  </data>
+  <data name="Editor_Saved" xml:space="preserve">
+    <value>{0} 件を保存しました</value>
+  </data>
+  <data name="Editor_SaveError" xml:space="preserve">
+    <value>保存に失敗しました。下書きは保持されます。</value>
+  </data>
+  <data name="Editor_Unsaved" xml:space="preserve">
+    <value>未保存の項目 {0} 件</value>
+  </data>
+  <data name="Editor_Summary" xml:space="preserve">
+    <value>変更したフィールドは {0} 件、絞り込みで非表示の未保存項目は {1} 件です。</value>
+  </data>
+  <data name="Editor_SaveExit" xml:space="preserve">
+    <value>すべて保存して終了</value>
+  </data>
+  <data name="Editor_Discard" xml:space="preserve">
+    <value>破棄して終了</value>
+  </data>
+  <data name="Editor_Return" xml:space="preserve">
+    <value>編集に戻る</value>
+  </data>
+  <data name="Editor_Mode" xml:space="preserve">
+    <value>編集モード</value>
+  </data>
+  <data name="Editor_UndoMove" xml:space="preserve">
+    <value>タブ間移動を取り消す</value>
+  </data>
+  <data name="Editor_Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Editor_BackupError" xml:space="preserve">
+    <value>自動バックアップ失敗</value>
+  </data>
+  <data name="Editor_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Editor_Restart" xml:space="preserve">
+    <value>再起動が必要です</value>
+  </data>
+  <data name="Editor_Restored" xml:space="preserve">
+    <value>設定を復元しました。トレイから DeckZ を終了し、再度開いてください。</value>
+  </data>
+  <data name="Editor_Wait" xml:space="preserve">
+    <value>終了できません</value>
+  </data>
+  <data name="Editor_Loading" xml:space="preserve">
+    <value>項目の読み込み後にもう一度お試しください。</value>
+  </data>
+  <data name="Editor_QuitError" xml:space="preserve">
+    <value>設定を保存できないため終了を中止しました</value>
+  </data>
+  <data name="Editor_Busy" xml:space="preserve">
+    <value>編集画面を閉じるか、再起動を完了してください。</value>
+  </data>
+  <data name="Editor_None" xml:space="preserve">
+    <value>色なし</value>
+  </data>
+  <data name="Editor_Custom" xml:space="preserve">
+    <value>色を指定…</value>
+  </data>
+  <data name="Editor_Color" xml:space="preserve">
+    <value>タブの色</value>
+  </data>
+  <data name="Editor_Apply" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="Editor_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Editor_Move" xml:space="preserve">
+    <value>{0} に移動</value>
+  </data>
+  <data name="Editor_Bay" xml:space="preserve">
+    <value>入り江</value>
+  </data>
+  <data name="Editor_Hex" xml:space="preserve">
+    <value>6 桁の 16 進カラーコードを入力してください。</value>
+  </data>
+  <data name="Editor_Large" xml:space="preserve">
+    <value>テーマファイルが大きすぎます</value>
+  </data>
+  <data name="Editor_Invalid" xml:space="preserve">
+    <value>テーマの形式が無効です</value>
+  </data>
+  <data name="Editor_Hint" xml:space="preserve">
+    <value>ランチャーでプレビューします。色は 16 進数 6 桁で入力してください。</value>
+  </data>
+  <data name="Editor_ThemeName" xml:space="preserve">
+    <value>テーマ名</value>
+  </data>
+  <data name="Editor_System" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="Editor_Light" xml:space="preserve">
+    <value>ライト</value>
+  </data>
+  <data name="Editor_Dark" xml:space="preserve">
+    <value>ダーク</value>
+  </data>
+  <data name="Editor_EditLight" xml:space="preserve">
+    <value>ライトを編集</value>
+  </data>
+  <data name="Editor_EditDark" xml:space="preserve">
+    <value>ダークを編集</value>
+  </data>
+  <data name="Editor_Accent" xml:space="preserve">
+    <value>インジケーターにタブの色を使う</value>
+  </data>
+  <data name="Editor_Frame" xml:space="preserve">
+    <value>ウィンドウ</value>
+  </data>
+  <data name="Editor_Edge" xml:space="preserve">
+    <value>枠線</value>
+  </data>
+  <data name="Editor_Home" xml:space="preserve">
+    <value>背景</value>
+  </data>
+  <data name="Editor_Labels" xml:space="preserve">
+    <value>項目名</value>
+  </data>
+  <data name="Editor_Strip" xml:space="preserve">
+    <value>タブバー</value>
+  </data>
+  <data name="Editor_Text" xml:space="preserve">
+    <value>タブ文字</value>
+  </data>
+  <data name="Editor_Active" xml:space="preserve">
+    <value>選択タブ背景</value>
+  </data>
+  <data name="Editor_ActiveText" xml:space="preserve">
+    <value>選択タブ文字</value>
+  </data>
+  <data name="Editor_Line" xml:space="preserve">
+    <value>選択の目印</value>
+  </data>
+  <data name="Editor_Live" xml:space="preserve">
+    <value>プレビュー中です。キャンセルで元の色に戻ります。</value>
+  </data>
+  <data name="Editor_RevertColor" xml:space="preserve">
+    <value>戻す</value>
+  </data>
+  <data name="Editor_Default" xml:space="preserve">
+    <value>既定</value>
+  </data>
+  <data name="Editor_Import" xml:space="preserve">
+    <value>読込</value>
+  </data>
+  <data name="Editor_Theme" xml:space="preserve">
+    <value>DeckZ テーマ</value>
+  </data>
+  <data name="Editor_Export" xml:space="preserve">
+    <value>書出</value>
+  </data>
+  <data name="Editor_Folder" xml:space="preserve">
+    <value>テーマ一覧</value>
+  </data>
+  <data name="Editor_Appearance" xml:space="preserve">
+    <value>外観とテーマ</value>
+  </data>
+  <data name="Editor_Set" xml:space="preserve">
+    <value>保存して適用</value>
+  </data>
+  <data name="Editor_Check" xml:space="preserve">
+    <value>テーマ名、色、再起動の必要性を確認してください。</value>
+  </data>
+  <data name="Editor_Auto" xml:space="preserve">
+    <value>自動保存</value>
+  </data>
+  <data name="Editor_Daily" xml:space="preserve">
+    <value>毎日</value>
+  </data>
+  <data name="Editor_Weekly" xml:space="preserve">
+    <value>毎週</value>
+  </data>
+  <data name="Editor_Fortnight" xml:space="preserve">
+    <value>隔週</value>
+  </data>
+  <data name="Editor_Monthly" xml:space="preserve">
+    <value>30 日ごと</value>
+  </data>
+  <data name="Editor_Keep" xml:space="preserve">
+    <value>{0} 件を保持</value>
+  </data>
+  <data name="Editor_Policy" xml:space="preserve">
+    <value>種類ごとに保存します。ロック済みは上限に含めません。手動バックアップは最初からロックされます。</value>
+  </data>
+  <data name="Editor_Now" xml:space="preserve">
+    <value>今すぐ保存</value>
+  </data>
+  <data name="Editor_Manual" xml:space="preserve">
+    <value>手動</value>
+  </data>
+  <data name="Editor_Copied" xml:space="preserve">
+    <value>保存済みの設定をバックアップしました。</value>
+  </data>
+  <data name="Editor_Lock" xml:space="preserve">
+    <value>ロック切替</value>
+  </data>
+  <data name="Editor_Choose" xml:space="preserve">
+    <value>バックアップを選択してください。</value>
+  </data>
+  <data name="Editor_Directory" xml:space="preserve">
+    <value>保存先</value>
+  </data>
+  <data name="Editor_Confirm" xml:space="preserve">
+    <value>現在の設定をバックアップしてから選択した版を復元</value>
+  </data>
+  <data name="Editor_History" xml:space="preserve">
+    <value>バックアップ</value>
+  </data>
+  <data name="Editor_Restore" xml:space="preserve">
+    <value>選択した版を復元</value>
+  </data>
+  <data name="Editor_ConfirmError" xml:space="preserve">
+    <value>バックアップを選択して確認欄にチェックしてください。</value>
+  </data>
+  <data name="Editor_IconFile" xml:space="preserve">
+    <value>アイコンまたは画像を選択してください。</value>
+  </data>
+  <data name="Editor_InvalidBackup" xml:space="preserve">
+    <value>設定またはタブがありません。</value>
+  </data>
+  <data name="Editor_Scheduled" xml:space="preserve">
+    <value>定期</value>
+  </data>
+  <data name="Editor_BeforeEdit" xml:space="preserve">
+    <value>編集前</value>
+  </data>
+  <data name="Editor_BeforeRestore" xml:space="preserve">
+    <value>復元前</value>
+  </data>
+  <data name="Editor_ReadIcon" xml:space="preserve">
+    <value>アイコン読込失敗</value>
+  </data>
+  <data name="Editor_BatchDefault" xml:space="preserve">
+    <value>既定で一括編集を使用</value>
+  </data>
 </root>

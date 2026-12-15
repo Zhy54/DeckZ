@@ -13,7 +13,7 @@ namespace DeckZ
     public sealed partial class MainWindow
   {
         // Track if settings window is already open
-        private bool isSettingsWindowOpen = false;
+        private SettingsWindow preferences;
         private FontIcon _iconScaleIcon;
 
         /// <summary>
@@ -26,7 +26,7 @@ namespace DeckZ
       System.Diagnostics.Debug.WriteLine("[MainWindow.UI] Initializing localized UI...");
  
     // Set window title
-      string appTitle = LocalizationManager.GetString("AppTitle");
+      string appTitle = LocalizationManager.GetString("AppTitle") + (ProfileLocation.Current.IsTest ? " [TEST]" : "");
   System.Diagnostics.Debug.WriteLine($"[MainWindow.UI] AppTitle: {appTitle}");
       this.Title = appTitle;
      AppTitleBar.Title = appTitle;
@@ -454,31 +454,11 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
     private void SettingsButton_Click(object sender, RoutedEventArgs e)
       {
-        // Prevent opening multiple settings windows
-            if (isSettingsWindowOpen)
-  {
-        return;
-            }
-
-            isSettingsWindowOpen = true;
-       
-            // Disable settings button
-       SettingsButton.IsEnabled = false;
-
-        // Open Settings Window as a modal window
-  SettingsWindow settingsWindow = new SettingsWindow();
-         UIFunctionsClass.CreateModalWindow(settingsWindow, this);
-
-          // Update the UI once the SettingsWindow is closed
-            settingsWindow.Closed += (s, e) =>
- {
-             UpdateUIFromSettings();
-          isSettingsWindowOpen = false;
-                
-   // Re-enable settings button
-  SettingsButton.IsEnabled = true;
-            };
-        }
+        if (preferences != null) { preferences.Activate(); return; }
+        preferences = new SettingsWindow();
+        preferences.Closed += (_, _) => { preferences = null; if (!quitting) { UpdateUIFromSettings(); PaintTabs(); } };
+        preferences.Activate();
+      }
 
         // Close button in fullscreen mode
         private void CloseButton_Click(object sender, RoutedEventArgs e)
@@ -489,11 +469,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
                 return;
             }
 
-       // Save all tabs/items before exiting - Application.Current.Exit() does not reliably
-       // raise WindowEx_Closed, so without this any changes since the last save were lost
-       // (matches the save-before-exit done in the system tray icon's Exit handler)
-       SaveAllTabs();
-       Application.Current.Exit();
+            QuitLauncher();
     }
 
         // When window resized

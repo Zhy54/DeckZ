@@ -149,7 +149,7 @@ namespace DeckZ.Classes
         /// output directory, which gets wiped on every rebuild, "Clean", or reinstall - causing all saved
         /// settings, items and tabs to appear to reset.
         /// </summary>
-        public static string SettingsDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeckZ", "UserCache");
+        public static string SettingsDir = Path.Combine(ProfileLocation.Current.Root, "UserCache");
 
         /// <summary>
         /// Directory where the items added to DeckZ are stored
@@ -197,9 +197,10 @@ namespace DeckZ.Classes
         public static void CreateSettingsDirectories()
         {
             // Bring forward any data saved by older builds that stored it next to the executable
-            MigrateLegacyExeRelativeSettings();
+            if (ProfileLocation.Current.IsDefault) MigrateLegacyExeRelativeSettings();
 
             Directory.CreateDirectory(SettingsDir);
+            ProfileStore.Recover();
             Directory.CreateDirectory(DataDir);
         }
 
@@ -284,6 +285,10 @@ namespace DeckZ.Classes
 
             using ZipArchive archive = ZipFile.Open(destinationZipPath, ZipArchiveMode.Create);
 
+            string library=Path.Combine(SettingsDir,"Icons");
+            if(Directory.Exists(library))
+                foreach(var image in Directory.GetFiles(library))
+                    if(!image.EndsWith(".tmp"))archive.CreateEntryFromFile(image,"Icons/"+Path.GetFileName(image));
             foreach (string file in Directory.GetFiles(SettingsDir))
             {
                 archive.CreateEntryFromFile(file, Path.GetFileName(file));
@@ -554,6 +559,7 @@ System.Diagnostics.Debug.WriteLine($"  Saved group {globalFilename}: {gridViewTi
   catch (Exception ex)
    {
     System.Diagnostics.Debug.WriteLine($"ERROR SaveItems: {ex.Message}\n{ex.StackTrace}");
+    throw;
   }
         }
 
@@ -675,6 +681,7 @@ int itemIndex = allItems.IndexOf(item);
  catch (Exception ex)
     {
   System.Diagnostics.Debug.WriteLine($"ERROR SaveTabsWithItemList: {ex.Message}\n{ex.StackTrace}");
+    throw;
      }
  }
 
@@ -770,6 +777,11 @@ string cleanIndexStr = indexStr.TrimEnd('/');
      gridViewTile.Size = GridScale;
 
             // Depending on if a custom icon is used, we need to retrieve the icon in different ways
+       if (!string.IsNullOrEmpty(gridViewTileJson.customImagePath))
+       {
+           var localIcon = Path.Combine(SettingsDir,"Icons",Path.GetFileName(gridViewTileJson.customImagePath));
+           if(File.Exists(localIcon)) gridViewTileJson.customImagePath=localIcon;
+       }
        if (gridViewTileJson.customImagePath != "" && File.Exists(gridViewTileJson.customImagePath))
             {
     // Load the custom image in GridViewTile

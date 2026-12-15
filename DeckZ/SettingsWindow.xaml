@@ -11,7 +11,7 @@
     Title="DeckZ Settings"
     Width="670"
     Height="550"
-    IsAlwaysOnTop="True"
+    IsAlwaysOnTop="False"
     IsMaximizable="False"
     IsMinimizable="False"
     IsResizable="False"
@@ -63,6 +63,12 @@
                     Opacity="0.7"
                     Text="Settings are automatically saved once modified." />
 
+                <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,14,0,4">
+                    <Button x:Name="BatchAction" Click="Batch_Click"/>
+                    <Button x:Name="AppearanceAction" Click="Appearance_Click"/>
+                    <Button x:Name="HistoryAction" Click="History_Click"/>
+                </StackPanel>
+                <ToggleSwitch x:Name="DefaultBatch" />
                 <!--  Fullscreen  -->
                 <wct:SettingsCard x:Name="FullscreenSettingsCard"
                     Margin="0,10,0,0"

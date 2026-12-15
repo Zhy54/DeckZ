@@ -200,8 +200,11 @@ namespace DeckZ.Controls.GridViewItems
         }
 
         // Event Handlers
+        internal void CloseForEdit() { if (ItemsGridView.Items.Count>0) GroupDialog.Hide(); }
         private async void GroupPanel_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
         {
+            ItemsGridView.CanReorderItems = ItemsGridView.CanDragItems = !App.MainWindow.Editing;
+            GroupDialogTitleTextBox.IsReadOnly = App.MainWindow.Editing;
             GroupNameLabel.Text = LocalizationManager.GetString("Group_NameLabel");
             GroupDialog.CloseButtonText = LocalizationManager.GetString("ButtonClose");
             // Show the ContentDialog to display the items in this Group
@@ -297,6 +300,7 @@ namespace DeckZ.Controls.GridViewItems
 
         private void GroupPanel_RightTapped(object sender, Microsoft.UI.Xaml.Input.RightTappedRoutedEventArgs e)
         {
+            MenuRemoveOption.IsEnabled = !App.MainWindow.Editing;
             // Show right click menu options
             MenuRemoveOption.Text = LocalizationManager.GetString("Group_RemoveFromDeckZ");
             MenuFlyout flyoutBase = (MenuFlyout)FlyoutBase.GetAttachedFlyout(GroupPanel);

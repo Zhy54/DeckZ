@@ -44,6 +44,7 @@ defaultTab.Tag = new List<UserControl>();
   /// </summary>
 private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView sender, object args)
       {
+            if (Editing) return;
      // Save current tab items before creating new tab
    SaveCurrentTabItems();
   
@@ -93,6 +94,7 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
       Icon = new SymbolIcon(Symbol.FontColor)
     };
  
+ WireTab(tab, colorItem);
  // Add color presets
      foreach (var colorPreset in _tabColorPresets)
     {
@@ -144,6 +146,7 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
 
           // Apply the color with a separator for visual distinction
             UpdateTabColorSeparator(tab, color);
+            PaintTabs();
 
           // Persist immediately - see the comment in MainTabView_AddTabButtonClick
           SaveAllTabs();
@@ -154,31 +157,6 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
      /// </summary>
         private void UpdateTabColorSeparator(Microsoft.UI.Xaml.Controls.TabViewItem tab, Color color)
         {
-   // Remove border
-   tab.BorderBrush = null;
-         tab.BorderThickness = new Thickness(0);
-     
-   // Use a solid filled circle Ellipse as icon
-   var ellipse = new Microsoft.UI.Xaml.Shapes.Ellipse
-   {
-       Width = 12,
-       Height = 12,
-       Fill = new SolidColorBrush(color),
-       Stretch = Stretch.UniformToFill
-   };
-   
-   // Create a Grid to center the ellipse
-   var grid = new Grid
-   {
-       Width = 16,
-       Height = 16
-   };
-   grid.Children.Add(ellipse);
-   
-   // Create IconSource from the visual element
-var iconSource = new Microsoft.UI.Xaml.Controls.BitmapIconSource();
-   
-   // Alternative: Use FontIcon with a proper filled circle
    tab.IconSource = new Microsoft.UI.Xaml.Controls.FontIconSource
    {
     Glyph = "\uE91F",  // Segoe MDL2 Assets: CircleShapeSolid
@@ -193,6 +171,7 @@ var iconSource = new Microsoft.UI.Xaml.Controls.BitmapIconSource();
         /// </summary>
         private async void RenameTab_Click(Microsoft.UI.Xaml.Controls.TabViewItem tab)
      {
+            if (Editing) return;
         var textBox = new TextBox
        {
  Text = tab.Header?.ToString() ?? "",
@@ -215,6 +194,7 @@ XamlRoot = this.Content.XamlRoot
     if (result == ContentDialogResult.Primary && !string.IsNullOrWhiteSpace(textBox.Text))
        {
  tab.Header = textBox.Text;
+ PaintTabs();
 
             // Persist immediately - see the comment in MainTabView_AddTabButtonClick
             SaveAllTabs();
@@ -226,6 +206,7 @@ XamlRoot = this.Content.XamlRoot
         /// </summary>
       private async void DeleteTab_Click(Microsoft.UI.Xaml.Controls.TabViewItem tab)
      {
+            if (Editing) return;
      // Don't allow deleting the last tab
     if (MainTabView.TabItems.Count <= 1)
   {
@@ -340,6 +321,7 @@ if (_tabColors.ContainsKey(_previousTab))
     }
       }
       
+ PaintTabs();
  // Load items for newly selected tab
         LoadCurrentTabItems();
         }
@@ -348,6 +330,7 @@ if (_tabColors.ContainsKey(_previousTab))
         /// </summary>
      private async void MainTabView_TabCloseRequested(Microsoft.UI.Xaml.Controls.TabView sender, Microsoft.UI.Xaml.Controls.TabViewTabCloseRequestedEventArgs args)
      {
+            if (Editing) return;
    // Don't allow closing the last tab
  if (MainTabView.TabItems.Count <= 1)
     {
@@ -503,7 +486,7 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
         /// <summary>
   /// Save all tabs to disk
  /// </summary>
-    public void SaveAllTabs()
+    public void SaveAllTabs(bool strict = false)
      {
     try
     {
@@ -564,20 +547,16 @@ if (tab.Tag is List<UserControl> tabItems)
   }
 
   // Save all unique items to Files directory FIRST
-    UserSettingsClass.SaveItems(allUniqueItems);
- System.Diagnostics.Debug.WriteLine("Saved all items to Files directory");
-
-   // Now save tabs data - pass the standard List instead of WinRT collection
-      UserSettingsClass.SaveTabsWithItemList(
-   tabsList,  // ? Use standard List<TabViewItem>
-      allUniqueItems,
-     _tabColors,
-  selectedIndex);
-
+    if (!UserSettingsClass.RestartPending)
+        ProfileStore.Commit(() => {
+            UserSettingsClass.SaveItems(allUniqueItems);
+            UserSettingsClass.SaveTabsWithItemList(tabsList, allUniqueItems, _tabColors, selectedIndex);
+        });
   System.Diagnostics.Debug.WriteLine($"=== SaveAllTabs COMPLETE: Saved {MainTabView.TabItems.Count} tabs ===\n");
  }
    catch (Exception ex)
   {
+ if (strict) throw;
  System.Diagnostics.Debug.WriteLine($"ERROR in SaveAllTabs: {ex.Message}\n{ex.StackTrace}");
   }
    }

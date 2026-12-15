@@ -15,7 +15,7 @@ namespace DeckZ
     {
         public static MainWindow MainWindow;
 
-        // One UI per Windows session. A second launch only signals the original instance.
+        // One UI per profile in each Windows session. A second launch only signals the original instance.
         private readonly System.Threading.EventWaitHandle _show;
         private readonly bool _primary;
         private System.Threading.RegisteredWaitHandle _wait;
@@ -26,7 +26,7 @@ namespace DeckZ
             {
                 System.Diagnostics.Debug.WriteLine("[App] Constructor START");
                 _show = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset,
-                    @"Local\Zhy54.DeckZ.Show", out _primary);
+                    ProfileLocation.Current.Signal, out _primary);
                 if (!_primary) return;
                 this.InitializeComponent();
          

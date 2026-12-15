@@ -29,6 +29,13 @@
             VerticalAlignment="Stretch"
             Loaded="Container_Loaded"
             PointerWheelChanged="Container_PointerWheelChanged">
+            <Grid.Resources>
+                <DataTemplate x:Key="PreviewHeader">
+                    <Border Padding="9,4" CornerRadius="5" Loaded="HeaderLoaded">
+                        <TextBlock Text="{Binding}" />
+                    </Border>
+                </DataTemplate>
+            </Grid.Resources>
             <Grid.Background>
                 <!--  Fallback solid colour in case both Mica and Acrylic are unsupported  -->
                 <SolidColorBrush
@@ -177,7 +184,7 @@
             </Grid>
 
             <!--  Tab, Button, and Items Group Container  -->
-            <Border
+            <Border x:Name="HomeFrame"
                 Grid.Row="2"
                 Margin="20,10,20,20"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"

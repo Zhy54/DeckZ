@@ -49,6 +49,7 @@ namespace DeckZ.Classes
         {
             try
             {
+                if (ProfileLocation.Current.IsTest) return false;
                 using var key = enabled ? Registry.CurrentUser.CreateSubKey(RunKey)
                                         : Registry.CurrentUser.OpenSubKey(RunKey, true);
                 if (enabled)

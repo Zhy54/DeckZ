@@ -12,7 +12,7 @@
     Height="525"
     MinWidth="365"
     MinHeight="320"
-    IsAlwaysOnTop="True"
+    IsAlwaysOnTop="False"
     IsMaximizable="False"
     IsMinimizable="False"
     IsResizable="True"
@@ -39,13 +39,16 @@
         </Grid.RowDefinitions>
 
         <!--  Use our custom titlebar control  -->
-        <local:Titlebar
+        <Grid ColumnDefinitions="*,Auto,56">
+      <local:Titlebar
             x:Name="AppTitleBar"
           Title="Edit item"
   Grid.Row="0"
       Icon="..\..\Resources\icon.ico" />
 
-        <!--  Edit/Reset Icon  -->
+        <Button x:FieldModifier="public" x:Name="BatchButton" Grid.Column="1" Padding="10,2" />
+      </Grid>
+      <!--  Edit/Reset Icon  -->
    <StackPanel
   Grid.Row="1"
       Margin="20,0,20,0"

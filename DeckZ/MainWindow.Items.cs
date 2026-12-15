@@ -30,7 +30,9 @@ namespace DeckZ
       gridViewTile.ExecutingPath = executingPath;
             gridViewTile.ExecutingArguments = executingArguments;
    gridViewTile.DisplayText = displayText;
- gridViewTile.Link = executingPath; // NEW: Initialize Link with executingPath
+ gridViewTile.Link = executingPath;
+    Recent.Add(gridViewTile);
+    gridViewTile.PaintLabel(Palette.Brush(ColorsNow[3]));
  gridViewTile.ImageSource = imageSource;
     gridViewTile.Size = UserSettingsClass.GridScale;
             gridViewTile.Drop += GridViewTile_Drop;
@@ -117,6 +119,8 @@ gridViewTile.Drop += GridViewTile_Drop;
 
  private async void AddFileBtn_Click(object sender, RoutedEventArgs e)
         {
+            if (Editing) return;
+            Recent.Clear();
             AddFileDialog addFileDialog = new AddFileDialog()
             {
     XamlRoot = Container.XamlRoot
@@ -150,7 +154,9 @@ gridViewTile.Drop += GridViewTile_Drop;
 
  private async void AddFolderBtn_Click(object sender, RoutedEventArgs e)
         {
-  AddFolderDialog addFolderDialog = new AddFolderDialog()
+  if (Editing) return;
+            Recent.Clear();
+            AddFolderDialog addFolderDialog = new AddFolderDialog()
             {
          XamlRoot = Container.XamlRoot
    };
@@ -183,6 +189,8 @@ foreach (AddFolderDialogListViewItem folderItem in addFolderDialog.AddedFolders)
 
         private async void AddWebsiteBtn_Click(object sender, RoutedEventArgs e)
         {
+            if (Editing) return;
+            Recent.Clear();
             AddWebsiteDialog addWebsiteDialog = new AddWebsiteDialog()
         {
     XamlRoot = Container.XamlRoot

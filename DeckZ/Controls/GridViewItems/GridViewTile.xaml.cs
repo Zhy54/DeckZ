@@ -94,6 +94,7 @@ namespace DeckZ.Controls.GridViewItems
         /// <summary>
         /// ImageSource object to be rendered in the control
         /// </summary>
+        internal void PaintLabel(Microsoft.UI.Xaml.Media.Brush ink) => TileText.Foreground = ink;
         public BitmapImage ImageSource
         {
             get => (BitmapImage)GetValue(ImageSourceProperty);
@@ -453,6 +454,7 @@ namespace DeckZ.Controls.GridViewItems
 
         private void GridViewTileControl_RightTapped(object sender, RightTappedRoutedEventArgs e)
         {
+            MenuRemoveGroupOption.IsEnabled = MenuRemoveOption.IsEnabled = !App.MainWindow.Editing;
             // Implement right click menu
      // Rename options based on the ExecutingPath
             if (ExecutingPath.StartsWith("http://") || ExecutingPath.StartsWith("https://"))
@@ -577,6 +579,8 @@ MenuEditOption.Text = LocalizationManager.GetString("ContextMenu_EditItem");
         private EditItemWindow editItemWindow;
         private void MenuEditOption_Click(object sender, RoutedEventArgs e)
         {
+         if (App.MainWindow.Editing || ProfileStore.Options.Batch)
+         { App.MainWindow.OpenBatch(this); return; }
          // Show the EditItemWindow
 editItemWindow = new EditItemWindow();
   editItemWindow.EditDialogImage.Source = this.ImageSource;
@@ -612,7 +616,16 @@ if (!this.ExecutingPath.StartsWith("https://") && !this.ExecutingPath.StartsWith
        editItemWindow.Closed += EditItemWindow_Closed;
 
             // Show the window
-    UIFunctionsClass.CreateModalWindow(editItemWindow, App.MainWindow);
+    var single = editItemWindow;
+    single.BatchButton.Click += (_, _) => {
+        var seed = new DraftSeed(single.EditDisplayTextTextBox.Text, single.EditLinkTextBox.Text,
+            single.EditLaunchArgsTextBox.Text, single.EditDescriptionTextBox.Text, TempCustomImagePath,
+            single.EditDialogImage.Source as BitmapImage);
+        single.Close();
+        App.MainWindow.OpenBatch(this, seed);
+    };
+    App.MainWindow.TrackSingle(single);
+    single.Activate();
   }
 
         private void EditItemWindow_Closed(object sender, WindowEventArgs args)
@@ -625,7 +638,9 @@ private void SaveBtn_Click(object sender, RoutedEventArgs e)
         // Update props of this GridViewTile
             Description = editItemWindow.EditDescriptionTextBox.Text;
             this.DisplayText = editItemWindow.EditDisplayTextTextBox.Text;
-       this.Link = editItemWindow.EditLinkTextBox.Text; // NEW: Save Link field
+       var nextLink = editItemWindow.EditLinkTextBox.Text.Trim();
+       if (!string.IsNullOrWhiteSpace(nextLink) && nextLink != Link) ExecutingPath=nextLink;
+       this.Link = nextLink; // NEW: Save Link field
   this.ImageSource = editItemWindow.EditDialogImage.Source as BitmapImage;
       this.CustomImagePath = TempCustomImagePath;
 
@@ -660,7 +675,9 @@ private void SaveBtn_Click(object sender, RoutedEventArgs e)
             if (openFileDialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
             {
                 // Get the file's image
-                string filePath = openFileDialog.FileName;
+                string filePath;
+            try { filePath=ProfileStore.KeepIcon(openFileDialog.FileName); }
+            catch(Exception ex){App.MainWindow.Notice(LocalizationManager.GetString("Editor_ReadIcon"),ex.Message);return;}
 
                 // Set the image source of the EditDialogImage
                 BitmapImage bitmapImage = new BitmapImage();

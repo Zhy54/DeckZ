@@ -25,7 +25,7 @@ namespace DeckZ
         /// <param name="e">The DragEventArgs from the event handler</param>
         public void TryShowDragDropInterface(DragEventArgs e)
         {
-    if (e.DataView.Contains(StandardDataFormats.StorageItems) || e.DataView.Contains(StandardDataFormats.WebLink))
+    if (!Editing && (e.DataView.Contains(StandardDataFormats.StorageItems) || e.DataView.Contains(StandardDataFormats.WebLink)))
             {
            // User is dragging files/folders/websites into DeckZ
           DragDropInterface.Visibility = Visibility.Visible;
@@ -164,6 +164,7 @@ GridViewTileGroup DraggedOverTileGroup = sender as GridViewTileGroup;
 
      private void ItemsGridView_DragItemsCompleted(ListViewBase sender, DragItemsCompletedEventArgs args)
    {
+   FinishTransfer();
    // Remove the old GridView items if applicable
     foreach (UserControl control in GridViewItemsToRemove)
             {
@@ -232,6 +233,8 @@ e.AcceptedOperation = DataPackageOperation.Copy;
   private async void DragDropInterface_Drop(object sender, DragEventArgs e)
         {
  DragDropInterface.Visibility = Visibility.Collapsed;
+ if (Editing) return;
+ Recent.Clear();
 
      // Show LoadingDialog while loading items and settings
     LoadingDialog.Visibility = Visibility.Visible;

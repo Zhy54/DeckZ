@@ -85,7 +85,7 @@ namespace DeckZ
 
             try
             {
-                UserSettingsClass.ImportSettings(openFileDialog.FileName);
+                App.MainWindow.RestoreProfile(openFileDialog.FileName);
 
                 // Settings/items/tabs are only read once at startup, so the user needs to
                 // restart DeckZ themselves for the imported data to take effect

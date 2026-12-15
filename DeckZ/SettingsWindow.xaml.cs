@@ -65,8 +65,15 @@ namespace DeckZ
             // Reading a legacy preference or opening Settings must never register this copy.
             StartWithWindowsToggleSwitch.Toggled -= StartWithWindowsToggleSwitch_Toggled;
             StartWithWindowsToggleSwitch.IsOn = StartupManager.IsRegistered();
+            if (ProfileLocation.Current.IsTest)
+            {
+                StartWithWindowsToggleSwitch.IsEnabled = false;
+                HotkeyButton.IsEnabled = false;
+            }
             StartWithWindowsToggleSwitch.Toggled += StartWithWindowsToggleSwitch_Toggled;
 
+            DefaultBatch.IsOn = ProfileStore.Options.Batch;
+            DefaultBatch.Toggled += (_, _) => ProfileStore.Change(ProfileStore.Options with { Batch = DefaultBatch.IsOn });
             InitializeTileOptions();
             KeepOpenOnLaunchToggleSwitch.IsOn = !UserSettingsClass.MinimizeOnItemLaunch;
             KeepInTaskbarToggleSwitch.IsOn = UserSettingsClass.KeepInTaskbar;

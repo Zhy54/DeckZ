@@ -1149,4 +1149,16 @@
   <data name="Editor_BatchDefault" xml:space="preserve">
     <value>Use batch editing by default</value>
   </data>
+  <data name="TabLayout" xml:space="preserve">
+    <value>Tab layout</value>
+  </data>
+  <data name="TabRows" xml:space="preserve">
+    <value>Multiple rows</value>
+  </data>
+  <data name="TabSingle" xml:space="preserve">
+    <value>Single scrolling row</value>
+  </data>
+  <data name="TabPlus" xml:space="preserve">
+    <value>New tab</value>
+  </data>
 </root>

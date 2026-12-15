@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.1.0/DeckZ-1.0.1.0-x64.zip) · [バージョン履歴](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.1.1/DeckZ-1.0.1.1-x64.zip) · [バージョン履歴](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
 
 DeckZ は、アプリやフォルダー、ウェブサイトをタブで整理して検索できる Windows 用ランチャーです。エディター、ターミナル、プロジェクトフォルダーを同じタブにまとめておくと、作業を始めるときに続けて開けます。
 
@@ -16,6 +16,7 @@ DeckZ は [SLauncher-ChS](https://github.com/Zhy54/SLauncher-ChS) から派生�
 
 ### 項目の整理と起動
 
+- タブバー右端のボタンで、1 行スクロールと複数行表示を切り替えられます。ウィンドウ幅に合わせて折り返し、選択したタブの行をコンテンツのすぐ上に表示します。タブの保存順は変わりません。設定からも変更でき、再起動後も選択が保持されます。
 - 用途ごとにタブを色分けし、関連する項目をドラッグしてグループにまとめられます。項目にマウスを重ねると説明が、説明が空欄ならリンクが表示されます。編集画面はサイズ変更が可能で、長いリンクや起動引数は折り返して表示されます。
 - 項目の起動後に最小化するかどうかと、閉じたときにタスクバーに残すかどうかを個別に設定できます。中クリックまたは右クリックメニューで、今回だけ最小化の設定を反転できます。
 - タイトルバーのピンで最前面に固定できます。ピンの先端が灰色に塗られていると固定中です。再度起動すると既存のウィンドウが表示されます。設定はメインウィンドウと同じ画面に開きます。

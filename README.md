@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.1.0/DeckZ-1.0.1.0-x64.zip) · [版本历史](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.1.1/DeckZ-1.0.1.1-x64.zip) · [版本历史](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
 
 DeckZ 是一款 Windows 桌面启动器。你可以把常用程序、文件夹和网站按标签页整理，也可以直接搜索。比如，把编辑器、终端和项目目录放在同一页，工作时就能连续打开它们。
 
@@ -16,6 +16,7 @@ DeckZ 由 Zhy54 维护，从 [SLauncher-ChS](https://github.com/Zhy54/SLauncher-
 
 ### 整理和启动
 
+- 点击标签栏右侧的布局按钮，可在单行滚动和多行平铺之间切换。多行模式按窗口宽度自动换行，选中标签所在行贴近内容区，原有标签顺序保持不变。设置中也能切换，重启后保留选择。
 - 用彩色标签页区分用途，把相关项目拖到一起，建成一个组。鼠标悬停时显示项目描述，没填描述时显示链接。编辑窗口可以调整大小，长链接和启动参数会自动换行。
 - 可以分别设置启动项目后是否最小化、关闭主窗口后是否保留任务栏按钮。例如，平时打开应用后会自动最小化 DeckZ，想让它这次留在屏幕上，可以用鼠标中键打开应用，也可以从右键菜单选择。
 - 点标题栏的图钉让窗口保持置顶。灰色实心针头表示已置顶。再次启动 DeckZ 会唤回已有窗口。使用多台显示器时，设置窗口在主窗口所在的屏幕打开。

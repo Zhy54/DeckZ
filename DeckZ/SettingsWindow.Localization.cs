@@ -22,6 +22,9 @@ namespace DeckZ
             BatchAction.Content = LocalizationManager.GetString("Editor_Batch");
             AppearanceAction.Content = LocalizationManager.GetString("Editor_Appearance");
             HistoryAction.Content = LocalizationManager.GetString("Editor_History");
+            MultiRowTabs.Header = LocalizationManager.GetString("TabLayout");
+            MultiRowTabs.OnContent = LocalizationManager.GetString("TabRows");
+            MultiRowTabs.OffContent = LocalizationManager.GetString("TabSingle");
             DefaultBatch.Header = LocalizationManager.GetString("Editor_BatchDefault");
             SettingsHeading.Text = LocalizationManager.GetString("SettingsTitle");
             SettingsSubheading.Text = LocalizationManager.GetString("SettingsSubtitle");

@@ -131,6 +131,7 @@ namespace DeckZ
        {
    System.Diagnostics.Debug.WriteLine("[MainWindow] Language changed, updating UI...");
       InitializeLocalizedUI();
+      UpdateTabLayout();
          System.Diagnostics.Debug.WriteLine("[MainWindow] UI updated with new language");
       });
   }

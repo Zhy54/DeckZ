@@ -1133,4 +1133,16 @@
   <data name="Editor_BatchDefault" xml:space="preserve">
     <value>기본으로 일괄 편집 사용</value>
   </data>
+  <data name="TabLayout" xml:space="preserve">
+    <value>탭 표시 방식</value>
+  </data>
+  <data name="TabRows" xml:space="preserve">
+    <value>여러 줄로 표시</value>
+  </data>
+  <data name="TabSingle" xml:space="preserve">
+    <value>한 줄로 스크롤</value>
+  </data>
+  <data name="TabPlus" xml:space="preserve">
+    <value>새 탭</value>
+  </data>
 </root>

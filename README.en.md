@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.1.0/DeckZ-1.0.1.0-x64.zip) · [Version history](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.1.1/DeckZ-1.0.1.1-x64.zip) · [Version history](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
 
 DeckZ is a Windows desktop launcher for apps, folders and websites. Organise shortcuts in tabs or find them with search. For example, put your editor, terminal and project folder on one tab to open them in quick succession.
 
@@ -16,6 +16,7 @@ Zhy54 maintains DeckZ as an independent MIT-licensed project derived from [SLaun
 
 ### Organising and launching
 
+- Use the layout button on the right of the tab bar to switch between a scrolling strip and multiple rows. Tabs wrap to fit the window. The active row moves next to the content without changing the saved tab order. You can also switch in Settings. DeckZ remembers your choice.
 - Use coloured tabs to separate activities and drag related items together to group them. Hover over an item to see its description or, if blank, its link. The resizable editor wraps long links and launch arguments.
 - Choose whether to minimise after launching an item and whether to keep a taskbar button when closing the window. Middle-click an item to reverse the minimise setting for one launch, or choose the corresponding action from its context menu.
 - Click the title bar pin to keep DeckZ on top. A filled grey pin means it is active. Launching DeckZ again brings back the existing window. Settings opens on the same monitor as the launcher.

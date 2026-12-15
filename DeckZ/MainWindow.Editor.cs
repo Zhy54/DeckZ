@@ -49,7 +49,12 @@ public sealed partial class MainWindow
             Entry(LocalizationManager.GetString("Editor_Settings"),()=>SettingsButton_Click(null,null));
             menu.ShowAt(GridViewBackground,e.GetPosition(GridViewBackground));
         };
+        LayoutButton.Click += (_,_) => SetTabLayout(!MultiRow);
+        AddRowTab.Click += (_,_) => MainTabView_AddTabButtonClick(MainTabView,null);
+        RowViewport.SizeChanged += (_,_) => QueueRows();
+        Container.SizeChanged += (_,_) => QueueRows();
         LoadPalette();
+        UpdateTabLayout();
         Container.ActualThemeChanged+=(_,_)=>PaintTabs();
         void Check()
         {
@@ -80,6 +85,7 @@ public sealed partial class MainWindow
         AddFileBtn.IsEnabled=AddFolderBtn.IsEnabled=AddWebsiteBtn.IsEnabled=allow;
         ItemsGridView.CanReorderItems=ItemsGridView.CanDragItems=allow;
         MainTabView.IsAddTabButtonVisible=allow;
+        UpdateTabLayout();
         foreach(var tab in Pages)
         {
             tab.IsClosable=allow;
@@ -164,19 +170,24 @@ public sealed partial class MainWindow
         colors.Items.Add(custom);
         colors.Items.Add(new MenuFlyoutSeparator());
         tab.HeaderTemplate=(DataTemplate)Container.Resources["PreviewHeader"];
-        tab.AllowDrop=true;
+        WireDropTarget(tab,tab);
+    }
+
+    void WireDropTarget(FrameworkElement target, Tab tab)
+    {
+        target.AllowDrop=true;
         UserControl Source(DragEventArgs e) => !Editing && tab!=CurrentPage && e.Data!=null &&
             e.Data.Properties.TryGetValue("DraggedControl",out var o) && o is UserControl c && ItemsGridView.Items.Contains(c) ? c : null;
-        tab.DragOver+=(_,e)=>{
+        target.DragOver+=(_,e)=>{
             if(Source(e)==null)return;
             e.Handled=true;
             e.AcceptedOperation=DataPackageOperation.Move;
             e.DragUIOverride.Caption=LocalizationManager.GetString("Editor_Move",tab.Header);
-            tab.Opacity=.65;
+            target.Opacity=.65;
         };
-        tab.DragLeave+=(_,_)=>tab.Opacity=1;
-        tab.Drop+=(_,e)=>{
-            tab.Opacity=1;
+        target.DragLeave+=(_,_)=>target.Opacity=1;
+        target.Drop+=(_,e)=>{
+            target.Opacity=1;
             if(Source(e) is not UserControl item)return;
             e.Handled=true;
             e.AcceptedOperation=DataPackageOperation.Move;

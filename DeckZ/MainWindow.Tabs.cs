@@ -266,6 +266,7 @@ if (_tabColors.ContainsKey(tab))
    
            // Remove the tab
    MainTabView.TabItems.Remove(tab);
+            QueueRows();
       
       // Update previous tab reference
    if (MainTabView.SelectedItem is Microsoft.UI.Xaml.Controls.TabViewItem selectedTab)
@@ -391,6 +392,7 @@ if (_tabColors.ContainsKey(_previousTab))
 
          // Remove the tab
             MainTabView.TabItems.Remove(args.Tab);
+            QueueRows();
 
  // Update previous tab reference
   if (MainTabView.SelectedItem is Microsoft.UI.Xaml.Controls.TabViewItem selectedTab)

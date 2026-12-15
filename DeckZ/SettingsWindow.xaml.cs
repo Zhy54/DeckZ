@@ -72,6 +72,8 @@ namespace DeckZ
             }
             StartWithWindowsToggleSwitch.Toggled += StartWithWindowsToggleSwitch_Toggled;
 
+            SyncLayout();
+            MultiRowTabs.Toggled += (_,_) => App.MainWindow.SetTabLayout(MultiRowTabs.IsOn);
             DefaultBatch.IsOn = ProfileStore.Options.Batch;
             DefaultBatch.Toggled += (_, _) => ProfileStore.Change(ProfileStore.Options with { Batch = DefaultBatch.IsOn });
             InitializeTileOptions();

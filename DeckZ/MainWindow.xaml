@@ -200,7 +200,21 @@
                     </Grid.RowDefinitions>
 
                     <!--  TabView for organizing items  -->
-                    <muxc:TabView
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <ScrollViewer x:Name="RowViewport" Visibility="Collapsed" MaxHeight="180"
+                            HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
+                            <StackPanel x:Name="TabRows" Spacing="1" Margin="3,3,9,0" />
+                        </ScrollViewer>
+                        <Button x:Name="AddRowTab" Grid.Column="1" Visibility="Collapsed"
+                            VerticalAlignment="Bottom" Width="32" Height="32" Padding="0" Margin="0,2">
+                            <FontIcon Glyph="&#xE710;" FontSize="14" />
+                        </Button>
+                        <Button x:Name="LayoutButton" Grid.Column="2" Width="32" Height="32"
+                            VerticalAlignment="Bottom" Padding="0" Margin="3,2,4,2">
+                            <FontIcon x:Name="LayoutIcon" FontSize="15" />
+                        </Button>
+                        <muxc:TabView
                x:Name="MainTabView"
   Grid.Row="0"
            Margin="0,0,0,0"
@@ -210,6 +224,7 @@
                 SelectionChanged="MainTabView_SelectionChanged"
  TabCloseRequested="MainTabView_TabCloseRequested"
             TabWidthMode="SizeToContent" />
+                    </Grid>
 
                     <!--  Buttons  -->
                     <Grid

@@ -1133,4 +1133,16 @@
   <data name="Editor_BatchDefault" xml:space="preserve">
     <value>既定で一括編集を使用</value>
   </data>
+  <data name="TabLayout" xml:space="preserve">
+    <value>タブの表示</value>
+  </data>
+  <data name="TabRows" xml:space="preserve">
+    <value>複数行に折り返す</value>
+  </data>
+  <data name="TabSingle" xml:space="preserve">
+    <value>1 行でスクロール</value>
+  </data>
+  <data name="TabPlus" xml:space="preserve">
+    <value>新しいタブ</value>
+  </data>
 </root>

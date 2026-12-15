@@ -1149,4 +1149,16 @@
   <data name="Editor_BatchDefault" xml:space="preserve">
     <value>默认使用批量编辑模式</value>
   </data>
+  <data name="TabLayout" xml:space="preserve">
+    <value>标签栏布局</value>
+  </data>
+  <data name="TabRows" xml:space="preserve">
+    <value>多行平铺</value>
+  </data>
+  <data name="TabSingle" xml:space="preserve">
+    <value>单行滚动</value>
+  </data>
+  <data name="TabPlus" xml:space="preserve">
+    <value>新建标签页</value>
+  </data>
 </root>

@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.1.0/DeckZ-1.0.1.0-x64.zip) · [버전 기록](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.1.1/DeckZ-1.0.1.1-x64.zip) · [버전 기록](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
 
 DeckZ는 앱, 폴더, 웹사이트를 탭으로 정리하고 검색할 수 있는 Windows용 런처입니다. 편집기, 터미널, 프로젝트 폴더를 한 탭에 모아 두면 작업을 시작할 때 차례로 열 수 있습니다.
 
@@ -16,6 +16,7 @@ DeckZ는 [SLauncher-ChS](https://github.com/Zhy54/SLauncher-ChS)에서 독립한
 
 ### 항목 정리와 실행
 
+- 탭 표시줄 오른쪽 버튼으로 한 줄 스크롤과 여러 줄 표시를 전환할 수 있습니다. 창 너비에 맞춰 줄이 바뀌며 선택한 탭이 있는 줄이 콘텐츠 바로 위에 표시됩니다. 저장된 탭 순서는 유지됩니다. 설정에서도 전환할 수 있으며 다시 시작해도 선택이 유지됩니다.
 - 용도에 따라 탭 색상을 지정하고 관련 항목을 드래그해 그룹으로 묶을 수 있습니다. 항목에 마우스를 올리면 설명이 표시되고, 설명이 비어 있으면 링크가 표시됩니다. 편집 창의 크기를 조절할 수 있으며 긴 링크와 실행 인수는 자동으로 줄 바꿈됩니다.
 - 항목을 실행한 후 최소화할지와 창을 닫을 때 작업 표시줄에 남길지를 따로 설정할 수 있습니다. 마우스 가운데 버튼이나 우클릭 메뉴를 사용하면 이번 실행에만 최소화 설정을 반대로 적용할 수 있습니다.
 - 제목 표시줄의 핀을 클릭하면 창이 항상 위에 표시됩니다. 핀 머리가 회색으로 채워지면 고정된 상태입니다. DeckZ를 다시 실행하면 기존 창이 나타납니다. 설정 창은 기본 창과 같은 모니터에서 열립니다.

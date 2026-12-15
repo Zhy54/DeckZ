@@ -77,6 +77,7 @@ public sealed partial class MainWindow
     void PaintTabs()
     {
         if(HomeFrame==null||GridViewBackground==null||MainTabView==null||Container==null)return;
+        QueueRows();
         var c=ColorsNow;
         Container.Background=Palette.Brush(c[0]);HomeFrame.BorderBrush=Palette.Brush(c[1]);
         GridViewBackground.Background=Palette.Brush(c[2]);MainTabView.Background=Palette.Brush(c[4]);

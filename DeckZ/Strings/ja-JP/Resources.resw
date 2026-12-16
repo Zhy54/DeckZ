@@ -1145,4 +1145,29 @@
   <data name="TabPlus" xml:space="preserve">
     <value>新しいタブ</value>
   </data>
+  <data name="TabLock" xml:space="preserve"><value>タブをロック</value></data>
+  <data name="TabUnlock" xml:space="preserve"><value>タブのロックを解除</value></data>
+  <data name="SectionGeneral" xml:space="preserve"><value>一般</value></data>
+  <data name="SectionLayout" xml:space="preserve"><value>レイアウト</value></data>
+  <data name="SectionEditing" xml:space="preserve"><value>編集</value></data>
+  <data name="SectionBackup" xml:space="preserve"><value>バックアップ</value></data>
+  <data name="SectionCache" xml:space="preserve"><value>キャッシュ</value></data>
+  <data name="SectionAbout" xml:space="preserve"><value>情報</value></data>
+  <data name="SectionSnap" xml:space="preserve"><value>グリッドに合わせる</value></data>
+  <data name="SectionSnapHint" xml:space="preserve"><value>サイズ変更時に吸着した辺が光ります。距離は詳細設定で変更できます。</value></data>
+  <data name="SnapWidth" xml:space="preserve"><value>幅を固定</value></data>
+  <data name="SnapHeight" xml:space="preserve"><value>高さを固定</value></data>
+  <data name="SnapBoth" xml:space="preserve"><value>幅と高さを固定</value></data>
+  <data name="SectionTheme" xml:space="preserve"><value>テーマ編集</value></data>
+  <data name="SectionOpen" xml:space="preserve"><value>開く</value></data>
+  <data name="SectionGrid" xml:space="preserve"><value>{0} 列 × {1} 行</value></data>
+  <data name="SectionSchedule" xml:space="preserve"><value>自動バックアップと履歴</value></data>
+  <data name="SectionAdvanced" xml:space="preserve"><value>詳細設定</value></data>
+  <data name="SectionAdvancedHint" xml:space="preserve"><value>吸着距離、タイル幅、フォントとサイズ、アイコンキャッシュ</value></data>
+  <data name="SectionCapture" xml:space="preserve"><value>吸着距離（%）</value></data>
+  <data name="SectionRelease" xml:space="preserve"><value>解除距離（%）</value></data>
+  <data name="SectionCaptureHint" xml:space="preserve"><value>セルの大きさに対する割合です。</value></data>
+  <data name="SectionReleaseHint" xml:space="preserve"><value>吸着距離より 5 ポイント以上大きく設定します。</value></data>
+  <data name="SectionResetSnap" xml:space="preserve"><value>既定値に戻す（15% / 30%）</value></data>
+  <data name="SectionEmptyHistory" xml:space="preserve"><value>バックアップはありません。今すぐ作成して設定を保存できます。</value></data>
 </root>

@@ -18,6 +18,7 @@ namespace DeckZ
      {
             this.InitializeComponent();
             AboutDetails.DeveloperRequested += RevealDeveloper;
+            InitializeSections();
             PlaceOnLauncherScreen();
   
             // Subscribe to language change event
@@ -56,7 +57,6 @@ namespace DeckZ
 
     // Initialize UI with localized text
   UpdateSettingsWindowUI();
-          LoadLocalizedXamlElements();
 
             // Update the textbox and slider to show correct values
         FullscreenToggleSwitch.IsOn = UserSettingsClass.UseFullscreen;

@@ -95,7 +95,8 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
         // Set tray icon tooltip - trayIcon is null on the very first call (InitializeLocalizedUI
         // runs before InitializeTrayIcon during startup); the initial tooltip is instead set
         // directly when the tray icon is created
-        trayIcon?.UpdateTooltip(LocalizationManager.GetString("TrayTooltip"));
+        if (trayIcon != null) trayIcon.Tooltip = TrayTitle;
+        legacyTray?.UpdateTooltip(TrayTitle);
         UpdateIconScaleTooltips();
         RefreshSizePresets();
 

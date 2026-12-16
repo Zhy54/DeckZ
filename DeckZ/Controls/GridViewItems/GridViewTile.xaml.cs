@@ -454,7 +454,7 @@ namespace DeckZ.Controls.GridViewItems
 
         private void GridViewTileControl_RightTapped(object sender, RightTappedRoutedEventArgs e)
         {
-            MenuRemoveGroupOption.IsEnabled = MenuRemoveOption.IsEnabled = !App.MainWindow.Editing;
+            MenuRemoveGroupOption.IsEnabled = MenuRemoveOption.IsEnabled = App.MainWindow.CanMoveItems;
             // Implement right click menu
      // Rename options based on the ExecutingPath
             if (ExecutingPath.StartsWith("http://") || ExecutingPath.StartsWith("https://"))
@@ -540,6 +540,7 @@ MenuEditOption.Text = LocalizationManager.GetString("ContextMenu_EditItem");
 
         private void MenuRemoveOption_Click(object sender, RoutedEventArgs e)
         {
+            if (!App.MainWindow.CanMoveItems) return;
             // Remove this item
             GridView parentGridView = this.Parent as GridView;
             if (parentGridView != null)
@@ -552,6 +553,7 @@ MenuEditOption.Text = LocalizationManager.GetString("ContextMenu_EditItem");
 
         private void MenuRemoveGroupOption_Click(object sender, RoutedEventArgs e)
         {
+            if (!App.MainWindow.CanMoveItems) return;
             // Remove this item from the group
             GridView tileGroupGridView = this.Parent as GridView;
             if (tileGroupGridView != null)

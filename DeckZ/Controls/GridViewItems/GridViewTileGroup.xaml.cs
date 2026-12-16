@@ -203,7 +203,7 @@ namespace DeckZ.Controls.GridViewItems
         internal void CloseForEdit() { if (ItemsGridView.Items.Count>0) GroupDialog.Hide(); }
         private async void GroupPanel_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
         {
-            ItemsGridView.CanReorderItems = ItemsGridView.CanDragItems = !App.MainWindow.Editing;
+            ItemsGridView.CanReorderItems = ItemsGridView.CanDragItems = App.MainWindow.CanMoveItems;
             GroupDialogTitleTextBox.IsReadOnly = App.MainWindow.Editing;
             GroupNameLabel.Text = LocalizationManager.GetString("Group_NameLabel");
             GroupDialog.CloseButtonText = LocalizationManager.GetString("ButtonClose");
@@ -300,7 +300,7 @@ namespace DeckZ.Controls.GridViewItems
 
         private void GroupPanel_RightTapped(object sender, Microsoft.UI.Xaml.Input.RightTappedRoutedEventArgs e)
         {
-            MenuRemoveOption.IsEnabled = !App.MainWindow.Editing;
+            MenuRemoveOption.IsEnabled = App.MainWindow.CanMoveItems;
             // Show right click menu options
             MenuRemoveOption.Text = LocalizationManager.GetString("Group_RemoveFromDeckZ");
             MenuFlyout flyoutBase = (MenuFlyout)FlyoutBase.GetAttachedFlyout(GroupPanel);
@@ -309,6 +309,7 @@ namespace DeckZ.Controls.GridViewItems
 
         private void MenuRemoveOption_Click(object sender, RoutedEventArgs e)
         {
+            if (!App.MainWindow.CanMoveItems) return;
             // Remove this group
             GridView parentGridView = this.Parent as GridView;
             if (parentGridView != null)

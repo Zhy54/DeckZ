@@ -50,9 +50,11 @@ public sealed partial class MainWindow
             menu.ShowAt(GridViewBackground,e.GetPosition(GridViewBackground));
         };
         LayoutButton.Click += (_,_) => SetTabLayout(!MultiRow);
+        InitializePaging();
         AddRowTab.Click += (_,_) => MainTabView_AddTabButtonClick(MainTabView,null);
-        RowViewport.SizeChanged += (_,_) => QueueRows();
-        Container.SizeChanged += (_,_) => QueueRows();
+        RowViewport.SizeChanged += (_,_) => QueueRows(resizeOnly: true);
+        Container.SizeChanged += (_,_) => QueueRows(resizeOnly: true);
+        ApplyTabLock();
         LoadPalette();
         UpdateTabLayout();
         Container.ActualThemeChanged+=(_,_)=>PaintTabs();
@@ -83,15 +85,10 @@ public sealed partial class MainWindow
     {
         bool allow=!Editing;
         AddFileBtn.IsEnabled=AddFolderBtn.IsEnabled=AddWebsiteBtn.IsEnabled=allow;
-        ItemsGridView.CanReorderItems=ItemsGridView.CanDragItems=allow;
+        ApplyTabLock();
         MainTabView.IsAddTabButtonVisible=allow;
         UpdateTabLayout();
-        foreach(var tab in Pages)
-        {
-            tab.IsClosable=allow;
-            if(tab.ContextFlyout is MenuFlyout menu)
-                foreach(var command in menu.Items)command.IsEnabled=allow;
-        }
+        foreach(var tab in Pages) tab.IsClosable=allow && !Locked(tab);
     }
 
     internal void OpenBatch(GridViewTile tile=null,DraftSeed seed=null)
@@ -156,7 +153,7 @@ public sealed partial class MainWindow
     }
 
     (UserControl item,Tab from,Tab to,int index)? transfer,undoMove;
-    void WireTab(Tab tab,MenuFlyoutSubItem colors)
+    void AddColorCommands(Tab tab,MenuFlyoutSubItem colors)
     {
         var clear=new MenuFlyoutItem{Text=LocalizationManager.GetString("Editor_None")};
         clear.Click+=(_,_)=>{_tabColors.Remove(tab);tab.IconSource=null;PaintTabs();SaveAllTabs();};
@@ -169,6 +166,11 @@ public sealed partial class MainWindow
         };
         colors.Items.Add(custom);
         colors.Items.Add(new MenuFlyoutSeparator());
+    }
+
+    void WireTab(Tab tab)
+    {
+        tab.MaxWidth = MaxTabWidth;
         tab.HeaderTemplate=(DataTemplate)Container.Resources["PreviewHeader"];
         WireDropTarget(tab,tab);
     }
@@ -176,7 +178,7 @@ public sealed partial class MainWindow
     void WireDropTarget(FrameworkElement target, Tab tab)
     {
         target.AllowDrop=true;
-        UserControl Source(DragEventArgs e) => !Editing && tab!=CurrentPage && e.Data!=null &&
+        UserControl Source(DragEventArgs e) => CanMoveItems && !Locked(tab) && tab!=CurrentPage && e.Data!=null &&
             e.Data.Properties.TryGetValue("DraggedControl",out var o) && o is UserControl c && ItemsGridView.Items.Contains(c) ? c : null;
         target.DragOver+=(_,e)=>{
             if(Source(e)==null)return;
@@ -198,7 +200,7 @@ public sealed partial class MainWindow
     {
         if(transfer is not {} move)return;
         transfer=null;
-        if(CurrentPage!=move.from || !Pages.Contains(move.to))return;
+        if(!CanMoveItems || Locked(move.to) || CurrentPage!=move.from || !Pages.Contains(move.to))return;
         ItemsGridView.Items.Remove(move.item);
         if(!Members(move.to).Contains(move.item)) Members(move.to).Add(move.item);
         undoMove=move;
@@ -207,7 +209,7 @@ public sealed partial class MainWindow
     void UndoTransfer()
     {
         SaveCurrentTabItems();
-        if(undoMove is not {} m || !Pages.Contains(m.from) || !Pages.Contains(m.to) || !Members(m.to).Remove(m.item))return;
+        if(undoMove is not {} m || Locked(m.from) || Locked(m.to) || !Pages.Contains(m.from) || !Pages.Contains(m.to) || !Members(m.to).Remove(m.item))return;
         Members(m.from).Insert(Math.Clamp(m.index,0,Members(m.from).Count),m.item);
         undoMove=null;
         LoadCurrentTabItems();

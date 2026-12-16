@@ -13,7 +13,11 @@ namespace DeckZ;
 
 public sealed partial class MainWindow
 {
+    const double MaxTabWidth = 256;
     bool rowsQueued;
+    bool rowsDirty = true;
+    int renderedRowCount;
+    readonly List<(Tab Page, double Width)> measuredTabs = new();
     bool MultiRow => ProfileStore.Options.MultiRow;
 
     internal void SetTabLayout(bool wrap)
@@ -44,12 +48,18 @@ public sealed partial class MainWindow
         var add = LocalizationManager.GetString("TabPlus");
         ToolTipService.SetToolTip(AddRowTab, add);
         AutomationProperties.SetName(AddRowTab, add);
-        if (!wrap) TabRows.Children.Clear();
+        if (!wrap)
+        {
+            TabRows.Children.Clear();
+            measuredTabs.Clear();
+            renderedRowCount = 0;
+        }
         QueueRows();
     }
 
-    void QueueRows()
+    void QueueRows(bool resizeOnly = false)
     {
+        if (!resizeOnly) rowsDirty = true;
         if (!MultiRow || rowsQueued || RowViewport == null) return;
         rowsQueued = true;
         DispatcherQueue.TryEnqueue(() =>
@@ -66,25 +76,48 @@ public sealed partial class MainWindow
         double available = Math.Floor(RowViewport.ActualWidth) - 12;
         if (available < 60 || CurrentPage == null) return;
         RowViewport.MaxHeight = Math.Max(88, Math.Floor(Container.ActualHeight * .44));
-        var colors = ColorsNow;
-        var lines = new List<List<(Tab Page, double Width)>>();
-        double used = 0;
-        var measure = new TextBlock { FontSize = 14 };
-        foreach (var page in Pages)
+        if (rowsDirty)
         {
-            measure.Text = page.Header?.ToString() ?? "";
-            measure.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            double width = Math.Min(available, Math.Clamp(
-                Math.Ceiling(measure.DesiredSize.Width) + 50 + (_tabColors.ContainsKey(page) ? 16 : 0), 76, 256));
-            if (lines.Count == 0 || used + width > available)
+            measuredTabs.Clear();
+            var measure = new TextBlock { FontSize = 14 };
+            foreach (var page in Pages)
             {
-                lines.Add(new());
+                measure.Text = page.Header?.ToString() ?? "";
+                measure.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                measuredTabs.Add((page, Math.Clamp(Math.Ceiling(measure.DesiredSize.Width)
+                    + 50 + (_tabColors.ContainsKey(page) ? 16 : 0), 76, MaxTabWidth)));
+            }
+        }
+        if (measuredTabs.Count == 0) return;
+
+        // Natural widths decide only how many rows we need. For a given
+        // row count, the same tabs stay together throughout a resize.
+        int rowCount = 1;
+        double used = 0;
+        foreach (var entry in measuredTabs)
+        {
+            double width = Math.Min(entry.Width, available);
+            if (used + width > available)
+            {
+                rowCount++;
                 used = 0;
             }
-            lines[^1].Add((page, width));
             used += width;
         }
+        if (!rowsDirty && rowCount == renderedRowCount) return;
+        rowsDirty = false;
+        renderedRowCount = rowCount;
+        int perRow = measuredTabs.Count / rowCount;
+        int remainder = measuredTabs.Count % rowCount;
+        var lines = new List<List<(Tab Page, double Width)>>(rowCount);
+        for (int i = 0, offset = 0; i < rowCount; i++)
+        {
+            int length = perRow + (i < remainder ? 1 : 0);
+            lines.Add(measuredTabs.GetRange(offset, length));
+            offset += length;
+        }
 
+        var colors = ColorsNow;
         TabRows.Children.Clear();
         foreach (var line in lines.OrderBy(l => l.Any(entry => entry.Page == CurrentPage)))
         {
@@ -93,7 +126,11 @@ public sealed partial class MainWindow
             foreach (var (page, width) in line)
             {
                 int column = row.ColumnDefinitions.Count;
-                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition
+                {
+                    MinWidth = 60, MaxWidth = MaxTabWidth,
+                    Width = new GridLength(width, GridUnitType.Star)
+                });
                 var cell = TabCell(page, colors);
                 Grid.SetColumn(cell, column);
                 row.Children.Add(cell);
@@ -117,7 +154,7 @@ public sealed partial class MainWindow
             BorderThickness = new Thickness(0, 0, 0, 3),
             BorderBrush = selected ? ThemeColors.Accent && colored ? new SolidColorBrush(color) :
                 Palette.Brush(colors[8]) : new SolidColorBrush(Microsoft.UI.Colors.Transparent),
-            ContextFlyout = page.ContextFlyout
+            ContextFlyout = CreateTabMenu(page)
         };
         cell.ColumnDefinitions.Add(new ColumnDefinition());
         cell.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -146,7 +183,13 @@ public sealed partial class MainWindow
         var select = ButtonFor(label, name);
         select.Click += (_, _) => MainTabView.SelectedItem = page;
         cell.Children.Add(select);
-        if (!Editing)
+        if (Locked(page))
+        {
+            var indicator = new FontIcon { Glyph = "\uE72E", FontSize = 12, Width = 24, Foreground = ink };
+            Grid.SetColumn(indicator, 1);
+            cell.Children.Add(indicator);
+        }
+        else if (!Editing)
         {
             var close = ButtonFor(new FontIcon { Glyph = "\uE711", FontSize = 10 },
                 LocalizationManager.GetString("TabDelete") + " · " + name);

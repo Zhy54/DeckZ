@@ -40,7 +40,8 @@ namespace DeckZ
         private TextBlock ScaleValueText;
 
         // System tray icon
-        private SystemTrayIcon trayIcon;
+        private WinUIEx.TrayIcon trayIcon;
+        private SystemTrayIcon legacyTray;
 
         // Global hotkey manager
         private GlobalHotkeyManager hotkeyManager;
@@ -234,6 +235,7 @@ namespace DeckZ
           LoadingDialog.Visibility = Visibility.Collapsed;
 
       InitializeEditorFeatures();
+      InitializeSnap();
       // Set focus to SearchBox
             SearchBox.Focus(FocusState.Programmatic);
       }
@@ -247,6 +249,7 @@ namespace DeckZ
 
        // Dispose resources
        trayIcon?.Dispose();
+       legacyTray?.Dispose();
             hotkeyManager?.Dispose();
         }
     }

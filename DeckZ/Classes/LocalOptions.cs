@@ -4,13 +4,19 @@ using System.Text.Json;
 
 namespace DeckZ.Classes;
 
-internal sealed record LocalOptions(bool SizeLocked = false, bool Developer = false, bool Bounds = false)
+internal sealed record LocalOptions(bool SizeLocked = false, bool Developer = false, bool Bounds = false, bool SnapGrid = false,
+    int SnapCapture = 15, int SnapRelease = 30)
 {
     private static string FileName => Path.Combine(UserSettingsClass.SettingsDir, "localOptions.json");
     internal static LocalOptions Current { get; private set; } = Read();
     private static LocalOptions Read()
     {
-        try { return JsonSerializer.Deserialize<LocalOptions>(File.ReadAllText(FileName)) ?? new(); }
+        try
+        {
+            var o = JsonSerializer.Deserialize<LocalOptions>(File.ReadAllText(FileName)) ?? new();
+            return o.SnapCapture is >= 5 and <= 30 && o.SnapRelease >= o.SnapCapture + 5 && o.SnapRelease <= 45
+                ? o : o with { SnapCapture = 15, SnapRelease = 30 };
+        }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return new(); }
     }
 

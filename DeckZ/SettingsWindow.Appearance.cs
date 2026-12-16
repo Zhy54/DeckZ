@@ -105,14 +105,14 @@ public sealed partial class SettingsWindow
         var owner=App.MainWindow;
         var before=owner.ThemeColors;
         var draft=before with{Light=before.Light.ToArray(),Dark=before.Dark.ToArray()};
-        var panel=new StackPanel{Spacing=8};
+        var panel=new StackPanel{Spacing=8,Margin=new Thickness(0,0,18,0)};
         var note=Label(LocalizationManager.GetString("Editor_Hint"));
         var name=new TextBox{Text=draft.Name,PlaceholderText=LocalizationManager.GetString("Editor_ThemeName"),MaxLength=40};
         var mode=Choice(new[]{LocalizationManager.GetString("Editor_System"),LocalizationManager.GetString("Editor_Light"),LocalizationManager.GetString("Editor_Dark")},draft.Mode,144);
         var side=Choice(new[]{LocalizationManager.GetString("Editor_EditLight"),LocalizationManager.GetString("Editor_EditDark")},owner.Content is FrameworkElement fe&&fe.ActualTheme==ElementTheme.Dark?1:0,140);
         var accent=new CheckBox{Content=LocalizationManager.GetString("Editor_Accent"),IsChecked=draft.Accent};
         panel.Children.Add(name);
-        var controls=Line();controls.Children.Add(mode);controls.Children.Add(side);panel.Children.Add(controls);
+        var controls=new FlowLine();controls.Children.Add(mode);controls.Children.Add(side);panel.Children.Add(controls);
         panel.Children.Add(accent);
         var keys=new[]{LocalizationManager.GetString("Editor_Frame"),LocalizationManager.GetString("Editor_Edge"),LocalizationManager.GetString("Editor_Home"),LocalizationManager.GetString("Editor_Labels"),LocalizationManager.GetString("Editor_Strip"),LocalizationManager.GetString("Editor_Text"),LocalizationManager.GetString("Editor_Active"),LocalizationManager.GetString("Editor_ActiveText"),LocalizationManager.GetString("Editor_Line")};
         var boxes=new TextBox[9];
@@ -142,18 +142,22 @@ public sealed partial class SettingsWindow
         for(int i=0;i<9;i++)
         {
             int idx=i;
-            var line=Line();
-            var label=Label(keys[i]);label.Width=96;line.Children.Add(label);
-            chips[i]=new Border{Width=36,Height=26,CornerRadius=new CornerRadius(4)};
+            var line=new Grid{ColumnSpacing=7,Tag="PaletteRow"};
+            foreach(var w in new[]{new GridLength(1,GridUnitType.Star),GridLength.Auto,GridLength.Auto,GridLength.Auto})
+                line.ColumnDefinitions.Add(new ColumnDefinition{Width=w});
+            line.Children.Add(Label(keys[i]));
+            chips[i]=new Border{Width=26,Height=26,CornerRadius=new CornerRadius(4)};
             line.Children.Add(chips[i]);
-            boxes[i]=new TextBox{Width=120,MaxLength=7};line.Children.Add(boxes[i]);
+            boxes[i]=new TextBox{Width=98,MaxLength=7};line.Children.Add(boxes[i]);
             boxes[i].TextChanged+=(_,_)=>Preview();
-            line.Children.Add(Btn(LocalizationManager.GetString("Editor_RevertColor"),()=>boxes[idx].Text=(side.SelectedIndex==1?Palette.Default.Dark:Palette.Default.Light)[idx]));
+            var reset=Btn(LocalizationManager.GetString("Editor_RevertColor"),()=>boxes[idx].Text=(side.SelectedIndex==1?Palette.Default.Dark:Palette.Default.Light)[idx]);
+            reset.MinWidth=60;line.Children.Add(reset);
+            for(int j=1;j<4;j++)Grid.SetColumn((FrameworkElement)line.Children[j],j);
             panel.Children.Add(line);
         }
         Load();
         mode.SelectionChanged+=(_,_)=>Preview();side.SelectionChanged+=(_,_)=>Load();accent.Click+=(_,_)=>Preview();
-        var actions=Line(3);
+        var actions=new FlowLine();
         actions.Children.Add(Btn(LocalizationManager.GetString("Editor_Default"),()=>{draft=Palette.Default;Load();}));
         actions.Children.Add(Btn(LocalizationManager.GetString("Editor_Import"),()=>{
             try{
@@ -171,7 +175,8 @@ public sealed partial class SettingsWindow
         actions.Children.Add(Btn(LocalizationManager.GetString("Editor_Folder"),()=>System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Palette.Library){UseShellExecute=true})));
         foreach(var action in actions.Children.OfType<Button>()) action.Padding=new Thickness(6,5,6,5);
         panel.Children.Add(actions);panel.Children.Add(note);
-        var dialog=new ContentDialog{Title=LocalizationManager.GetString("Editor_Appearance"),Content=new ScrollViewer{Content=panel,MaxHeight=470},XamlRoot=Content.XamlRoot,PrimaryButtonText=LocalizationManager.GetString("Editor_Set"),CloseButtonText=LocalizationManager.GetString("Editor_Cancel")};
+        var dialog=new ContentDialog{Title=LocalizationManager.GetString("Editor_Appearance"),Content=new ScrollViewer{Content=panel,HorizontalContentAlignment=HorizontalAlignment.Stretch,MaxHeight=Math.Max(140,Container.ActualHeight-220)},XamlRoot=Content.XamlRoot,PrimaryButtonText=LocalizationManager.GetString("Editor_Set"),CloseButtonText=LocalizationManager.GetString("Editor_Cancel")};
+        dialog.Resources["ContentDialogMinWidth"]=Math.Min(490d,Container.ActualWidth-52);
         dialog.PrimaryButtonClick+=(_,args)=>{
             try{
                 if(!Preview()||draft.Name.Length==0||UserSettingsClass.RestartPending){args.Cancel=true;note.Text=LocalizationManager.GetString("Editor_Check");return;}

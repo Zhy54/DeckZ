@@ -76,7 +76,14 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
         /// </summary>
         private void AttachTabContextMenu(Microsoft.UI.Xaml.Controls.TabViewItem tab)
         {
-  var contextMenu = new MenuFlyout();
+            WireTab(tab);
+            tab.ContextFlyout = CreateTabMenu(tab);
+            tab.IsClosable = !Editing && !Locked(tab);
+        }
+
+        MenuFlyout CreateTabMenu(TabViewItem tab)
+        {
+            var contextMenu = new MenuFlyout();
             
  // Rename menu item
      var renameItem = new MenuFlyoutItem
@@ -94,7 +101,7 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
       Icon = new SymbolIcon(Symbol.FontColor)
     };
  
- WireTab(tab, colorItem);
+ AddColorCommands(tab, colorItem);
  // Add color presets
      foreach (var colorPreset in _tabColorPresets)
     {
@@ -121,8 +128,10 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
  
        contextMenu.Items.Add(colorItem);
 
-   // Separator
-   contextMenu.Items.Add(new MenuFlyoutSeparator());
+            var toggle = new MenuFlyoutItem();
+            toggle.Click += (_, _) => ToggleTabLock(tab);
+            contextMenu.Items.Add(toggle);
+            contextMenu.Items.Add(new MenuFlyoutSeparator());
             
  // Delete menu item
    var deleteItem = new MenuFlyoutItem
@@ -133,7 +142,16 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
      deleteItem.Click += (s, e) => DeleteTab_Click(tab);
          contextMenu.Items.Add(deleteItem);
      
-          tab.ContextFlyout = contextMenu;
+            void Refresh()
+            {
+                toggle.Text = LocalizationManager.GetString(Locked(tab) ? "TabUnlock" : "TabLock");
+                toggle.Icon = new FontIcon { Glyph = Locked(tab) ? "\uE785" : "\uE72E" };
+                renameItem.IsEnabled = colorItem.IsEnabled = toggle.IsEnabled = !Editing;
+                deleteItem.IsEnabled = !Editing && !Locked(tab);
+            }
+            Refresh();
+            contextMenu.Opening += (_, _) => Refresh();
+            return contextMenu;
   }
 
     /// <summary>
@@ -206,7 +224,7 @@ XamlRoot = this.Content.XamlRoot
         /// </summary>
       private async void DeleteTab_Click(Microsoft.UI.Xaml.Controls.TabViewItem tab)
      {
-            if (Editing) return;
+            if (Editing || Locked(tab)) return;
      // Don't allow deleting the last tab
     if (MainTabView.TabItems.Count <= 1)
   {
@@ -323,6 +341,7 @@ if (_tabColors.ContainsKey(_previousTab))
       }
       
  PaintTabs();
+ ApplyTabLock();
  // Load items for newly selected tab
         LoadCurrentTabItems();
         }
@@ -331,7 +350,7 @@ if (_tabColors.ContainsKey(_previousTab))
         /// </summary>
      private async void MainTabView_TabCloseRequested(Microsoft.UI.Xaml.Controls.TabView sender, Microsoft.UI.Xaml.Controls.TabViewTabCloseRequestedEventArgs args)
      {
-            if (Editing) return;
+            if (Editing || Locked(args.Tab)) return;
    // Don't allow closing the last tab
  if (MainTabView.TabItems.Count <= 1)
     {
@@ -627,6 +646,7 @@ var color = Color.FromArgb(a, r, g, b);
        }
 
   // Add context menu
+     if (tabData.Locked) lockedTabs.Add(tab, new object());
      AttachTabContextMenu(tab);
 
       // Add tab to TabView

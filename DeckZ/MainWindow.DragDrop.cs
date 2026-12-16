@@ -25,7 +25,7 @@ namespace DeckZ
         /// <param name="e">The DragEventArgs from the event handler</param>
         public void TryShowDragDropInterface(DragEventArgs e)
         {
-    if (!Editing && (e.DataView.Contains(StandardDataFormats.StorageItems) || e.DataView.Contains(StandardDataFormats.WebLink)))
+    if (CanMoveItems && (e.DataView.Contains(StandardDataFormats.StorageItems) || e.DataView.Contains(StandardDataFormats.WebLink)))
             {
            // User is dragging files/folders/websites into DeckZ
           DragDropInterface.Visibility = Visibility.Visible;
@@ -40,6 +40,7 @@ namespace DeckZ
         
         private void ItemsGridView_DragItemsStarting(object sender, DragItemsStartingEventArgs e)
   {
+       if (!CanMoveItems) { e.Cancel = true; return; }
        if (e.Items[0] is GridViewTile)
             {
           e.Data.Properties.Add("DraggedControl", (e.Items[0] as GridViewTile));
@@ -84,6 +85,7 @@ namespace DeckZ
 
         private void GridViewTile_Drop(object sender, DragEventArgs e)
         {
+     if (!CanMoveItems) return;
      if (e.Data != null && e.Data.Properties["DraggedControl"] != null && e.Data.Properties["DraggedControl"] is GridViewTile)
      {
   GridViewTile DroppedOnTile = sender as GridViewTile;
@@ -146,6 +148,7 @@ GridViewTileGroup DraggedOverTileGroup = sender as GridViewTileGroup;
 
         private void GridViewTileGroup_Drop(object sender, DragEventArgs e)
    {
+     if (!CanMoveItems) return;
      if (e.Data != null && e.Data.Properties["DraggedControl"] != null && e.Data.Properties["DraggedControl"] is GridViewTile)
             {
               GridViewTileGroup existingGridViewTileGroup = sender as GridViewTileGroup;
@@ -233,7 +236,7 @@ e.AcceptedOperation = DataPackageOperation.Copy;
   private async void DragDropInterface_Drop(object sender, DragEventArgs e)
         {
  DragDropInterface.Visibility = Visibility.Collapsed;
- if (Editing) return;
+ if (!CanMoveItems) return;
  Recent.Clear();
 
      // Show LoadingDialog while loading items and settings

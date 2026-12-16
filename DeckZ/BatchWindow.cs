@@ -75,11 +75,9 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         Content=root;
         foreach(var h in new[]{GridLength.Auto,new GridLength(1,GridUnitType.Star),GridLength.Auto,GridLength.Auto})
             root.RowDefinitions.Add(new RowDefinition{Height=h});
-        var tools=Line(8);
+        var tools=new FlowLine{Tag="BatchTools"};
         root.SizeChanged+=(_,_)=>search.Width=root.ActualWidth<960?142:205;
-        root.Children.Add(new ScrollViewer { Content=tools, HorizontalScrollMode=ScrollMode.Enabled,
-            HorizontalScrollBarVisibility=ScrollBarVisibility.Auto, VerticalScrollMode=ScrollMode.Disabled,
-            VerticalScrollBarVisibility=ScrollBarVisibility.Disabled });
+        root.Children.Add(tools);
         tools.Children.Add(search);
         tools.Children.Add(changed);
         tools.Children.Add(recent);
@@ -136,11 +134,9 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
             shortcuts.Children.Add(description);
         }
         side.Children.Add(shortcuts);
-        var footer=Line(10);
+        var footer=new FlowLine();
         Grid.SetRow(warning,2);root.Children.Add(warning);
-        var bottom=new ScrollViewer{Content=footer,HorizontalScrollMode=ScrollMode.Enabled,
-            HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,VerticalScrollBarVisibility=ScrollBarVisibility.Disabled};
-        Grid.SetRow(bottom,3);root.Children.Add(bottom);
+        Grid.SetRow(footer,3);root.Children.Add(footer);
         footer.Children.Add(status);
         var toggle=new Button{Content=LocalizationManager.GetString("Editor_Hide")};
         toggle.Click+=(_,_)=>{
@@ -188,11 +184,20 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         row.Value=row.Saved; rows.Add(row);
         var panel=row.Panel; body.Children.Add(panel);
         row.TabBox=Choice(tabs.Select(t=>t.Header.ToString()).ToArray(),Array.IndexOf(tabs,tab),142);
-        var iconLine=Line(4); iconLine.Width=Defaults[IconColumn];
+        var iconLine=new Grid{ColumnSpacing=4,Width=Defaults[IconColumn]};
+        foreach(int w in new[]{28,52,52})iconLine.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(w)});
         iconLine.Children.Add(row.Icon);
-        iconLine.Children.Add(Btn(LocalizationManager.GetString("Editor_Pick"),()=>Pick(row)));
-        iconLine.Children.Add(Btn(LocalizationManager.GetString("Editor_Reset"),()=>Reset(row)));
-        foreach(Button b in iconLine.Children.OfType<Button>()){ b.FontSize=12; b.Padding=new Thickness(4,4,4,4); }
+        void IconAction(string key,Action action)
+        {
+            var button=Btn(LocalizationManager.GetString(key),action);
+            button.Padding=new Thickness(2,4,2,4);
+            button.HorizontalAlignment=HorizontalAlignment.Stretch;
+            button.VerticalAlignment=VerticalAlignment.Stretch;
+            Grid.SetColumn(button,iconLine.Children.Count);
+            iconLine.Children.Add(button);
+        }
+        IconAction("Editor_Pick",()=>Pick(row));
+        IconAction("Editor_Reset",()=>Reset(row));
         for(int i=0;i<4;i++)
         {
             int col=i;
@@ -216,6 +221,14 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
             };
         }
         row.GroupBox=new ComboBox{Width=140};
+        row.TabBox.IsEnabled = row.GroupBox.IsEnabled = !MainWindow.Locked(tab);
+        if (!MainWindow.Locked(tab) && tabs.Any(MainWindow.Locked))
+        {
+            row.TabBox.ItemsSource = null;
+            foreach (var target in tabs)
+                row.TabBox.Items.Add(new ComboBoxItem { Content = target.Header.ToString(), IsEnabled = !MainWindow.Locked(target) });
+            row.TabBox.SelectedIndex = Array.IndexOf(tabs,tab);
+        }
         BuildBand(panel,row.Mark,new FrameworkElement[]{row.TabBox,iconLine,row.Fields[0],row.Fields[1],row.Fields[2],row.Fields[3],row.GroupBox},false);
         row.TabBox.SelectionChanged+=(_,_)=>{
             if(!syncing&&row.TabBox.SelectedIndex>=0)Change(row,row.Value with{Page=tabs[row.TabBox.SelectedIndex],Group=null});

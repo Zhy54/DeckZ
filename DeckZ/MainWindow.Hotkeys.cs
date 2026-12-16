@@ -13,48 +13,59 @@ namespace DeckZ
         /// <summary>
         /// Initialize system tray icon
         /// </summary>
+        private string TrayTitle => LocalizationManager.GetString("TrayTooltip") +
+            (ProfileLocation.Current.IsTest ? " [TEST]" : "");
+
+        private void ShowTraySettings()
+        {
+            ShowLauncher();
+            SettingsButton_Click(null, null);
+        }
+
+        private Microsoft.UI.Xaml.Controls.MenuFlyout TrayMenu()
+        {
+            var menu = new Microsoft.UI.Xaml.Controls.MenuFlyout();
+            void Add(string key, string glyph, Action action)
+            {
+                var item = new Microsoft.UI.Xaml.Controls.MenuFlyoutItem
+                {
+                    Text = LocalizationManager.GetString(key), Height = 36,
+                    Icon = new Microsoft.UI.Xaml.Controls.FontIcon { Glyph = glyph, FontSize = 16 }
+                };
+                item.Click += (_, _) => DispatcherQueue.TryEnqueue(() => action());
+                menu.Items.Add(item);
+            }
+            Add("TrayMenuOpen", "\uE8A7", ShowLauncher);
+            Add("SettingsTitle", "\uE713", ShowTraySettings);
+            menu.Items.Add(new Microsoft.UI.Xaml.Controls.MenuFlyoutSeparator());
+            Add("TrayMenuExit", "\uE711", QuitLauncher);
+            return menu;
+        }
+
         private void InitializeTrayIcon()
         {
-try
-   {
-     var iconPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "icon.ico");
-          var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-
-      trayIcon = new SystemTrayIcon(hwnd, iconPath, LocalizationManager.GetString("TrayTooltip") + (ProfileLocation.Current.IsTest ? " [TEST]" : ""));
-
-    // Set left click handler (double-click)
-     trayIcon.SetOnLeftClick(() =>
-    {
-   this.DispatcherQueue.TryEnqueue(() =>
-     {
-          ShowLauncher();
-      });
- });
-
-// Set context menu handlers
-     trayIcon.SetOnOpenMenu(() =>
-         {
-     this.DispatcherQueue.TryEnqueue(() =>
- {
-          ShowLauncher();
-    });
-   });
-
-    trayIcon.SetOnSettingsMenu(() =>
-  {
-   this.DispatcherQueue.TryEnqueue(() =>
-{
-          ShowLauncher();
-  
- SettingsButton_Click(null, null);
-          });
-    });
-
-    trayIcon.SetOnExitMenu(() => DispatcherQueue.TryEnqueue(QuitLauncher));
-    }
-catch (Exception ex)
-   {
-  System.Diagnostics.Debug.WriteLine($"Error initializing tray icon: {ex}");
+            var path = Path.Combine(AppContext.BaseDirectory, "Resources", "icon.ico");
+            try
+            {
+                trayIcon = new WinUIEx.TrayIcon(1, path, TrayTitle);
+                trayIcon.LeftDoubleClick += (_, _) => DispatcherQueue.TryEnqueue(ShowLauncher);
+                trayIcon.ContextMenu += (_, e) => e.Flyout = TrayMenu();
+                trayIcon.IsVisible = true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+                trayIcon?.Dispose();
+                trayIcon = null;
+                try
+                {
+                    legacyTray = new SystemTrayIcon(WinRT.Interop.WindowNative.GetWindowHandle(this), path, TrayTitle);
+                    legacyTray.SetOnLeftClick(() => DispatcherQueue.TryEnqueue(ShowLauncher));
+                    legacyTray.SetOnOpenMenu(() => DispatcherQueue.TryEnqueue(ShowLauncher));
+                    legacyTray.SetOnSettingsMenu(() => DispatcherQueue.TryEnqueue(ShowTraySettings));
+                    legacyTray.SetOnExitMenu(() => DispatcherQueue.TryEnqueue(QuitLauncher));
+                }
+                catch (Exception fallback) { System.Diagnostics.Debug.WriteLine(fallback); }
             }
         }
 

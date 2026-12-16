@@ -4,9 +4,9 @@ using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.0.1.1")]
-[assembly: AssemblyFileVersion("1.0.1.1")]
-[assembly: AssemblyInformationalVersion("1.0.1.1")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyInformationalVersion("1.0.2.0")]
 [assembly: AssemblyCompany("Zhy54")]
 [assembly: AssemblyTitle("DeckZ")]
 [assembly: AssemblyProduct("DeckZ")]

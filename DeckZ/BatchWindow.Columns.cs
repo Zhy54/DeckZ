@@ -16,8 +16,8 @@ internal sealed partial class BatchWindow
 {
     // The two leading columns scroll away. Only the name cell stops at the viewport edge.
     const int IconColumn=1, NameColumn=2, Gap=8;
-    static readonly int[] Defaults={142,124,180,290,170,260,140};
-    static readonly int[] Minimum={108,124,116,140,104,96,94};
+    static readonly int[] Defaults={142,140,180,290,170,260,140};
+    static readonly int[] Minimum={108,140,116,140,104,96,94};
     readonly int[] requested=(int[])Defaults.Clone();
     readonly ScrollViewer across=new(){
         HorizontalScrollMode=ScrollMode.Enabled,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,

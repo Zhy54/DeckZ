@@ -9,12 +9,14 @@
     xmlns:wct="using:CommunityToolkit.WinUI.Controls"
     xmlns:winex="using:WinUIEx"
     Title="DeckZ Settings"
-    Width="670"
-    Height="550"
+    Width="876"
+    Height="640"
     IsAlwaysOnTop="False"
     IsMaximizable="False"
     IsMinimizable="False"
-    IsResizable="False"
+    MinWidth="630"
+    MinHeight="490"
+    IsResizable="True"
     mc:Ignorable="d">
 
     <Grid
@@ -42,34 +44,23 @@
             Grid.Row="0"
             Icon="Resources\icon.ico" />
 
-        <ScrollViewer
-            Grid.Row="1"
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <ListView x:Name="Navigation" Width="174" Margin="8,12,8,0"
+                      SelectionMode="Single" IsItemClickEnabled="True" />
+            <ScrollViewer x:Name="SettingsScroll" Grid.Column="1"
+            Background="{ThemeResource LayerFillColorDefaultBrush}"
             Margin="0"
             Padding="0"
             HorizontalScrollMode="Disabled"
             HorizontalScrollBarVisibility="Disabled"
             HorizontalContentAlignment="Stretch"
             VerticalAlignment="Stretch">
-            <StackPanel Margin="20,0,20,0" Orientation="Vertical">
+            <StackPanel x:Name="Sections" Margin="16,14,20,14" Orientation="Vertical">
               <!--  Settings section  -->
                 <TextBlock x:Name="SettingsHeading"
                     FontSize="20"
-                    FontWeight="Bold"
+                    FontWeight="SemiBold"
                     Text="Settings" />
-                <TextBlock x:Name="SettingsSubheading"
-                    Margin="0,5,0,0"
-                    FontSize="13"
-                    FontStyle="Italic"
-                    Opacity="0.7"
-                    Text="Settings are automatically saved once modified." />
-
-                <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,14,0,4">
-                    <Button x:Name="BatchAction" Click="Batch_Click"/>
-                    <Button x:Name="AppearanceAction" Click="Appearance_Click"/>
-                    <Button x:Name="HistoryAction" Click="History_Click"/>
-                </StackPanel>
-                <ToggleSwitch x:Name="DefaultBatch" />
-                <ToggleSwitch x:Name="MultiRowTabs" Margin="0,8,0,0" />
                 <!--  Fullscreen  -->
                 <wct:SettingsCard x:Name="FullscreenSettingsCard"
                     Margin="0,10,0,0"
@@ -82,36 +73,6 @@
                         x:Name="FullscreenToggleSwitch"
                         OffContent="No"
                         OnContent="Yes" />
-                </wct:SettingsCard>
-
-                <!--  Align GridView  -->
-                <wct:SettingsCard x:Name="GridAlignmentSettingsCard"
-                    Margin="0,5,0,0"
-                    Description="Choose how to align the grid where your items are displayed."
-                    Header="Grid alignment">
-                    <wct:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xF0E2;" />
-                    </wct:SettingsCard.HeaderIcon>
-                    <ComboBox
-                        x:Name="GridAlignComboBox"
-                        Width="220"
-                        SelectedIndex="0">
-                        <x:String>Left</x:String>
-                        <x:String>Center</x:String>
-                        <x:String>Fixed columns</x:String>
-                    </ComboBox>
-                </wct:SettingsCard>
-
-                <wct:SettingsCard x:Name="TileWidthCard" Margin="0,5,0,0" Header="Tile width">
-                    <NumberBox x:Name="TileWidthBox" Width="150" Minimum="80" Maximum="240"
-                               SmallChange="1" LargeChange="10" SpinButtonPlacementMode="Inline" />
-                </wct:SettingsCard>
-                <wct:SettingsCard x:Name="LabelFontCard" Margin="0,5,0,0" Header="Label font">
-                    <ComboBox x:Name="LabelFontBox" Width="220" IsTextSearchEnabled="True" />
-                </wct:SettingsCard>
-                <wct:SettingsCard x:Name="LabelSizeCard" Margin="0,5,0,0" Header="Label font size">
-                    <NumberBox x:Name="LabelSizeBox" Width="150" Minimum="10" Maximum="24"
-                               SmallChange="1" LargeChange="2" SpinButtonPlacementMode="Inline" />
                 </wct:SettingsCard>
 
                 <wct:SettingsCard x:Name="KeepOpenOnLaunchSettingsCard"
@@ -202,19 +163,66 @@
 </ComboBox>
      </wct:SettingsCard>
 
+                <TextBlock x:Name="LayoutHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
+                <wct:SettingsCard x:Name="TabLayoutCard" Margin="0,5,0,0">
+                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8FD;" /></wct:SettingsCard.HeaderIcon>
+                    <ToggleSwitch x:Name="MultiRowTabs" />
+                </wct:SettingsCard>
+                <wct:SettingsCard x:Name="SnapCard" Margin="0,5,0,0">
+                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8A9;" /></wct:SettingsCard.HeaderIcon>
+                    <ToggleSwitch x:Name="SnapSwitch" />
+                </wct:SettingsCard>
+                <!--  Align GridView  -->
+                <wct:SettingsCard x:Name="GridAlignmentSettingsCard"
+                    Margin="0,5,0,0"
+                    Description="Choose how to align the grid where your items are displayed."
+                    Header="Grid alignment">
+                    <wct:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xF0E2;" />
+                    </wct:SettingsCard.HeaderIcon>
+                    <ComboBox
+                        x:Name="GridAlignComboBox"
+                        Width="220"
+                        SelectedIndex="0">
+                        <x:String>Left</x:String>
+                        <x:String>Center</x:String>
+                        <x:String>Fixed columns</x:String>
+                    </ComboBox>
+                </wct:SettingsCard>
+
+                <wct:SettingsCard x:Name="AppearanceCard" Margin="0,5,0,0">
+                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE790;" /></wct:SettingsCard.HeaderIcon>
+                    <Button x:Name="AppearanceAction" Click="Appearance_Click" />
+                </wct:SettingsCard>
+                <TextBlock x:Name="EditHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
+                <wct:SettingsCard x:Name="BatchCard" Margin="0,5,0,0">
+                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE70F;" /></wct:SettingsCard.HeaderIcon>
+                    <Button x:Name="BatchAction" Click="Batch_Click" />
+                </wct:SettingsCard>
+                <wct:SettingsCard x:Name="DefaultBatchCard" Margin="0,5,0,0">
+                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8A5;" /></wct:SettingsCard.HeaderIcon>
+                    <ToggleSwitch x:Name="DefaultBatch" />
+                </wct:SettingsCard>
         <!--  Backup & Restore section  -->
         <TextBlock x:Name="BackupHeading"
             Margin="0,15,0,0"
             FontSize="20"
-            FontWeight="Bold"
+            FontWeight="SemiBold"
             Text="Backup &amp; Restore" />
         <TextBlock x:Name="BackupSubheading"
             Margin="0,5,0,0"
             FontSize="13"
-            FontStyle="Italic"
             Opacity="0.7"
             Text="Settings are stored per-user and don't move with the executable - export them to bring your setup to another PC." />
 
+        <wct:SettingsCard x:Name="ScheduleCard" Margin="0,10,0,0">
+            <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE823;"/></wct:SettingsCard.HeaderIcon>
+            <ToggleSwitch x:Name="BackupSwitch" />
+        </wct:SettingsCard>
+        <Border Padding="14" Margin="0,5,0,0" CornerRadius="6" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+            <StackPanel x:Name="HistoryPanel" Spacing="10" />
+        </Border>
         <wct:SettingsCard x:Name="ExportSettingsCard"
             Margin="0,10,0,0"
             Description="Save your settings, items and tabs to a single file."
@@ -243,16 +251,47 @@
                 Content="Import..." />
         </wct:SettingsCard>
 
+        <Expander x:Name="AdvancedGroup" Margin="0,22,0,0" HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Stretch" Padding="12">
+            <Expander.Header>
+                <StackPanel Spacing="3" Margin="0,6">
+                    <TextBlock x:Name="AdvancedHeading" FontSize="18" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="AdvancedHint" TextWrapping="Wrap" FontSize="12"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </Expander.Header>
+            <StackPanel>
+                <wct:SettingsCard x:Name="CaptureCard">
+                    <NumberBox x:Name="CaptureBox" Width="150" Minimum="5" Maximum="30" SpinButtonPlacementMode="Inline"/>
+                </wct:SettingsCard>
+                <wct:SettingsCard x:Name="ReleaseCard" Margin="0,5,0,0">
+                    <NumberBox x:Name="ReleaseBox" Width="150" Minimum="10" Maximum="45" SpinButtonPlacementMode="Inline"/>
+                </wct:SettingsCard>
+                <HyperlinkButton x:Name="ResetSnap" HorizontalAlignment="Right" Margin="0,4,0,8"/>
+                <wct:SettingsCard x:Name="TileWidthCard" Margin="0,5,0,0" Header="Tile width">
+                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8A9;" /></wct:SettingsCard.HeaderIcon>
+                    <NumberBox x:Name="TileWidthBox" Width="150" Minimum="80" Maximum="240"
+                               SmallChange="1" LargeChange="10" SpinButtonPlacementMode="Inline" />
+                </wct:SettingsCard>
+                <wct:SettingsCard x:Name="LabelFontCard" Margin="0,5,0,0" Header="Label font">
+                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8D2;" /></wct:SettingsCard.HeaderIcon>
+                    <ComboBox x:Name="LabelFontBox" Width="220" IsTextSearchEnabled="True" />
+                </wct:SettingsCard>
+                <wct:SettingsCard x:Name="LabelSizeCard" Margin="0,5,0,0" Header="Label font size">
+                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8E9;" /></wct:SettingsCard.HeaderIcon>
+                    <NumberBox x:Name="LabelSizeBox" Width="150" Minimum="10" Maximum="24"
+                               SmallChange="1" LargeChange="2" SpinButtonPlacementMode="Inline" />
+                </wct:SettingsCard>
+
      <!--  Cache Management section  -->
     <TextBlock x:Name="CacheHeading"
                      Margin="0,15,0,0"
                     FontSize="20"
-                  FontWeight="Bold"
+                  FontWeight="SemiBold"
                      Text="Cache Management" />
                   <TextBlock x:Name="CacheSubheading"
                  Margin="0,5,0,0"
                    FontSize="13"
-            FontStyle="Italic"
             Opacity="0.7"
                      Text="Website icons are cached locally on your PC." />
 
@@ -302,11 +341,13 @@
      </StackPanel>
       </wct:SettingsCard>
 
+            </StackPanel>
+        </Expander>
      <!--  About section (moved to bottom)  -->
     <TextBlock x:Name="AboutHeading"
       Margin="0,15,0,0"
        FontSize="20"
-       FontWeight="Bold"
+       FontWeight="SemiBold"
           Text="About" />
 
       <wct:SettingsExpander x:Name="AboutSettingsExpander"
@@ -326,7 +367,7 @@
                </wct:SettingsExpander.Items>
       </wct:SettingsExpander>
       <StackPanel x:Name="DeveloperPanel" Visibility="Collapsed" Margin="0,15,0,10" Spacing="8">
-          <TextBlock x:Name="DeveloperHeading" FontSize="20" FontWeight="Bold"/>
+          <TextBlock x:Name="DeveloperHeading" FontSize="20" FontWeight="SemiBold"/>
           <wct:SettingsCard x:Name="BoundsCard">
               <ToggleSwitch x:Name="BoundsSwitch" Toggled="BoundsChanged" />
           </wct:SettingsCard>
@@ -334,12 +375,16 @@
       </StackPanel>
           </StackPanel>
         </ScrollViewer>
+        </Grid>
 
+        <TextBlock x:Name="SettingsSubheading" Grid.Row="2" VerticalAlignment="Center"
+                   Margin="20,0,140,0" TextWrapping="Wrap" FontSize="13"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         <Button
             x:Name="CloseButton"
             Grid.Row="2"
             Width="100"
-            Margin="20,10,20,20"
+            Margin="20,12,20,12"
             HorizontalAlignment="Right"
             Click="CloseButton_Click"
             Content="Close"

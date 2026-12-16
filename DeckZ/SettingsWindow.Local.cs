@@ -32,6 +32,7 @@ public sealed partial class SettingsWindow
     private void LoadLocalOptions()
     {
         loadingLocal = true;
+        LoadRanges();
         var o = LocalOptions.Current;
         DeveloperPanel.Visibility = o.Developer ? Visibility.Visible : Visibility.Collapsed;
         DeveloperHeading.Text = LocalizationManager.GetString("DevOptions");

@@ -14,6 +14,9 @@ namespace DeckZ.Classes
         [JsonPropertyName("id")]
         public string Id { get; set; } = string.Empty;
 
+        [JsonPropertyName("locked")]
+        public bool Locked { get; set; }
+
         /// <summary>
         /// Display name of the tab
       /// </summary>

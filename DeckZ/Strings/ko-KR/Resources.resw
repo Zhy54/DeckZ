@@ -1145,4 +1145,29 @@
   <data name="TabPlus" xml:space="preserve">
     <value>새 탭</value>
   </data>
+  <data name="TabLock" xml:space="preserve"><value>탭 잠금</value></data>
+  <data name="TabUnlock" xml:space="preserve"><value>탭 잠금 해제</value></data>
+  <data name="SectionGeneral" xml:space="preserve"><value>일반</value></data>
+  <data name="SectionLayout" xml:space="preserve"><value>레이아웃</value></data>
+  <data name="SectionEditing" xml:space="preserve"><value>편집</value></data>
+  <data name="SectionBackup" xml:space="preserve"><value>백업</value></data>
+  <data name="SectionCache" xml:space="preserve"><value>캐시</value></data>
+  <data name="SectionAbout" xml:space="preserve"><value>정보</value></data>
+  <data name="SectionSnap" xml:space="preserve"><value>창을 그리드에 맞추기</value></data>
+  <data name="SectionSnapHint" xml:space="preserve"><value>창 크기를 조절할 때 맞춰진 가장자리가 강조됩니다. 고급 설정에서 거리를 조절하세요.</value></data>
+  <data name="SnapWidth" xml:space="preserve"><value>너비 맞춤</value></data>
+  <data name="SnapHeight" xml:space="preserve"><value>높이 맞춤</value></data>
+  <data name="SnapBoth" xml:space="preserve"><value>너비와 높이 맞춤</value></data>
+  <data name="SectionTheme" xml:space="preserve"><value>테마 편집</value></data>
+  <data name="SectionOpen" xml:space="preserve"><value>편집기 열기</value></data>
+  <data name="SectionGrid" xml:space="preserve"><value>{0}열 × {1}행</value></data>
+  <data name="SectionSchedule" xml:space="preserve"><value>예약 백업 및 기록</value></data>
+  <data name="SectionAdvanced" xml:space="preserve"><value>고급 설정</value></data>
+  <data name="SectionAdvancedHint" xml:space="preserve"><value>맞춤 거리, 타일 너비, 글꼴 및 크기, 아이콘 캐시</value></data>
+  <data name="SectionCapture" xml:space="preserve"><value>맞춤 거리 (%)</value></data>
+  <data name="SectionRelease" xml:space="preserve"><value>해제 거리 (%)</value></data>
+  <data name="SectionCaptureHint" xml:space="preserve"><value>한 칸 크기에 대한 비율입니다.</value></data>
+  <data name="SectionReleaseHint" xml:space="preserve"><value>맞춤 거리보다 최소 5%p 크게 설정합니다.</value></data>
+  <data name="SectionResetSnap" xml:space="preserve"><value>기본값 복원 (15% / 30%)</value></data>
+  <data name="SectionEmptyHistory" xml:space="preserve"><value>백업이 없습니다. 지금 백업하여 설정을 저장하세요.</value></data>
 </root>

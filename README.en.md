@@ -4,9 +4,9 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.1.1/DeckZ-1.0.1.1-x64.zip) · [Version history](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.0/DeckZ-1.0.2.0-x64.zip) · [Version history](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
 
-DeckZ is a Windows desktop launcher for apps, folders and websites. Organise shortcuts in tabs or find them with search. For example, put your editor, terminal and project folder on one tab to open them in quick succession.
+DeckZ is a Windows desktop launcher independently maintained by Zhy54 for apps, folders and websites. Organise shortcuts in tabs or find them with search. For example, put your editor, terminal and project folder on one tab to open them in quick succession.
 
 ## Origins
 
@@ -16,12 +16,17 @@ Zhy54 maintains DeckZ as an independent MIT-licensed project derived from [SLaun
 
 ### Organising and launching
 
+- Turn the wheel to move one screen at a time within a tab, or click a page number at the top. Pages wrap in either direction. Multi-row tabs balance across rows and shorten long titles.
+- Right-click a tab to lock it against moves and deletions while keeping its items available for launching and editing. Tab reordering pauses while any tab is locked.
+
 - Use the layout button on the right of the tab bar to switch between a scrolling strip and multiple rows. Tabs wrap to fit the window. The active row moves next to the content without changing the saved tab order. You can also switch in Settings. DeckZ remembers your choice.
 - Use coloured tabs to separate activities and drag related items together to group them. Hover over an item to see its description or, if blank, its link. The resizable editor wraps long links and launch arguments.
 - Choose whether to minimise after launching an item and whether to keep a taskbar button when closing the window. Middle-click an item to reverse the minimise setting for one launch, or choose the corresponding action from its context menu.
 - Click the title bar pin to keep DeckZ on top. A filled grey pin means it is active. Launching DeckZ again brings back the existing window. Settings opens on the same monitor as the launcher.
 
 ### Window sizes
+
+- Enable grid snapping in layout settings. Highlighted edges and a size indicator show when the window fits whole rows or columns. By default it snaps within 15% of a cell and releases beyond 30%.
 
 **Save up to five sizes.** Resize the window in normal mode and click Save beside the zoom slider. DeckZ fills the first empty slot. Click a number to restore the width and height without changing the window position or icon scale.
 
@@ -31,11 +36,15 @@ Zhy54 maintains DeckZ as an independent MIT-licensed project derived from [SLaun
 
 ### Grid and labels
 
+- Use the sidebar to jump through one continuous settings page. Advanced settings group snap distances, tile width, label font and size, and icon cache controls. Backup actions appear when relevant and scrolling stops just below the last card.
+
 Choose left alignment, centred alignment or fixed columns with balanced margins. Fixed columns keep the last row aligned with the rows above. As you resize the window, tiles can narrow slightly to fit another column. A small buffer keeps the column count steady when you reverse direction.
 
 Set tile width from 80 to 240 (default 120), select a label font and choose a size from 10 to 24. Use the slider at the bottom to scale icons.
 
 ### Batch editing, themes and backups
+
+- The batch toolbar wraps in narrow windows and the icon column shows both action labels in full.
 
 - Right-click an empty area of the launcher or press **Ctrl+Shift+E**. Filter by tab or column, then press Enter to move down. Drag a column divider to resize or double-click it to fit the contents. The display name stays visible as you scroll right.
 - Edit icons, paths, arguments, descriptions and groups. Save one row or press **Ctrl+S to save all drafts, including hidden rows**. You can still launch saved items while editing.
@@ -54,7 +63,7 @@ Set tile width from 80 to 240 (default 120), select a label font and choose a si
 
 ## Translation notes
 
-Simplified Chinese and new English text were AI-assisted. Japanese and Korean retain upstream translations, with AI-translated additions and revisions pending native-speaker review. All four locales have 344 keys each. Key sets, format placeholders and file filters have been checked.
+Simplified Chinese and new English text were AI-assisted. Japanese and Korean retain upstream translations, with AI-translated additions and revisions pending native-speaker review. All four locales have 373 keys each. Key sets, format placeholders and file filters have been checked.
 
 ## Build
 

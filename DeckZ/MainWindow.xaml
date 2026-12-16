@@ -32,7 +32,8 @@
             <Grid.Resources>
                 <DataTemplate x:Key="PreviewHeader">
                     <Border Padding="9,4" CornerRadius="5" Loaded="HeaderLoaded">
-                        <TextBlock Text="{Binding}" />
+                        <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"
+                                   ToolTipService.ToolTip="{Binding}" />
                     </Border>
                 </DataTemplate>
             </Grid.Resources>
@@ -238,6 +239,12 @@
                             <ColumnDefinition Width="auto" />
                         </Grid.ColumnDefinitions>
 
+                        <ScrollViewer x:Name="PageStrip" Visibility="Collapsed"
+                            HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,8,0" Height="34"
+                            HorizontalScrollBarVisibility="Hidden" HorizontalScrollMode="Enabled"
+                            VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="PageNumbers" Orientation="Horizontal" Spacing="3" />
+                        </ScrollViewer>
                         <StackPanel
                             Grid.Column="1"
                             HorizontalAlignment="Right"
@@ -312,6 +319,8 @@
 
                         <GridView
                             x:Name="ItemsGridView"
+                            ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                            ScrollViewer.VerticalScrollMode="Disabled"
                             Margin="20,10,20,20"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Stretch"
@@ -353,6 +362,25 @@
                         </Border>
                     </Grid>
                 </Grid>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="SnapHint" Grid.RowSpan="3" IsHitTestVisible="False" Visibility="Collapsed">
+            <Border x:Name="SnapEdgesLight" Margin="2" BorderBrush="#14C6FF" CornerRadius="6" />
+            <Border x:Name="SnapPulse" Margin="5" BorderBrush="#6614C6FF" CornerRadius="5" Opacity="0" />
+            <Border Padding="20,12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Background="#F0172537" BorderBrush="#65DBFF" BorderThickness="2" CornerRadius="12"
+                    RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform>
+                    <ScaleTransform x:Name="SnapScale" />
+                </Border.RenderTransform>
+                <StackPanel Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                        <FontIcon Glyph="&#xE73E;" FontSize="19" Foreground="#65DBFF" />
+                        <TextBlock x:Name="SnapState" Foreground="#82E6FF" FontSize="18" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <TextBlock x:Name="SnapText" Foreground="White" FontSize="14" HorizontalAlignment="Center"/>
+                </StackPanel>
             </Border>
         </Grid>
 

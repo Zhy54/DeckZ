@@ -29,7 +29,8 @@ namespace DeckZ
             {
                 var item = new Microsoft.UI.Xaml.Controls.MenuFlyoutItem
                 {
-                    Text = LocalizationManager.GetString(key), Height = 36,
+                    Text = LocalizationManager.GetString(key),
+                    MinHeight = 36,
                     Icon = new Microsoft.UI.Xaml.Controls.FontIcon { Glyph = glyph, FontSize = 16 }
                 };
                 item.Click += (_, _) => DispatcherQueue.TryEnqueue(() => action());

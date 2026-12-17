@@ -109,6 +109,7 @@ public sealed partial class MainWindow
         renderedRowCount = rowCount;
         int perRow = measuredTabs.Count / rowCount;
         int remainder = measuredTabs.Count % rowCount;
+        int columnCount = perRow + (remainder > 0 ? 1 : 0);
         var lines = new List<List<(Tab Page, double Width)>>(rowCount);
         for (int i = 0, offset = 0; i < rowCount; i++)
         {
@@ -123,14 +124,18 @@ public sealed partial class MainWindow
         {
             var row = new Grid();
             TabRows.Children.Add(row);
-            foreach (var (page, width) in line)
+            // Reserve the same columns even when this row has fewer tabs.
+            for (int column = 0; column < columnCount; column++)
             {
-                int column = row.ColumnDefinitions.Count;
                 row.ColumnDefinitions.Add(new ColumnDefinition
                 {
                     MinWidth = 60, MaxWidth = MaxTabWidth,
-                    Width = new GridLength(width, GridUnitType.Star)
+                    Width = new GridLength(1, GridUnitType.Star)
                 });
+            }
+            for (int column = 0; column < line.Count; column++)
+            {
+                var page = line[column].Page;
                 var cell = TabCell(page, colors);
                 Grid.SetColumn(cell, column);
                 row.Children.Add(cell);

@@ -72,6 +72,7 @@ namespace DeckZ
             }
             StartWithWindowsToggleSwitch.Toggled += StartWithWindowsToggleSwitch_Toggled;
 
+            WindowTitleSuffixBox.Text = ProfileStore.Options.WindowTitleSuffix ?? "";
             SyncLayout();
             MultiRowTabs.Toggled += (_,_) => App.MainWindow.SetTabLayout(MultiRowTabs.IsOn);
             DefaultBatch.IsOn = ProfileStore.Options.Batch;
@@ -107,6 +108,26 @@ namespace DeckZ
         FullscreenToggleSwitch.Unloaded += (s, e) => FullscreenToggleSwitch.Toggled -= FullscreenToggleSwitch_Toggled;
      GridAlignComboBox.Unloaded += (s, e) => GridAlignComboBox.SelectionChanged -= GridAlignComboBox_SelectionChanged;
       }
+
+        private async void ApplyWindowTitleSuffix_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                ProfileStore.Change(ProfileStore.Options with { WindowTitleSuffix = WindowTitleSuffixBox.Text.Trim() });
+                WindowTitleSuffixBox.Text = ProfileStore.Options.WindowTitleSuffix ?? "";
+                App.MainWindow.UpdateWindowTitle();
+            }
+            catch (Exception error)
+            {
+                await new ContentDialog
+                {
+                    XamlRoot = Container.XamlRoot,
+                    Title = LocalizationManager.GetString("WindowTitleSuffix"),
+                    Content = error.Message,
+                    CloseButtonText = LocalizationManager.GetString("ButtonClose")
+                }.ShowAsync();
+            }
+        }
 
       private void CloseButton_Click(object sender, RoutedEventArgs e)
         {

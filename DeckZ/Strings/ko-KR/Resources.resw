@@ -61,10 +61,13 @@
   
   <!-- Main Window -->
   <data name="AppTitle" xml:space="preserve">
-    <value>DeckZ - Windows용 모던 앱 런처</value>
+    <value>DeckZ</value>
   </data>
-  <data name="TrayTooltip" xml:space="preserve">
-    <value>DeckZ - 더블클릭하여 열기</value>
+  <data name="WindowTitleSuffix" xml:space="preserve">
+    <value>창 제목에 덧붙일 문구</value>
+  </data>
+  <data name="WindowTitleSuffixPlaceholder" xml:space="preserve">
+    <value>비워 두면 DeckZ만 표시</value>
   </data>
   <data name="TrayMenuOpen" xml:space="preserve">
     <value>DeckZ 열기</value>

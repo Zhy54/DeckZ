@@ -118,10 +118,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppTitle" xml:space="preserve">
-    <value>DeckZ - Windows 现代应用启动器</value>
+    <value>DeckZ</value>
   </data>
-  <data name="TrayTooltip" xml:space="preserve">
-    <value>DeckZ - 双击打开</value>
+  <data name="WindowTitleSuffix" xml:space="preserve">
+    <value>窗口标题后缀</value>
+  </data>
+  <data name="WindowTitleSuffixPlaceholder" xml:space="preserve">
+    <value>留空只显示 DeckZ</value>
   </data>
   <data name="TrayMenuOpen" xml:space="preserve">
     <value>打开 DeckZ</value>

@@ -194,6 +194,12 @@
                     <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE790;" /></wct:SettingsCard.HeaderIcon>
                     <Button x:Name="AppearanceAction" Click="Appearance_Click" />
                 </wct:SettingsCard>
+                <wct:SettingsCard x:Name="WindowTitleSuffixCard" Margin="0,5,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBox x:Name="WindowTitleSuffixBox" Width="140" MaxLength="80" />
+                        <Button x:Name="ApplyWindowTitleSuffix" Click="ApplyWindowTitleSuffix_Click" />
+                    </StackPanel>
+                </wct:SettingsCard>
                 <TextBlock x:Name="EditHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
                 <wct:SettingsCard x:Name="BatchCard" Margin="0,5,0,0">
                     <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE70F;" /></wct:SettingsCard.HeaderIcon>

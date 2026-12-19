@@ -118,10 +118,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppTitle" xml:space="preserve">
-    <value>DeckZ - Modern app launcher for Windows</value>
+    <value>DeckZ</value>
   </data>
-  <data name="TrayTooltip" xml:space="preserve">
-    <value>DeckZ - Double-click to open</value>
+  <data name="WindowTitleSuffix" xml:space="preserve">
+    <value>Window title suffix</value>
+  </data>
+  <data name="WindowTitleSuffixPlaceholder" xml:space="preserve">
+    <value>Blank shows DeckZ only</value>
   </data>
   <data name="TrayMenuOpen" xml:space="preserve">
     <value>Open DeckZ</value>

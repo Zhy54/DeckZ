@@ -40,8 +40,7 @@ namespace DeckZ
         private TextBlock ScaleValueText;
 
         // System tray icon
-        private WinUIEx.TrayIcon trayIcon;
-        private SystemTrayIcon legacyTray;
+        private SystemTrayIcon trayIcon;
 
         // Global hotkey manager
         private GlobalHotkeyManager hotkeyManager;
@@ -249,7 +248,6 @@ namespace DeckZ
 
        // Dispose resources
        trayIcon?.Dispose();
-       legacyTray?.Dispose();
             hotkeyManager?.Dispose();
         }
     }

@@ -61,10 +61,13 @@
 
   <!-- Main Window -->
   <data name="AppTitle" xml:space="preserve">
-    <value>DeckZ - Windows用モダンアプリランチャー</value>
+    <value>DeckZ</value>
   </data>
-  <data name="TrayTooltip" xml:space="preserve">
-    <value>DeckZ - ダブルクリックで開く</value>
+  <data name="WindowTitleSuffix" xml:space="preserve">
+    <value>ウィンドウタイトルの補足</value>
+  </data>
+  <data name="WindowTitleSuffixPlaceholder" xml:space="preserve">
+    <value>空欄なら DeckZ のみ</value>
   </data>
   <data name="TrayMenuOpen" xml:space="preserve">
     <value>DeckZを開く</value>

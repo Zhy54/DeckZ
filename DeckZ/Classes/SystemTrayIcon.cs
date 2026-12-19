@@ -1,6 +1,5 @@
 using System;
 using System.Runtime.InteropServices;
-using System.ComponentModel;
 
 namespace DeckZ.Classes
 {
@@ -27,11 +26,24 @@ namespace DeckZ.Classes
         [DllImport("user32.dll")]
         private static extern IntPtr CreatePopupMenu();
 
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool SetMenuInfo(IntPtr menu, ref MENUINFO info);
+
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern bool AppendMenu(IntPtr hMenu, uint uFlags, UIntPtr uIDNewItem, string lpNewItem);
 
         [DllImport("user32.dll")]
-        private static extern bool TrackPopupMenuEx(IntPtr hMenu, uint uFlags, int x, int y, IntPtr hWnd, IntPtr lptpm);
+        private static extern uint TrackPopupMenuEx(IntPtr hMenu, uint uFlags, int x, int y, IntPtr hWnd, IntPtr lptpm);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        private static extern IntPtr CreateWindowEx(uint extendedStyle, string className, string windowName, uint style,
+            int x, int y, int width, int height, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr parameter);
+
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindow(IntPtr window, int command);
+
+        [DllImport("user32.dll")]
+        private static extern bool DestroyWindow(IntPtr window);
 
         [DllImport("user32.dll")]
         private static extern bool DestroyMenu(IntPtr hMenu);
@@ -40,11 +52,12 @@ namespace DeckZ.Classes
         private static extern bool GetCursorPos(out POINT lpPoint);
 
         private const int GWL_WNDPROC = -4;
-        private const int WM_LBUTTONDBLCLK = 0x0203;
+        private const int WM_LBUTTONUP = 0x0202;
         private const int WM_RBUTTONUP = 0x0205;
         private const uint WM_USER = 0x0400;
         private const uint WM_TRAYICON = WM_USER + 1;
         private const uint WM_COMMAND = 0x0111;
+        private const uint WM_NULL = 0;
 
         // Menu IDs
         private const uint MENU_OPEN = 1000;
@@ -54,8 +67,16 @@ namespace DeckZ.Classes
         // Menu flags
         private const uint MF_STRING = 0x00000000;
         private const uint MF_SEPARATOR = 0x00000800;
+        private const uint MIM_STYLE = 0x00000010;
+        private const uint MNS_NOCHECK = 0x80000000;
         private const uint TPM_BOTTOMALIGN = 0x0020;
-        private const uint TPM_LEFTALIGN = 0x0000;
+        private const uint TPM_RIGHTBUTTON = 0x0002;
+        private const uint TPM_RETURNCMD = 0x0100;
+        private const uint TPM_NONOTIFY = 0x0080;
+        private const uint WS_POPUP = 0x80000000;
+        private const uint WS_EX_TOPMOST = 0x00000008;
+        private const uint WS_EX_TOOLWINDOW = 0x00000080;
+        private const int SW_SHOWNOACTIVATE = 4;
 
         private NOTIFYICONDATA _iconData;
         private IntPtr _windowHandle;
@@ -74,6 +95,18 @@ namespace DeckZ.Classes
         {
             public int X;
             public int Y;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MENUINFO
+        {
+            public uint cbSize;
+            public uint fMask;
+            public uint dwStyle;
+            public uint cyMax;
+            public IntPtr hbrBack;
+            public uint dwContextHelpID;
+            public UIntPtr dwMenuData;
         }
 
         public SystemTrayIcon(IntPtr windowHandle, string iconPath, string tooltip)
@@ -107,7 +140,7 @@ namespace DeckZ.Classes
             {
                 switch ((int)lParam)
                 {
-                    case WM_LBUTTONDBLCLK:
+                    case WM_LBUTTONUP:
                         _onLeftClick?.Invoke();
                         break;
                     case WM_RBUTTONUP:
@@ -117,19 +150,7 @@ namespace DeckZ.Classes
             }
             else if (msg == WM_COMMAND)
             {
-                uint menuId = (uint)(wParam.ToInt32() & 0xFFFF);
-                switch (menuId)
-                {
-                    case MENU_OPEN:
-                        _onOpenMenu?.Invoke();
-                        break;
-                    case MENU_SETTINGS:
-                        _onSettingsMenu?.Invoke();
-                        break;
-                    case MENU_EXIT:
-                        _onExitMenu?.Invoke();
-                        break;
-                }
+                RunMenuCommand((uint)(wParam.ToInt64() & 0xFFFF));
             }
 
             // Call the original window procedure
@@ -138,26 +159,53 @@ namespace DeckZ.Classes
 
         private void ShowContextMenu()
         {
-            // Create popup menu
             IntPtr hMenu = CreatePopupMenu();
+            if (hMenu == IntPtr.Zero) return;
+            IntPtr popupOwner = IntPtr.Zero;
+            uint command = 0;
+            try
+            {
+                var style = new MENUINFO
+                {
+                    cbSize = (uint)Marshal.SizeOf<MENUINFO>(),
+                    fMask = MIM_STYLE,
+                    dwStyle = MNS_NOCHECK
+                };
+                SetMenuInfo(hMenu, ref style);
+                AppendMenu(hMenu, MF_STRING, (UIntPtr)MENU_OPEN, LocalizationManager.GetString("TrayMenuOpen"));
+                AppendMenu(hMenu, MF_STRING, (UIntPtr)MENU_SETTINGS, LocalizationManager.GetString("SettingsTitle"));
+                AppendMenu(hMenu, MF_SEPARATOR, UIntPtr.Zero, null);
+                AppendMenu(hMenu, MF_STRING, (UIntPtr)MENU_EXIT, LocalizationManager.GetString("TrayMenuExit"));
 
-            // Add menu items
-            AppendMenu(hMenu, MF_STRING, (UIntPtr)MENU_OPEN, LocalizationManager.GetString("TrayMenuOpen"));
-            AppendMenu(hMenu, MF_STRING, (UIntPtr)MENU_SETTINGS, LocalizationManager.GetString("SettingsTitle"));
-            AppendMenu(hMenu, MF_SEPARATOR, UIntPtr.Zero, null);
-            AppendMenu(hMenu, MF_STRING, (UIntPtr)MENU_EXIT, LocalizationManager.GetString("TrayMenuExit"));
+                if (!GetCursorPos(out POINT cursor)) return;
+                // The overflow panel stays above ordinary windows. Give the menu a topmost owner
+                // without bringing the launcher forward or adding a second taskbar button.
+                popupOwner = CreateWindowEx(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, "STATIC", "", WS_POPUP,
+                    cursor.X, cursor.Y, 0, 0, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+                if (popupOwner != IntPtr.Zero)
+                    ShowWindow(popupOwner, SW_SHOWNOACTIVATE);
+                IntPtr owner = popupOwner != IntPtr.Zero ? popupOwner : _windowHandle;
+                SetForegroundWindow(owner);
+                command = TrackPopupMenuEx(hMenu, TPM_BOTTOMALIGN | TPM_RIGHTBUTTON | TPM_RETURNCMD | TPM_NONOTIFY,
+                    cursor.X, cursor.Y, owner, IntPtr.Zero);
+                PostMessage(owner, WM_NULL, IntPtr.Zero, IntPtr.Zero);
+            }
+            finally
+            {
+                DestroyMenu(hMenu);
+                if (popupOwner != IntPtr.Zero) DestroyWindow(popupOwner);
+            }
+            RunMenuCommand(command);
+        }
 
-            // Get cursor position
-            GetCursorPos(out POINT cursorPos);
-
-            // Set foreground window (required for TrackPopupMenuEx to work properly)
-            SetForegroundWindow(_windowHandle);
-
-            // Show menu
-            TrackPopupMenuEx(hMenu, TPM_BOTTOMALIGN | TPM_LEFTALIGN, cursorPos.X, cursorPos.Y, _windowHandle, IntPtr.Zero);
-
-            // Clean up
-            DestroyMenu(hMenu);
+        private void RunMenuCommand(uint command)
+        {
+            switch (command)
+            {
+                case MENU_OPEN: _onOpenMenu?.Invoke(); break;
+                case MENU_SETTINGS: _onSettingsMenu?.Invoke(); break;
+                case MENU_EXIT: _onExitMenu?.Invoke(); break;
+            }
         }
 
         private IntPtr LoadIcon(string iconPath)

@@ -20,6 +20,11 @@ namespace DeckZ
         {
             LoadLocalOptions();
             LocalizeSections();
+            var suffixLabel = LocalizationManager.GetString("WindowTitleSuffix");
+            WindowTitleSuffixCard.Header = suffixLabel;
+            WindowTitleSuffixBox.PlaceholderText = LocalizationManager.GetString("WindowTitleSuffixPlaceholder");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(WindowTitleSuffixBox, suffixLabel);
+            ApplyWindowTitleSuffix.Content = LocalizationManager.GetString("Editor_Apply");
             TabLayoutCard.Header = LocalizationManager.GetString("TabLayout");
             MultiRowTabs.OnContent = LocalizationManager.GetString("TabRows");
             MultiRowTabs.OffContent = LocalizationManager.GetString("TabSingle");

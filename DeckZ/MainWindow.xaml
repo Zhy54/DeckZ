@@ -10,7 +10,7 @@
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     xmlns:wct="using:CommunityToolkit.WinUI"
     xmlns:winex="using:WinUIEx"
-    Title="DeckZ - Modern app launcher for Windows"
+    Title="DeckZ"
     Width="855"
     Height="600"
     MinWidth="650"
@@ -60,7 +60,7 @@
                 </Grid.ColumnDefinitions>
                 <local:Titlebar
                     x:Name="AppTitleBar"
-                    Title="DeckZ - Modern app launcher for Windows"
+                    Title="DeckZ"
                     Icon="Resources\icon.ico" />
                 <ToggleButton
                     x:Name="PinButton"

@@ -16,6 +16,16 @@ namespace DeckZ
         private SettingsWindow preferences;
         private FontIcon _iconScaleIcon;
 
+        internal void UpdateWindowTitle()
+        {
+            var title = LocalizationManager.GetString("AppTitle");
+            var suffix = ProfileStore.Options.WindowTitleSuffix?.Trim();
+            if (!string.IsNullOrEmpty(suffix)) title += " - " + suffix;
+            if (ProfileLocation.Current.IsTest) title += " [TEST]";
+            Title = title;
+            AppTitleBar.Title = title;
+        }
+
         /// <summary>
    /// Initialize UI text from localized resources
         /// </summary>
@@ -25,11 +35,7 @@ namespace DeckZ
        {
       System.Diagnostics.Debug.WriteLine("[MainWindow.UI] Initializing localized UI...");
  
-    // Set window title
-      string appTitle = LocalizationManager.GetString("AppTitle") + (ProfileLocation.Current.IsTest ? " [TEST]" : "");
-  System.Diagnostics.Debug.WriteLine($"[MainWindow.UI] AppTitle: {appTitle}");
-      this.Title = appTitle;
-     AppTitleBar.Title = appTitle;
+            UpdateWindowTitle();
             UpdatePinButton();
    
    // Set SearchBox placeholder
@@ -92,11 +98,6 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
      }
     }
 
-        // Set tray icon tooltip - trayIcon is null on the very first call (InitializeLocalizedUI
-        // runs before InitializeTrayIcon during startup); the initial tooltip is instead set
-        // directly when the tray icon is created
-        if (trayIcon != null) trayIcon.Tooltip = TrayTitle;
-        legacyTray?.UpdateTooltip(TrayTitle);
         UpdateIconScaleTooltips();
         RefreshSizePresets();
 

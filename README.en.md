@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.0/DeckZ-1.0.2.0-x64.zip) · [Version history](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.1/DeckZ-1.0.2.1-x64.zip) · [Version history](changelog/README.md) · [Releases](https://github.com/Zhy54/DeckZ/releases) · [MIT](LICENSE)
 
 DeckZ is a Windows desktop launcher independently maintained by Zhy54 for apps, folders and websites. Organise shortcuts in tabs or find them with search. For example, put your editor, terminal and project folder on one tab to open them in quick succession.
 
@@ -16,7 +16,10 @@ Zhy54 maintains DeckZ as an independent MIT-licensed project derived from [SLaun
 
 ### Organising and launching
 
-- Turn the wheel to move one screen at a time within a tab, or click a page number at the top. Pages wrap in either direction. Multi-row tabs balance across rows and shorten long titles.
+- Left-click the tray icon to open DeckZ or right-click for the classic text-only menu. The tooltip shows the app name.
+- The window title defaults to DeckZ. In Settings, use the window title suffix under Layout and appearance to add your own text. Apply a blank value to clear it.
+
+- Turn the wheel to move one screen at a time within a tab, or click a page number at the top. Pages wrap in either direction. Multi-row tabs use equal widths and spacing, align across rows, and leave empty slots at the end of shorter rows. Long titles are shortened.
 - Right-click a tab to lock it against moves and deletions while keeping its items available for launching and editing. Tab reordering pauses while any tab is locked.
 
 - Use the layout button on the right of the tab bar to switch between a scrolling strip and multiple rows. Tabs wrap to fit the window. The active row moves next to the content without changing the saved tab order. You can also switch in Settings. DeckZ remembers your choice.
@@ -63,7 +66,7 @@ Set tile width from 80 to 240 (default 120), select a label font and choose a si
 
 ## Translation notes
 
-Simplified Chinese and new English text were AI-assisted. Japanese and Korean retain upstream translations, with AI-translated additions and revisions pending native-speaker review. All four locales have 373 keys each. Key sets, format placeholders and file filters have been checked.
+Simplified Chinese and new English text were AI-assisted. Japanese and Korean retain upstream translations, with AI-translated additions and revisions pending native-speaker review. All four locales have 374 keys each. Key sets, format placeholders and file filters have been checked.
 
 ## Build
 

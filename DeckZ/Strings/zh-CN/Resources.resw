@@ -1209,4 +1209,6 @@
   <data name="PresetWidthPx" xml:space="preserve"><value>窗口外宽（物理像素）</value></data>
   <data name="SectionTabViews" xml:space="preserve"><value>标签页视图</value></data>
   <data name="TabViewTarget" xml:space="preserve"><value>要编辑的标签页</value></data>
+  <data name="SectionPerTabOptions" xml:space="preserve"><value>允许各标签页使用独立设置</value></data>
+  <data name="SectionGlobalView" xml:space="preserve"><value>全局视图</value></data>
 </root>

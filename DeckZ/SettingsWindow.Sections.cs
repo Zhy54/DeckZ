@@ -143,6 +143,23 @@ public sealed partial class SettingsWindow
         SaveLocalOptions(o with { SnapCapture=capture, SnapRelease=release });
     }
 
+    internal void ShowPageViewSettings()
+    {
+        void Show() => JumpToSection(Array.IndexOf(headings, ProfileStore.Options.PerTabSettingsEnabled ? TabViewsHeading : AdvancedGroup));
+        if (Sections.IsLoaded)
+        {
+            DispatcherQueue.TryEnqueue(Show);
+            return;
+        }
+        RoutedEventHandler loaded = null;
+        loaded = (_, _) =>
+        {
+            Sections.Loaded -= loaded;
+            DispatcherQueue.TryEnqueue(Show);
+        };
+        Sections.Loaded += loaded;
+    }
+
     void JumpToSection(int index)
     {
         if(index<0)return;

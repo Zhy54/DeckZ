@@ -1193,4 +1193,6 @@
   <data name="PresetWidthPx" xml:space="preserve"><value>창 외부 너비(픽셀)</value></data>
   <data name="SectionTabViews" xml:space="preserve"><value>탭 보기</value></data>
   <data name="TabViewTarget" xml:space="preserve"><value>편집할 탭</value></data>
+  <data name="SectionPerTabOptions" xml:space="preserve"><value>탭별 설정 허용</value></data>
+  <data name="SectionGlobalView" xml:space="preserve"><value>전체 보기 설정</value></data>
 </root>

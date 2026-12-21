@@ -470,8 +470,16 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
  Container_PointerWheelChanged(sender, e);
         }
 
-    private void SettingsButton_Click(object sender, RoutedEventArgs e)
-      {
+    private void SettingsButton_Click(object sender, RoutedEventArgs e) => OpenSettings();
+
+    internal void OpenSettings(bool pageView = false)
+    {
+        SetUpSettingsWindow();
+        if (pageView) preferences?.ShowPageViewSettings();
+    }
+
+    private void SetUpSettingsWindow()
+    {
         if (preferences != null) { preferences.Activate(); return; }
         preferences = new SettingsWindow();
         preferences.Closed += (_, _) => { preferences = null; if (!quitting) { UpdateUIFromSettings(); PaintTabs(); } };

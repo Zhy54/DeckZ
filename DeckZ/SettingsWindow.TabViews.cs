@@ -17,6 +17,28 @@ public sealed partial class SettingsWindow
 
     private void InitializeTabViews()
     {
+        PerTabViewSwitch.IsOn = ProfileStore.Options.PerTabSettingsEnabled;
+        PerTabViewSwitch.Toggled += (_, _) =>
+        {
+            if (readingTabView || PerTabViewSwitch.IsOn == ProfileStore.Options.PerTabSettingsEnabled) return;
+            try
+            {
+                if (App.MainWindow.CanSetTabView)
+                {
+                    ProfileStore.Change(ProfileStore.Options with { PerTabSettingsEnabled = PerTabViewSwitch.IsOn });
+                    App.MainWindow.RefreshTabView();
+                }
+            }
+            catch (Exception error)
+            {
+                System.Diagnostics.Debug.WriteLine(error);
+                TabViewSaveError.Visibility = Visibility.Visible;
+            }
+            readingTabView = true;
+            PerTabViewSwitch.IsOn = ProfileStore.Options.PerTabSettingsEnabled;
+            readingTabView = false;
+            ReadTabView();
+        };
         TabViewTarget.DropDownOpened += (_, _) => RefreshTabViewChoices();
         TabViewTarget.SelectionChanged += (_, _) =>
         {
@@ -39,6 +61,8 @@ public sealed partial class SettingsWindow
     private void LocalizeTabViews()
     {
         TabViewsHeading.Text = SectionText("TabViews");
+        PerTabViewCard.Header = SectionText("PerTabOptions");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PerTabViewSwitch, SectionText("PerTabOptions"));
         TabViewTarget.Header = TabViewText("Target");
         TabViewMode.Header = TabViewText("Menu");
         TabViewWidth.Header = TabViewText("Width");
@@ -95,11 +119,14 @@ public sealed partial class SettingsWindow
     private void ReadTabView()
     {
         var tab = TabForViewSettings;
-        var view = MainWindow.SavedView(tab) ?? TabViewOptions.Default;
-        bool enabled = tab != null && App.MainWindow.CanSetTabView;
+        bool perTab = ProfileStore.Options.PerTabSettingsEnabled;
+        var view = MainWindow.EffectiveView(tab);
+        bool enabled = (!perTab || tab != null) && App.MainWindow.CanSetTabView;
         readingTabView = true;
         try
         {
+            TabViewTarget.Visibility = perTab ? Visibility.Visible : Visibility.Collapsed;
+            TabViewsHeading.Text = SectionText(perTab ? "TabViews" : "GlobalView");
             TabViewMode.IsEnabled = TabViewAlign.IsEnabled = TabViewFont.IsEnabled =
                 TabViewWidth.IsEnabled = TabViewFontSize.IsEnabled = TabViewIconSize.IsEnabled = enabled;
             TabViewMode.SelectedIndex = view.IsList ? 1 : 0;
@@ -117,14 +144,16 @@ public sealed partial class SettingsWindow
 
     private void SaveTabView()
     {
-        if (readingTabView || TabForViewSettings is not TabViewItem tab || !App.MainWindow.CanSetTabView ||
+        var tab = TabForViewSettings;
+        bool perTab = ProfileStore.Options.PerTabSettingsEnabled;
+        if (readingTabView || (perTab && tab == null) || !App.MainWindow.CanSetTabView ||
             TabViewMode.SelectedIndex < 0 || TabViewAlign.SelectedIndex < 0 || TabViewFont.SelectedIndex < 0 ||
             !double.IsFinite(TabViewWidth.Value) || !double.IsFinite(TabViewFontSize.Value) ||
             !double.IsFinite(TabViewIconSize.Value)) return;
 
         try
         {
-            App.MainWindow.SetTabView(tab, new TabViewOptions
+            var view = new TabViewOptions
             {
                 Mode = TabViewMode.SelectedIndex == 1 ? "list" : "grid",
                 ListAlignment = tabViewAlignments[TabViewAlign.SelectedIndex],
@@ -132,7 +161,9 @@ public sealed partial class SettingsWindow
                 ListColumnWidth = TabViewWidth.Value,
                 ListFontSize = TabViewFontSize.Value,
                 ListIconSize = TabViewIconSize.Value
-            });
+            };
+            if (perTab) App.MainWindow.SetTabView(tab, view);
+            else App.MainWindow.SetGlobalView(view);
             TabViewSaveError.Visibility = Visibility.Collapsed;
         }
         catch (Exception error)

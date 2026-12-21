@@ -202,7 +202,7 @@
                 </wct:SettingsCard>
                 <TextBlock x:Name="TabViewsHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
                 <StackPanel Margin="0,5,0,0" Spacing="8">
-                    <ComboBox x:Name="TabViewTarget" HorizontalAlignment="Stretch" />
+                    <ComboBox x:Name="TabViewTarget" HorizontalAlignment="Stretch" Visibility="Collapsed" />
                     <ComboBox x:Name="TabViewMode" HorizontalAlignment="Stretch" />
                     <NumberBox x:Name="TabViewWidth" HorizontalAlignment="Stretch"
                                Minimum="140" Maximum="1200" SpinButtonPlacementMode="Inline" />
@@ -281,6 +281,9 @@
                 </StackPanel>
             </Expander.Header>
             <StackPanel>
+                <wct:SettingsCard x:Name="PerTabViewCard" Margin="0,5,0,0">
+                    <ToggleSwitch x:Name="PerTabViewSwitch" />
+                </wct:SettingsCard>
                 <wct:SettingsCard x:Name="CaptureCard">
                     <NumberBox x:Name="CaptureBox" Width="150" Minimum="5" Maximum="30" SpinButtonPlacementMode="Inline"/>
                 </wct:SettingsCard>

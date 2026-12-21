@@ -1193,4 +1193,6 @@
   <data name="PresetWidthPx" xml:space="preserve"><value>ウィンドウ外幅（ピクセル）</value></data>
   <data name="SectionTabViews" xml:space="preserve"><value>タブの表示</value></data>
   <data name="TabViewTarget" xml:space="preserve"><value>編集するタブ</value></data>
+  <data name="SectionPerTabOptions" xml:space="preserve"><value>タブごとの設定を有効にする</value></data>
+  <data name="SectionGlobalView" xml:space="preserve"><value>共通表示</value></data>
 </root>

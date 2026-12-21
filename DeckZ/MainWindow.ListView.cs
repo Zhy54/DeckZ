@@ -19,19 +19,40 @@ public sealed partial class MainWindow
     internal static TabViewOptions SavedView(TabViewItem tab)
         => tab != null && tabViews.TryGetValue(tab, out var view) ? view : null;
 
-    private TabViewOptions CurrentView => SavedView(CurrentPage) ?? TabViewOptions.Default;
+    internal static TabViewOptions GlobalView => ProfileStore.Options.GlobalTabView?.Normalize() ?? TabViewOptions.Default;
+
+    internal static TabViewOptions EffectiveView(TabViewItem tab) =>
+        ProfileStore.Options.PerTabSettingsEnabled ? SavedView(tab) ?? GlobalView : GlobalView;
+
+    private TabViewOptions CurrentView => EffectiveView(CurrentPage);
     private static string ViewText(string key) => LocalizationManager.GetString("TabView" + key);
 
-    internal bool CanSetTabView => !Editing;
+    internal bool CanSetTabView => singleEditor == null && !UserSettingsClass.RestartPending;
+
+    internal void RefreshTabView()
+    {
+        ResetViewPaging();
+        ApplyGridAlignment();
+        RefreshGridItems();
+    }
+
+    internal void SetGlobalView(TabViewOptions view)
+    {
+        if (!CanSetTabView) return;
+        view = view.Normalize();
+        if (view == GlobalView) return;
+        ProfileStore.Change(ProfileStore.Options with { GlobalTabView = view });
+        RefreshTabView();
+    }
 
     internal void SetTabView(TabViewItem tab, TabViewOptions view)
     {
         if (!CanSetTabView || !MainTabView.TabItems.Contains(tab)) return;
         var previous = SavedView(tab);
         view = view.Normalize();
-        if (view == (previous ?? TabViewOptions.Default)) return;
+        if (view == (previous ?? GlobalView)) return;
         tabViews.Remove(tab);
-        if (view != TabViewOptions.Default) tabViews.Add(tab, view);
+        tabViews.Add(tab, view);
         try
         {
             SaveAllTabs(true);
@@ -42,12 +63,7 @@ public sealed partial class MainWindow
             if (previous != null) tabViews.Add(tab, previous);
             throw;
         }
-        if (tab == CurrentPage)
-        {
-            ResetViewPaging();
-            ApplyGridAlignment();
-            RefreshGridItems();
-        }
+        if (tab == CurrentPage) RefreshTabView();
     }
 
     private static NumberBox ListNumber(string title, double value, double minimum, double maximum) => new()

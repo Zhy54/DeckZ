@@ -628,6 +628,7 @@ System.Diagnostics.Debug.WriteLine($"  Saved group {globalFilename}: {gridViewTi
  Id = $"tab-{tabIndex}",
       Name = tab.Header?.ToString() ?? $"Tab {tabIndex + 1}",
 Locked = DeckZ.MainWindow.Locked(tab),
+      View = DeckZ.MainWindow.SavedView(tab),
 IsSelected = tabIndex == selectedTabIndex
    };
 

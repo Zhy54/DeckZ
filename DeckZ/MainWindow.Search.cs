@@ -18,7 +18,10 @@ namespace DeckZ
         List<string> SearchBoxDropdownItems = new List<string>();
 
  private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
-        {
+        => CollectSearchItems();
+
+        private void CollectSearchItems()
+ {
       AllItems.Clear();
 
             // Retrieve all the items in DeckZ
@@ -48,6 +51,7 @@ namespace DeckZ
        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
         {
         // Set the ItemsSource to be your filtered dataset
+          CollectSearchItems();
           SearchBoxDropdownItems = new List<string>();
       foreach (GridViewTile gridViewTile in AllItems)
               {
@@ -240,6 +244,7 @@ if (char.IsLetter(query[0]) && query[1] == ':')
   }
 
          sender.Text = chosenSuggestion;
+         CollectSearchItems();
 
      // Find the corresponding GridViewTile, and start its associated process
           foreach (GridViewTile gridViewTile in AllItems)

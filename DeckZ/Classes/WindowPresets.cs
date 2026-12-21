@@ -39,6 +39,9 @@ internal sealed class WindowPresets
         return Change(s => s[i] = new WindowPreset(width, height));
     }
 
+    internal bool SetWidth(int i, int width) => width > 0 && slots[i] is { Locked: false } preset &&
+        Change(s => s[i] = preset with { Width = width });
+
     internal bool ToggleLock(int i) => slots[i] is WindowPreset p &&
         Change(s => s[i] = p with { Locked = !p.Locked });
 

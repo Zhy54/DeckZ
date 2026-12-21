@@ -1189,4 +1189,22 @@
   <data name="SectionReleaseHint" xml:space="preserve"><value>Release after moving this far, at least 5 percentage points beyond snap distance.</value></data>
   <data name="SectionResetSnap" xml:space="preserve"><value>Restore defaults (15% / 30%)</value></data>
   <data name="SectionEmptyHistory" xml:space="preserve"><value>No backups yet. Back up now to save your current settings.</value></data>
+  <data name="TabViewMenu" xml:space="preserve"><value>View</value></data>
+  <data name="TabViewGrid" xml:space="preserve"><value>Icon grid</value></data>
+  <data name="TabViewList" xml:space="preserve"><value>List</value></data>
+  <data name="TabViewOptions" xml:space="preserve"><value>List options</value></data>
+  <data name="TabViewWidth" xml:space="preserve"><value>Target column width (DIP)</value></data>
+  <data name="TabViewAlignment" xml:space="preserve"><value>Column alignment</value></data>
+  <data name="TabViewLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="TabViewCenter" xml:space="preserve"><value>Center</value></data>
+  <data name="TabViewRight" xml:space="preserve"><value>Right</value></data>
+  <data name="TabViewFill" xml:space="preserve"><value>Fill equally</value></data>
+  <data name="TabViewFont" xml:space="preserve"><value>Name font</value></data>
+  <data name="TabViewFontSize" xml:space="preserve"><value>Font size (DIP)</value></data>
+  <data name="TabViewIconSize" xml:space="preserve"><value>Icon size (DIP)</value></data>
+  <data name="TabViewDefaultFont" xml:space="preserve"><value>System default</value></data>
+  <data name="TabViewApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="TabViewCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="PresetEditWidth" xml:space="preserve"><value>Edit window width</value></data>
+  <data name="PresetWidthPx" xml:space="preserve"><value>Outer window width (px)</value></data>
 </root>

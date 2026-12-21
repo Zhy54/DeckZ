@@ -1173,4 +1173,22 @@
   <data name="SectionReleaseHint" xml:space="preserve"><value>吸着距離より 5 ポイント以上大きく設定します。</value></data>
   <data name="SectionResetSnap" xml:space="preserve"><value>既定値に戻す（15% / 30%）</value></data>
   <data name="SectionEmptyHistory" xml:space="preserve"><value>バックアップはありません。今すぐ作成して設定を保存できます。</value></data>
+  <data name="TabViewMenu" xml:space="preserve"><value>表示</value></data>
+  <data name="TabViewGrid" xml:space="preserve"><value>アイコングリッド</value></data>
+  <data name="TabViewList" xml:space="preserve"><value>リスト</value></data>
+  <data name="TabViewOptions" xml:space="preserve"><value>リスト設定</value></data>
+  <data name="TabViewWidth" xml:space="preserve"><value>目標列幅（DIP）</value></data>
+  <data name="TabViewAlignment" xml:space="preserve"><value>列全体の配置</value></data>
+  <data name="TabViewLeft" xml:space="preserve"><value>左揃え</value></data>
+  <data name="TabViewCenter" xml:space="preserve"><value>中央揃え</value></data>
+  <data name="TabViewRight" xml:space="preserve"><value>右揃え</value></data>
+  <data name="TabViewFill" xml:space="preserve"><value>均等に広げる</value></data>
+  <data name="TabViewFont" xml:space="preserve"><value>名前のフォント</value></data>
+  <data name="TabViewFontSize" xml:space="preserve"><value>文字サイズ（DIP）</value></data>
+  <data name="TabViewIconSize" xml:space="preserve"><value>アイコンサイズ（DIP）</value></data>
+  <data name="TabViewDefaultFont" xml:space="preserve"><value>システム既定</value></data>
+  <data name="TabViewApply" xml:space="preserve"><value>適用</value></data>
+  <data name="TabViewCancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="PresetEditWidth" xml:space="preserve"><value>ウィンドウ幅の編集</value></data>
+  <data name="PresetWidthPx" xml:space="preserve"><value>ウィンドウ外幅（ピクセル）</value></data>
 </root>

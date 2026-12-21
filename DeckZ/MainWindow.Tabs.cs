@@ -127,6 +127,8 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
       }
  
        contextMenu.Items.Add(colorItem);
+            var viewMenu = CreateViewMenu(tab, out var refreshView);
+            contextMenu.Items.Add(viewMenu);
 
             var toggle = new MenuFlyoutItem();
             toggle.Click += (_, _) => ToggleTabLock(tab);
@@ -144,6 +146,7 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
      
             void Refresh()
             {
+                refreshView();
                 toggle.Text = LocalizationManager.GetString(Locked(tab) ? "TabUnlock" : "TabLock");
                 toggle.Icon = new FontIcon { Glyph = Locked(tab) ? "\uE785" : "\uE72E" };
                 renameItem.IsEnabled = colorItem.IsEnabled = toggle.IsEnabled = !Editing;
@@ -465,6 +468,7 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
     private void LoadCurrentTabItems()
    {
        ItemsGridView.Items.Clear();
+       if (showingList || CurrentView.IsList) ApplyGridAlignment();
             
     if (MainTabView.SelectedItem is Microsoft.UI.Xaml.Controls.TabViewItem currentTab)
             {
@@ -608,6 +612,7 @@ if (tab.Tag is List<UserControl> tabItems)
   {
     var tabData = tabsData.Tabs[i];
      var tab = new Microsoft.UI.Xaml.Controls.TabViewItem();
+     if (tabData.View != null) tabViews.Add(tab, tabData.View.Normalize());
         
   // Set tab header
             tab.Header = tabsData.GetTabName(i, LocalizationManager.GetCurrentLanguage(),

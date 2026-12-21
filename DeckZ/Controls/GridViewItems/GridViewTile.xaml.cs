@@ -78,8 +78,30 @@ namespace DeckZ.Controls.GridViewItems
         private static void OnSizeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
             => ((GridViewTile)d).RefreshAppearance();
 
+        private TabViewOptions listAppearance;
+        private double listWidth;
+
+        internal void SetListAppearance(TabViewOptions view, double width)
+        {
+            if (listAppearance == view && listWidth == width) return;
+            if (listAppearance == null && view == null) return;
+            if (listAppearance != null && view == null)
+                TileAppearance.RestoreGrid(TilePanel, TileIconPanel, TileText);
+            listAppearance = view;
+            listWidth = width;
+            RefreshAppearance();
+        }
+
         internal void RefreshAppearance()
         {
+            if (listAppearance != null)
+            {
+                TileAppearance.ApplyList(ControlBorder, TilePanel, TileIconPanel, TileText, listAppearance, listWidth);
+                TileImage.Margin = new Thickness(0);
+                LinkedFolderImage.Margin = new Thickness(0);
+                return;
+            }
+
             if (Size <= 0) return;
             double scale = Math.Sqrt(Size);
             TileAppearance.Apply(ControlBorder, TileText, scale);

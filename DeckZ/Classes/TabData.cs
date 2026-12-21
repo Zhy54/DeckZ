@@ -14,6 +14,10 @@ namespace DeckZ.Classes
         [JsonPropertyName("id")]
         public string Id { get; set; } = string.Empty;
 
+        [JsonPropertyName("view")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public TabViewOptions View { get; set; }
+
         [JsonPropertyName("locked")]
         public bool Locked { get; set; }
 

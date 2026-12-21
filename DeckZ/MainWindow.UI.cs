@@ -155,7 +155,10 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
         }
 
         private void Root_Changed(XamlRoot sender, XamlRootChangedEventArgs args)
-            => UpdateCaptionLayout();
+        {
+            UpdateCaptionLayout();
+            if (CurrentView.IsList) ApplyListLayout();
+        }
 
         private void UpdateCaptionLayout()
         {
@@ -192,10 +195,11 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
                 pinned ? "TooltipUnpinWindow" : "TooltipPinWindow"));
         }
 
-        private static void RefreshItem(object item)
+        private void RefreshItem(object item)
         {
             if (item is GridViewTile tile)
             {
+                tile.SetListAppearance(CurrentView.IsList ? CurrentView : null, listColumnWidth);
                 if (tile.Size == UserSettingsClass.GridScale) tile.RefreshAppearance();
                 else tile.Size = UserSettingsClass.GridScale;
             }
@@ -203,7 +207,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             {
                 if (group.Size == UserSettingsClass.GridScale) group.RefreshAppearance();
                 else group.Size = UserSettingsClass.GridScale;
-                foreach (var child in group.Items) RefreshItem(child);
+                group.SetListAppearance(CurrentView.IsList ? CurrentView : null, listColumnWidth);
             }
         }
 
@@ -234,6 +238,13 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
         internal void ApplyGridAlignment()
         {
+            if (CurrentView.IsList)
+            {
+                ApplyListLayout();
+                return;
+            }
+
+            LeaveListLayout();
             if (UserSettingsClass.GridPosition == "FixedColumns")
             {
                 ItemsGridView.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -270,7 +281,9 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
         private void GridViewBackground_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (UserSettingsClass.GridPosition == "FixedColumns" && _fixedColumnsPanel != null)
+            if (CurrentView.IsList)
+                ApplyListLayout();
+            else if (UserSettingsClass.GridPosition == "FixedColumns" && _fixedColumnsPanel != null)
                 SizeFixedColumns(_fixedColumnsPanel);
             else if (UserSettingsClass.GridPosition == "Center") AlignGridViewCenter();
         }

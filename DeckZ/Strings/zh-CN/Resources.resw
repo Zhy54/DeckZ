@@ -1189,4 +1189,22 @@
   <data name="SectionReleaseHint" xml:space="preserve"><value>拖出此距离后松开，至少比吸附距离大 5 个百分点。</value></data>
   <data name="SectionResetSnap" xml:space="preserve"><value>恢复默认距离（15% / 30%）</value></data>
   <data name="SectionEmptyHistory" xml:space="preserve"><value>还没有备份。点击“立即备份”即可保存当前配置。</value></data>
+  <data name="TabViewMenu" xml:space="preserve"><value>视图</value></data>
+  <data name="TabViewGrid" xml:space="preserve"><value>图标网格</value></data>
+  <data name="TabViewList" xml:space="preserve"><value>列表</value></data>
+  <data name="TabViewOptions" xml:space="preserve"><value>列表设置</value></data>
+  <data name="TabViewWidth" xml:space="preserve"><value>目标列宽（DIP）</value></data>
+  <data name="TabViewAlignment" xml:space="preserve"><value>整组列对齐</value></data>
+  <data name="TabViewLeft" xml:space="preserve"><value>靠左</value></data>
+  <data name="TabViewCenter" xml:space="preserve"><value>居中</value></data>
+  <data name="TabViewRight" xml:space="preserve"><value>靠右</value></data>
+  <data name="TabViewFill" xml:space="preserve"><value>等宽铺满</value></data>
+  <data name="TabViewFont" xml:space="preserve"><value>名称字体</value></data>
+  <data name="TabViewFontSize" xml:space="preserve"><value>字号（DIP）</value></data>
+  <data name="TabViewIconSize" xml:space="preserve"><value>小图标大小（DIP）</value></data>
+  <data name="TabViewDefaultFont" xml:space="preserve"><value>系统默认</value></data>
+  <data name="TabViewApply" xml:space="preserve"><value>应用</value></data>
+  <data name="TabViewCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="PresetEditWidth" xml:space="preserve"><value>编辑窗口宽度</value></data>
+  <data name="PresetWidthPx" xml:space="preserve"><value>窗口外宽（物理像素）</value></data>
 </root>

@@ -36,6 +36,7 @@
             </Grid.RowDefinitions>
 
             <Grid
+                x:Name="TileIconPanel"
                 Grid.Row="0"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch"

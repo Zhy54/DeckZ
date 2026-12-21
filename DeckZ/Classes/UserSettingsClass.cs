@@ -55,6 +55,9 @@ namespace DeckZ.Classes
         public string presetId { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string systemAction { get; set; }
+        public string itemId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? hideAfterLaunch { get; set; }
       public string executingPath { get; set; } = "";
    public string executingArguments { get; set; } = "";
         public string description { get; set; } = "";
@@ -453,10 +456,11 @@ namespace DeckZ.Classes
  // Use the GridViewTileJson class to write a json file
       var gridViewTileJson = new GridViewTileJson
      {
-          instanceId = WinXItemIdentity.Read(gridViewTile),
           presetId = gridViewTile.PresetId,
           systemAction = gridViewTile.SystemAction,
           executingPath = gridViewTile.ExecutingPath,
+          itemId = gridViewTile.ItemId,
+     hideAfterLaunch = gridViewTile.HideAfterLaunch,
           executingArguments = gridViewTile.ExecutingArguments,
           description = gridViewTile.Description,
   displayText = gridViewTile.DisplayText,
@@ -644,6 +648,7 @@ System.Diagnostics.Debug.WriteLine($"  Saved group {globalFilename}: {gridViewTi
       Removed = DeckZ.App.MainWindow.GetRemovedItemData(tab, allItems),
       Name = tab.Header?.ToString() ?? $"Tab {tabIndex + 1}",
 Locked = DeckZ.MainWindow.Locked(tab),
+HideAfterLaunch = DeckZ.MainWindow.PageLaunchBehavior(tab),
 IsSelected = tabIndex == selectedTabIndex
    };
 
@@ -785,9 +790,11 @@ string cleanIndexStr = indexStr.TrimEnd('/');
 
           // Create a new GridViewTile
  GridViewTile gridViewTile = new GridViewTile();
-       WinXItemIdentity.Restore(gridViewTile, gridViewTileJson.instanceId);
        gridViewTile.PresetId = gridViewTileJson.presetId;
        gridViewTile.SystemAction = gridViewTileJson.systemAction;
+       var persistedId = gridViewTileJson.itemId ?? gridViewTileJson.instanceId;
+       if (Guid.TryParse(persistedId, out var id) && id != Guid.Empty) gridViewTile.ItemId = persistedId;
+       gridViewTile.HideAfterLaunch = gridViewTileJson.hideAfterLaunch;
        gridViewTile.ExecutingPath = gridViewTileJson.executingPath;
      gridViewTile.ExecutingArguments = gridViewTileJson.executingArguments;
             gridViewTile.Description = gridViewTileJson.description;

@@ -1212,4 +1212,44 @@
   <data name="WinXAltXTrialOff" xml:space="preserve"><value>試用版では Alt+X は既定でオフです。</value></data>
   <data name="WinXAltXOff" xml:space="preserve"><value>Alt+X はオフです。</value></data>
   <data name="WinXAltXSaveFailed" xml:space="preserve"><value>Alt+X の設定を保存できませんでした。</value></data>
+  <data name="EdgeAccount" xml:space="preserve"><value>アカウント</value></data>
+  <data name="EdgeSettings" xml:space="preserve"><value>Windows の設定</value></data>
+  <data name="EdgePower" xml:space="preserve"><value>電源</value></data>
+  <data name="EdgeActions" xml:space="preserve"><value>Windows ショートカット</value></data>
+  <data name="EdgeYourInfo" xml:space="preserve"><value>Windows のユーザー情報</value></data>
+  <data name="EdgeSignIn" xml:space="preserve"><value>Windows のサインイン オプション</value></data>
+  <data name="EdgeWebsite" xml:space="preserve"><value>Microsoft アカウント サイト</value></data>
+  <data name="EdgeLock" xml:space="preserve"><value>ロック</value></data>
+  <data name="EdgeSignOut" xml:space="preserve"><value>サインアウト</value></data>
+  <data name="EdgeSleep" xml:space="preserve"><value>スリープ</value></data>
+  <data name="EdgeHibernate" xml:space="preserve"><value>休止状態</value></data>
+  <data name="EdgeShutDown" xml:space="preserve"><value>シャットダウン</value></data>
+  <data name="EdgeRestart" xml:space="preserve"><value>再起動</value></data>
+  <data name="EdgeUnavailable" xml:space="preserve"><value>利用できません</value></data>
+  <data name="EdgeOpenFailed" xml:space="preserve"><value>Windows はこのリンクを開けませんでした</value></data>
+  <data name="EdgeConfirm" xml:space="preserve"><value>続行する前に作業内容を保存してください。</value></data>
+  <data name="EdgeSimulateConfirm" xml:space="preserve"><value>この操作のシミュレーションを確認してください。</value></data>
+  <data name="EdgeSimulated" xml:space="preserve"><value>シミュレーションが完了しました。Windows に電源コマンドは送信されていません。</value></data>
+  <data name="EdgeCustomize" xml:space="preserve"><value>DeckZ のアカウント表示をカスタマイズ</value></data>
+  <data name="EdgeName" xml:space="preserve"><value>表示名</value></data>
+  <data name="EdgeResetName" xml:space="preserve"><value>システムの名前に戻す</value></data>
+  <data name="EdgeChoosePicture" xml:space="preserve"><value>画像を選択</value></data>
+  <data name="EdgeResetPicture" xml:space="preserve"><value>システムの画像に戻す</value></data>
+  <data name="EdgeApply" xml:space="preserve"><value>適用</value></data>
+  <data name="EdgeImageFiles" xml:space="preserve"><value>画像ファイル</value></data>
+  <data name="EdgeInvalidPicture" xml:space="preserve"><value>読み取り可能な 20 MB 以下の画像を選択してください。</value></data>
+  <data name="EdgeSaveFailed" xml:space="preserve"><value>DeckZ はアカウント表示を保存できませんでした。</value></data>
+  <data name="EdgeSearch" xml:space="preserve"><value>Windows 検索</value></data>
+  <data name="EdgeSearchFailed" xml:space="preserve"><value>Windows タスクバーの検索パネルを開けませんでした。</value></data>
+  <data name="EdgeShowEntry" xml:space="preserve"><value>この項目を表示</value></data>
+  <data name="EdgeHideOnSuccess" xml:space="preserve"><value>起動に成功したら DeckZ を非表示</value></data>
+  <data name="EdgeLaunchBehavior" xml:space="preserve"><value>起動後の動作</value></data>
+  <data name="EdgeLaunchOptions" xml:space="preserve"><value>Windows の項目とタブごとの動作</value></data>
+  <data name="EdgePage" xml:space="preserve"><value>タブ</value></data>
+  <data name="EdgeInheritPage" xml:space="preserve"><value>タブの設定を継承</value></data>
+  <data name="EdgeInheritGlobal" xml:space="preserve"><value>全体設定を継承</value></data>
+  <data name="EdgeAlwaysHide" xml:space="preserve"><value>DeckZ を非表示</value></data>
+  <data name="EdgeKeepVisible" xml:space="preserve"><value>DeckZ を表示したままにする</value></data>
+  <data name="SectionTabViews" xml:space="preserve"><value>タブ表示</value></data>
+  <data name="SectionPerTabOptions" xml:space="preserve"><value>タブごとの設定を有効にする</value></data>
 </root>

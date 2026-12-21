@@ -75,18 +75,7 @@
                         OnContent="Yes" />
                 </wct:SettingsCard>
 
-                <wct:SettingsCard x:Name="KeepOpenOnLaunchSettingsCard"
-                    Margin="0,5,0,0"
-                    Description="Keep the DeckZ window open after starting an app or opening a file, folder, or website."
-                    Header="Keep window open after launching an item">
-                    <wct:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE944;" />
-                    </wct:SettingsCard.HeaderIcon>
-                    <ToggleSwitch x:Name="KeepOpenOnLaunchToggleSwitch"
-                        AutomationProperties.Name="Keep window open after launching an item"
-                        OffContent="No"
-                        OnContent="Yes" />
-                </wct:SettingsCard>
+
 
                 <wct:SettingsCard x:Name="KeepInTaskbarSettingsCard"
                     Margin="0,5,0,0"
@@ -194,12 +183,18 @@
                     <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE790;" /></wct:SettingsCard.HeaderIcon>
                     <Button x:Name="AppearanceAction" Click="Appearance_Click" />
                 </wct:SettingsCard>
+                <Expander x:Name="AccountDisplayCard" Margin="0,5,0,0"
+                          HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
                 <wct:SettingsCard x:Name="WindowTitleSuffixCard" Margin="0,5,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBox x:Name="WindowTitleSuffixBox" Width="140" MaxLength="80" />
                         <Button x:Name="ApplyWindowTitleSuffix" Click="ApplyWindowTitleSuffix_Click" />
                     </StackPanel>
                 </wct:SettingsCard>
+                <StackPanel x:Name="PageViewGroup" Spacing="8" Visibility="Collapsed">
+                    <TextBlock x:Name="PageViewHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
+                    <StackPanel x:Name="PageLaunchOptions" Spacing="8" />
+                </StackPanel>
                 <TextBlock x:Name="EditHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
                 <wct:SettingsCard x:Name="BatchCard" Margin="0,5,0,0">
                     <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE70F;" /></wct:SettingsCard.HeaderIcon>
@@ -267,6 +262,23 @@
                 </StackPanel>
             </Expander.Header>
             <StackPanel>
+                <wct:SettingsCard x:Name="KeepOpenOnLaunchSettingsCard"
+                    Margin="0,5,0,0"
+                    Description="Keep the DeckZ window open after starting an app or opening a file, folder, or website."
+                    Header="Keep window open after launching an item">
+                    <wct:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE944;" />
+                    </wct:SettingsCard.HeaderIcon>
+                    <ToggleSwitch x:Name="KeepOpenOnLaunchToggleSwitch"
+                        AutomationProperties.Name="Keep window open after launching an item"
+                        OffContent="No"
+                        OnContent="Yes" />
+                </wct:SettingsCard>
+                <wct:SettingsCard x:Name="PageOverridesCard">
+                    <ToggleSwitch x:Name="PageOverridesSwitch" />
+                </wct:SettingsCard>
+                <Expander x:Name="LaunchOptionsCard" Margin="0,5,0,0"
+                          HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
                 <wct:SettingsCard x:Name="CaptureCard">
                     <NumberBox x:Name="CaptureBox" Width="150" Minimum="5" Maximum="30" SpinButtonPlacementMode="Inline"/>
                 </wct:SettingsCard>

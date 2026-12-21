@@ -579,6 +579,7 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
              if (removed.Index >= 0 && removed.Index < allItems.Count && allItems[removed.Index] != null)
                  removedWinX.Add(new(allItems[removed.Index], removed.Before, removed.After));
      }
+     SetPageLaunchBehavior(tab, tabData.HideAfterLaunch);
         
   // Set tab header
             tab.Header = tabsData.GetTabName(i, LocalizationManager.GetCurrentLanguage(),

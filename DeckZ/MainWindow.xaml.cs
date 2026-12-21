@@ -99,6 +99,7 @@ namespace DeckZ
         public MainWindow()
   {
             this.InitializeComponent();
+            InitializeEdgeActions();
 
        // Initialize tabs - will be replaced by LoadSavedTabs if save exists
      // InitializeTabs();  // Commented out - will be called in Container_Loaded

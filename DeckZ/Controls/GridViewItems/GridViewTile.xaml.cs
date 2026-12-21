@@ -376,8 +376,12 @@ namespace DeckZ.Controls.GridViewItems
         /// <summary>
         /// Method to start the process associated with this GridViewTile
         /// </summary>
+        internal string ItemId { get; set; } = Guid.NewGuid().ToString("N");
+        internal bool? HideAfterLaunch { get; set; }
+
         public async Task StartAssociatedProcess(bool runAsAdmin = false, bool? minimize = null)
         {
+            bool hide = App.MainWindow.HideAfterLaunch(this, minimize);
             bool launched = false;
             try
             {
@@ -404,7 +408,7 @@ namespace DeckZ.Controls.GridViewItems
             if (launched)
             {
                 await Task.Delay(500);
-                App.MainWindow.MinimizeAfterItemLaunch(minimize);
+                App.MainWindow.MinimizeAfterItemLaunch(hide);
             }
         }
 
@@ -442,7 +446,7 @@ namespace DeckZ.Controls.GridViewItems
             var pos = point.Position;
             if (point.Properties.PointerUpdateKind == Microsoft.UI.Input.PointerUpdateKind.MiddleButtonReleased
                 && pos.X >= 0 && pos.X < ActualWidth && pos.Y >= 0 && pos.Y < ActualHeight)
-                await StartAssociatedProcess(minimize: !UserSettingsClass.MinimizeOnItemLaunch);
+                await StartAssociatedProcess(minimize: !App.MainWindow.HideAfterLaunch(this));
         }
 
         private async void GridViewTileControl_Tapped(object sender, TappedRoutedEventArgs e)
@@ -490,7 +494,15 @@ namespace DeckZ.Controls.GridViewItems
          MenuAdminOption.Visibility = Visibility.Visible;
      }
 
-            _alternateMinimize = !UserSettingsClass.MinimizeOnItemLaunch;
+            _alternateMinimize = !App.MainWindow.HideAfterLaunch(this);
+            MenuLaunchBehavior.Text = LocalizationManager.GetString("EdgeLaunchBehavior");
+            for (int i = 0; i < MenuLaunchBehavior.Items.Count; i++)
+            {
+                var option = (RadioMenuFlyoutItem)MenuLaunchBehavior.Items[i];
+                option.Text = LocalizationManager.GetString(i == 0 ? "EdgeInheritPage" : i == 1 ? "EdgeAlwaysHide" : "EdgeKeepVisible");
+                option.IsChecked = i == (HideAfterLaunch == null ? 0 : HideAfterLaunch.Value ? 1 : 2);
+                option.IsEnabled = !UserSettingsClass.RestartPending;
+            }
             MenuAlternateOpenOption.Text = LocalizationManager.GetString(!_alternateMinimize
                 ? "ContextMenu_OpenKeep" : UserSettingsClass.KeepInTaskbar
                     ? "ContextMenu_OpenMinimize" : "ContextMenu_OpenHide");
@@ -502,6 +514,18 @@ MenuEditOption.Text = LocalizationManager.GetString("ContextMenu_EditItem");
 
             MenuFlyout flyoutBase = (MenuFlyout)FlyoutBase.GetAttachedFlyout(TilePanel);
             flyoutBase.ShowAt(TilePanel, e.GetPosition(TilePanel));
+        }
+
+        private void SetLaunchBehavior_Click(object sender, RoutedEventArgs e)
+        {
+            if (UserSettingsClass.RestartPending) return;
+            HideAfterLaunch = MenuLaunchBehavior.Items.IndexOf((RadioMenuFlyoutItem)sender) switch
+            {
+                1 => true,
+                2 => false,
+                _ => null
+            };
+            App.MainWindow.SaveAllTabs();
         }
 
         // Event handlers for right click menu options

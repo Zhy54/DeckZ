@@ -15,12 +15,43 @@ namespace DeckZ
         // Track if settings window is already open
         private SettingsWindow preferences;
         private FontIcon _iconScaleIcon;
+        private DeckZ.Controls.WindowEdgeActions edgeActions;
+
+        private void InitializeEdgeActions()
+        {
+            edgeActions = new DeckZ.Controls.WindowEdgeActions();
+            EdgeActionsHost.Content = edgeActions;
+            SearchHeader.SizeChanged += (_, args) => edgeActions.Resize(args.NewSize.Width);
+            EdgeActionsHost.Loaded += async (_, _) => await RefreshEdgeAccountAsync();
+            Activated += async (_, args) =>
+            {
+                if (EdgeActionsHost.IsLoaded && args.WindowActivationState != WindowActivationState.Deactivated)
+                    await RefreshEdgeAccountAsync();
+            };
+            foreach (var button in new[] { SettingsButton, CloseButton })
+            {
+                button.Width = button.Height = DeckZ.Controls.WindowEdgeActions.ButtonSize;
+                button.MinWidth = 0;
+                button.Margin = new Thickness(DeckZ.Controls.WindowEdgeActions.ButtonGap, 0, 0, 0);
+            }
+        }
+
+        internal void RefreshEdgeVisibility() => edgeActions.Resize(SearchHeader.ActualWidth);
+
+        internal System.Threading.Tasks.Task RefreshEdgeAccountAsync()
+        {
+            RefreshEdgeVisibility();
+            return edgeActions.RefreshAsync();
+        }
 
         internal void UpdateWindowTitle()
         {
             var title = LocalizationManager.GetString("AppTitle");
             var suffix = ProfileStore.Options.WindowTitleSuffix?.Trim();
             if (!string.IsNullOrEmpty(suffix)) title += " - " + suffix;
+#if WINDOW_EDGE_BETA
+            title += " 1.0.2.2 Beta 7";
+#endif
             if (ProfileLocation.Current.IsTest) title += " [TEST]";
             Title = title;
             AppTitleBar.Title = title;
@@ -36,6 +67,7 @@ namespace DeckZ
       System.Diagnostics.Debug.WriteLine("[MainWindow.UI] Initializing localized UI...");
  
             UpdateWindowTitle();
+            edgeActions.Localize();
             UpdatePinButton();
    
    // Set SearchBox placeholder
@@ -454,8 +486,21 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
  Container_PointerWheelChanged(sender, e);
         }
 
-    private void SettingsButton_Click(object sender, RoutedEventArgs e)
-      {
+    private void SettingsButton_Click(object sender, RoutedEventArgs e) => OpenSettings();
+
+    internal void OpenSettings(bool pageView = false)
+    {
+        if (pageView)
+        {
+            SetUpSettingsWindow();
+            preferences?.ShowPageViewSettings();
+            return;
+        }
+        SetUpSettingsWindow();
+    }
+
+    private void SetUpSettingsWindow()
+    {
         if (preferences != null) { preferences.Activate(); return; }
         preferences = new SettingsWindow();
         preferences.Closed += (_, _) => { preferences = null; if (!quitting) { UpdateUIFromSettings(); PaintTabs(); } };

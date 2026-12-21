@@ -21,6 +21,9 @@ namespace DeckZ.Classes
         [JsonPropertyName("removed")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<RemovedItemData> Removed { get; set; }
+        [JsonPropertyName("hideAfterLaunch")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? HideAfterLaunch { get; set; }
 
         [JsonPropertyName("locked")]
         public bool Locked { get; set; }

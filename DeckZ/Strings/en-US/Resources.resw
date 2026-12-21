@@ -1228,4 +1228,44 @@
   <data name="WinXAltXTrialOff" xml:space="preserve"><value>Alt+X is off by default in this trial.</value></data>
   <data name="WinXAltXOff" xml:space="preserve"><value>Alt+X is off.</value></data>
   <data name="WinXAltXSaveFailed" xml:space="preserve"><value>Could not save the Alt+X setting.</value></data>
+  <data name="EdgeAccount" xml:space="preserve"><value>Account</value></data>
+  <data name="EdgeSettings" xml:space="preserve"><value>Windows settings</value></data>
+  <data name="EdgePower" xml:space="preserve"><value>Power</value></data>
+  <data name="EdgeActions" xml:space="preserve"><value>Windows shortcuts</value></data>
+  <data name="EdgeYourInfo" xml:space="preserve"><value>Your info in Windows</value></data>
+  <data name="EdgeSignIn" xml:space="preserve"><value>Windows sign-in options</value></data>
+  <data name="EdgeWebsite" xml:space="preserve"><value>Microsoft account website</value></data>
+  <data name="EdgeLock" xml:space="preserve"><value>Lock</value></data>
+  <data name="EdgeSignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="EdgeSleep" xml:space="preserve"><value>Sleep</value></data>
+  <data name="EdgeHibernate" xml:space="preserve"><value>Hibernate</value></data>
+  <data name="EdgeShutDown" xml:space="preserve"><value>Shut down</value></data>
+  <data name="EdgeRestart" xml:space="preserve"><value>Restart</value></data>
+  <data name="EdgeUnavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="EdgeOpenFailed" xml:space="preserve"><value>Windows could not open this link</value></data>
+  <data name="EdgeConfirm" xml:space="preserve"><value>Save your work before continuing.</value></data>
+  <data name="EdgeSimulateConfirm" xml:space="preserve"><value>Confirm this simulated action.</value></data>
+  <data name="EdgeSimulated" xml:space="preserve"><value>Simulation complete. Windows received no power command.</value></data>
+  <data name="EdgeCustomize" xml:space="preserve"><value>Customize DeckZ account display</value></data>
+  <data name="EdgeName" xml:space="preserve"><value>Display name</value></data>
+  <data name="EdgeResetName" xml:space="preserve"><value>Restore system name</value></data>
+  <data name="EdgeChoosePicture" xml:space="preserve"><value>Choose picture</value></data>
+  <data name="EdgeResetPicture" xml:space="preserve"><value>Restore system picture</value></data>
+  <data name="EdgeApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="EdgeImageFiles" xml:space="preserve"><value>Image files</value></data>
+  <data name="EdgeInvalidPicture" xml:space="preserve"><value>Choose a readable image under 20 MB.</value></data>
+  <data name="EdgeSaveFailed" xml:space="preserve"><value>DeckZ could not save this account display.</value></data>
+  <data name="EdgeSearch" xml:space="preserve"><value>Windows Search</value></data>
+  <data name="EdgeSearchFailed" xml:space="preserve"><value>The Windows taskbar search panel did not open.</value></data>
+  <data name="EdgeShowEntry" xml:space="preserve"><value>Show this entry</value></data>
+  <data name="EdgeHideOnSuccess" xml:space="preserve"><value>Hide DeckZ after a successful launch</value></data>
+  <data name="EdgeLaunchBehavior" xml:space="preserve"><value>After launch</value></data>
+  <data name="EdgeLaunchOptions" xml:space="preserve"><value>Windows entries and per-tab behavior</value></data>
+  <data name="EdgePage" xml:space="preserve"><value>Tab</value></data>
+  <data name="EdgeInheritPage" xml:space="preserve"><value>Inherit this tab</value></data>
+  <data name="EdgeInheritGlobal" xml:space="preserve"><value>Inherit global setting</value></data>
+  <data name="EdgeAlwaysHide" xml:space="preserve"><value>Hide DeckZ</value></data>
+  <data name="EdgeKeepVisible" xml:space="preserve"><value>Keep DeckZ visible</value></data>
+  <data name="SectionTabViews" xml:space="preserve"><value>Tab views</value></data>
+  <data name="SectionPerTabOptions" xml:space="preserve"><value>Allow separate settings for each tab</value></data>
 </root>

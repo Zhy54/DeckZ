@@ -17,6 +17,10 @@ internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, 
     {
         const string signal = @"Local\Zhy54.DeckZ.Show";
         string location = Path.TrimEndingDirectorySeparator(Path.GetFullPath(app));
+#if WINDOW_EDGE_BETA
+        string id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(location.ToUpperInvariant())))[..16];
+        return new(Path.Combine(location, "TrialProfile"), signal + ".WindowEdgeBeta2." + id, true, false);
+#else
         string[] binding;
         try { binding = File.ReadAllLines(Path.Combine(local, "profile-binding.txt")); }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
@@ -35,5 +39,6 @@ internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, 
         // On machines with a binding, keep other installation directories isolated.
         string id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(location.ToUpperInvariant())))[..16];
         return new(Path.Combine(local, "Tests", id), signal + ".Test." + id, true, false);
+#endif
     }
 }

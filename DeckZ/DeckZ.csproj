@@ -18,10 +18,11 @@
     <Authors>Zhy54</Authors>
     <Copyright>© 2026 Zhy54. Based on SLauncher by SIRIZ and LauncherX by Apollo199999999.</Copyright>
     <PackageProjectUrl>https://github.com/Zhy54/DeckZ</PackageProjectUrl>
-    <AssemblyVersion>1.0.2.1</AssemblyVersion>
-    <FileVersion>1.0.2.1</FileVersion>
-    <Version>1.0.2.1</Version>
-    <InformationalVersion>1.0.2.1</InformationalVersion>
+    <AssemblyVersion>1.0.2.2</AssemblyVersion>
+    <FileVersion>1.0.2.2</FileVersion>
+    <Version>1.0.2.2-beta.2</Version>
+    <DefineConstants>$(DefineConstants);WINDOW_EDGE_BETA</DefineConstants>
+    <InformationalVersion>1.0.2.2-beta.2</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <PackageIcon>icon.png</PackageIcon>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>

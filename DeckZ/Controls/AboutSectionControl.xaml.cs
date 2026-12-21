@@ -83,6 +83,9 @@ namespace DeckZ.Controls
         {
             // Update the version string
             string versionString = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+#if WINDOW_EDGE_BETA
+            versionString += " Beta 2";
+#endif
             VersionText.Text = versionString;
         }
     }

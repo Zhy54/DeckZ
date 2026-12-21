@@ -8,6 +8,9 @@ namespace DeckZ.Classes;
 // An optional binding is local to the user and never travels with profile exports.
 internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, bool IsDefault)
 {
+    internal bool HotkeysAllowed => !IsTest ||
+        (File.Exists(Path.Combine(AppContext.BaseDirectory, "deckz-test-profile")) &&
+         File.Exists(Path.Combine(AppContext.BaseDirectory, "enable-test-hotkeys")));
     internal string Settings => Path.Combine(Root, "UserCache");
     internal static ProfileLocation Current { get; } = Resolve(
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeckZ"),
@@ -17,6 +20,11 @@ internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, 
     {
         const string signal = @"Local\Zhy54.DeckZ.Show";
         string location = Path.TrimEndingDirectorySeparator(Path.GetFullPath(app));
+        if (File.Exists(Path.Combine(location, "deckz-test-profile")))
+        {
+            string trialId = TestId(location);
+            return new(Path.Combine(local, "Trials", trialId), signal + ".Trial." + trialId, true, false);
+        }
         string[] binding;
         try { binding = File.ReadAllLines(Path.Combine(local, "profile-binding.txt")); }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
@@ -33,7 +41,10 @@ internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, 
             return new(root, signal + ".Personal", false, false);
         }
         // On machines with a binding, keep other installation directories isolated.
-        string id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(location.ToUpperInvariant())))[..16];
+        string id = TestId(location);
         return new(Path.Combine(local, "Tests", id), signal + ".Test." + id, true, false);
     }
+
+    private static string TestId(string location) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(location.ToUpperInvariant())))[..16];
 }

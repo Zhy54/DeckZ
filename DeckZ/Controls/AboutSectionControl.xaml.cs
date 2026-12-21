@@ -83,7 +83,10 @@ namespace DeckZ.Controls
         {
             // Update the version string
             string versionString = Assembly.GetExecutingAssembly().GetName().Version.ToString();
-            VersionText.Text = versionString;
+            var information = Assembly.GetExecutingAssembly()
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+            VersionText.Text = information?.Contains("-beta.") == true
+                ? information.Replace("-beta.", " Beta ") : versionString;
         }
     }
 }

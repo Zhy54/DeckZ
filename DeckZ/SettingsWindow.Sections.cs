@@ -40,20 +40,21 @@ internal sealed class FlowLine : Panel
 
 public sealed partial class SettingsWindow
 {
-    readonly string[] sectionKeys={"General","Layout","Editing","Backup","Advanced","About"};
+    readonly string[] sectionKeys={"General","Layout","Editing","Backup","Advanced","WinX","About"};
     FrameworkElement[] headings;
-    readonly TextBlock[] labels = new TextBlock[6];
+    readonly TextBlock[] labels = new TextBlock[7];
     Action saveSchedule, refreshHistory;
     string historyLanguage;
     static string SectionText(string key) => LocalizationManager.GetString("Section"+key);
 
     void InitializeSections()
     {
-        headings=new FrameworkElement[]{SettingsHeading,LayoutHeading,EditHeading,BackupHeading,AdvancedGroup,AboutHeading};
+        Sections.Children.Insert(Sections.Children.IndexOf(AboutHeading), winXSection);
+        headings=new FrameworkElement[]{SettingsHeading,LayoutHeading,EditHeading,BackupHeading,AdvancedGroup,winXSection,AboutHeading};
         for(int i=0;i<headings.Length;i++)
         {
             var row = new StackPanel { Orientation=Orientation.Horizontal, Spacing=12 };
-            row.Children.Add(new FontIcon { Glyph="\uE713\uE771\uE70F\uE896\uE9E9\uE946"[i].ToString(), FontSize=16 });
+            row.Children.Add(new FontIcon { Glyph="\uE713\uE771\uE70F\uE896\uE9E9\uE756\uE946"[i].ToString(), FontSize=16 });
             labels[i]=new TextBlock { VerticalAlignment=VerticalAlignment.Center };
             row.Children.Add(labels[i]);
             Navigation.Items.Add(row);
@@ -67,7 +68,11 @@ public sealed partial class SettingsWindow
         CaptureBox.ValueChanged += (_,_)=>ChangeRanges();
         ReleaseBox.ValueChanged += (_,_)=>ChangeRanges();
         ResetSnap.Click += (_,_)=>SaveLocalOptions(LocalOptions.Current with { SnapCapture=15, SnapRelease=30 });
-        Activated+=(_,e)=>{ if(e.WindowActivationState!=WindowActivationState.Deactivated)refreshHistory?.Invoke(); };
+        Activated+=(_,e)=>{ if(e.WindowActivationState!=WindowActivationState.Deactivated)
+        {
+            refreshHistory?.Invoke();
+            RefreshWinXSection();
+        } };
         SettingsScroll.ViewChanged+=(_,_)=>MarkSection();
         Sections.SizeChanged+=(_,_)=>MarkSection();
         SettingsScroll.SizeChanged+=(_,_)=>MarkSection();
@@ -119,6 +124,7 @@ public sealed partial class SettingsWindow
             BuildHistory();
             historyLanguage=lang;
         }
+        RefreshWinXSection();
         MarkSection();
     }
 

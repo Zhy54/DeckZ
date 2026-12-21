@@ -51,6 +51,7 @@ public sealed partial class MainWindow
         };
         LayoutButton.Click += (_,_) => SetTabLayout(!MultiRow);
         InitializePaging();
+        MainTabView.TabDragCompleted += (_, _) => SaveAllTabs();
         AddRowTab.Click += (_,_) => MainTabView_AddTabButtonClick(MainTabView,null);
         RowViewport.SizeChanged += (_,_) => QueueRows(resizeOnly: true);
         Container.SizeChanged += (_,_) => QueueRows(resizeOnly: true);
@@ -152,7 +153,8 @@ public sealed partial class MainWindow
         Guard();
     }
 
-    (UserControl item,Tab from,Tab to,int index)? transfer,undoMove;
+    (UserControl item,Tab from,Tab to,int index)? transfer;
+    (UserControl item,UserControl destination,Tab from,Tab to,int index)? undoMove;
     void AddColorCommands(Tab tab,MenuFlyoutSubItem colors)
     {
         var clear=new MenuFlyoutItem{Text=LocalizationManager.GetString("Editor_None")};
@@ -201,15 +203,23 @@ public sealed partial class MainWindow
         if(transfer is not {} move)return;
         transfer=null;
         if(!CanMoveItems || Locked(move.to) || CurrentPage!=move.from || !Pages.Contains(move.to))return;
+        UserControl destination = move.item;
+        if (IsWinXPage(move.from) && ContainsWinXPreset(move.item))
+        {
+            SaveCurrentTabItems();
+            RecordWinXRemoval(move.item, Members(move.from), move.index);
+            destination = CopyWinXItem(move.item);
+        }
         ItemsGridView.Items.Remove(move.item);
-        if(!Members(move.to).Contains(move.item)) Members(move.to).Add(move.item);
-        undoMove=move;
+        if (!Members(move.to).Contains(destination)) Members(move.to).Add(destination);
+        undoMove = (move.item, destination, move.from, move.to, move.index);
         PaintTabs();
     }
     void UndoTransfer()
     {
         SaveCurrentTabItems();
-        if(undoMove is not {} m || Locked(m.from) || Locked(m.to) || !Pages.Contains(m.from) || !Pages.Contains(m.to) || !Members(m.to).Remove(m.item))return;
+        if(undoMove is not {} m || Locked(m.from) || Locked(m.to) || !Pages.Contains(m.from) || !Pages.Contains(m.to) || !Members(m.to).Remove(m.destination))return;
+        if (m.item != m.destination) removedWinX.RemoveAll(entry => entry.Item == m.item);
         Members(m.from).Insert(Math.Clamp(m.index,0,Members(m.from).Count),m.item);
         undoMove=null;
         LoadCurrentTabItems();

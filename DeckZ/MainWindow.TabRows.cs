@@ -197,13 +197,14 @@ public sealed partial class MainWindow
         else if (!Editing)
         {
             var close = ButtonFor(new FontIcon { Glyph = "\uE711", FontSize = 10 },
-                LocalizationManager.GetString("TabDelete") + " · " + name);
+                LocalizationManager.GetString(IsWinXPage(page) ? "WinXHide" : "TabDelete") + " · " + name);
             close.Width = 24;
             close.Click += (_, _) => DeleteTab_Click(page);
             Grid.SetColumn(close, 1);
             cell.Children.Add(close);
         }
         WireDropTarget(cell, page);
+        WireTabReordering(select, cell, page);
         return cell;
     }
 }

@@ -201,6 +201,9 @@ namespace DeckZ.Controls.GridViewItems
         /// <summary>
         /// The item that will be executed when the tile is clicked
         /// </summary>
+        internal string PresetId { get; set; }
+        internal string SystemAction { get; set; }
+
         public string ExecutingPath
         {
             get => (string)GetValue(ExecutingPathProperty);
@@ -379,11 +382,12 @@ namespace DeckZ.Controls.GridViewItems
             try
             {
                 ProcessStartInfo processStartInfo = new ProcessStartInfo { FileName = ExecutingPath, UseShellExecute = true, Arguments = ExecutingArguments };
-                if (runAsAdmin == true)
+                if (runAsAdmin || SystemAction == "elevated")
                 {
                     processStartInfo.Verb = "runas";
                 }
-                Process.Start(processStartInfo);
+                if (!WinXCommands.TryInvoke(SystemAction))
+                    Process.Start(processStartInfo);
                 launched = true;
             }
             catch
@@ -540,6 +544,7 @@ MenuEditOption.Text = LocalizationManager.GetString("ContextMenu_EditItem");
 
         private void MenuRemoveOption_Click(object sender, RoutedEventArgs e)
         {
+            if (App.MainWindow.TryRemoveWinXItem(this, GroupParent)) return;
             if (!App.MainWindow.CanMoveItems) return;
             // Remove this item
             GridView parentGridView = this.Parent as GridView;

@@ -399,6 +399,8 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
             if(!backed){owner.SaveAllTabs(true);ProfileStore.Backup("BeforeEdit");backed=true;}
             var pages=tabs.ToDictionary(t=>t,t=>MainWindow.Members(t).ToList());
             var groups=pages.Values.SelectMany(x=>x).OfType<GridViewTileGroup>().Distinct().ToDictionary(g=>g,g=>g.Items.ToList());
+            int removalCount = owner.WinXRemovalCount;
+            var copies = new Dictionary<Row, GridViewTile>();
             var paths=pending.ToDictionary(r=>r,r=>r.Tile.ExecutingPath);
             var originals=pending.ToDictionary(r=>r,r=>r.Saved.Data with{Link=r.Tile.Link});
             try{
@@ -409,15 +411,23 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
                         r.Tile.ExecutingPath=v.Data.Link.Trim();
                     Assign(r.Tile,v.Data with{Link=v.Data.Link==old.Data.Link?originals[r].Link:v.Data.Link});
                     if(old.Page==v.Page&&old.Group==v.Group)continue;
+                    var destination = r.Tile;
+                    if (MainWindow.IsWinXPage(old.Page) && old.Page != v.Page && r.Tile.PresetId != null)
+                    {
+                        owner.NoteBatchWinXTransfer(old.Page, r.Tile, old.Group);
+                        destination = MainWindow.CopyWinXPreset(r.Tile);
+                        copies.Add(r, destination);
+                    }
                     if(old.Group!=null){old.Group.Items.Remove(r.Tile);r.Tile.UnassociateGroup();}
                     else MainWindow.Members(old.Page).Remove(r.Tile);
-                    if(v.Group!=null){v.Group.Items.Add(r.Tile);r.Tile.AssociateGroup(v.Group);}
-                    else MainWindow.Members(v.Page).Add(r.Tile);
+                    if(v.Group!=null){v.Group.Items.Add(destination);destination.AssociateGroup(v.Group);}
+                    else MainWindow.Members(v.Page).Add(destination);
                 }
                 foreach(var group in groups.Keys)group.UpdatePreview();
                 owner.RefreshBatch();
                 owner.SaveAllTabs(true);
             }catch{
+                owner.RollBackWinXTransfers(removalCount);
                 foreach(var entry in pages)entry.Key.Tag=entry.Value;
                 foreach(var r in pending){r.Tile.ExecutingPath=paths[r];Assign(r.Tile,originals[r]);r.Tile.UnassociateGroup();}
                 foreach(var (g,items) in groups){
@@ -427,6 +437,7 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
                 }
                 owner.RefreshBatch();throw;
             }
+            foreach (var (row, copy) in copies) row.Tile = copy;
             foreach(var r in pending)r.Saved=r.Value;
             merge=false;Filter();warning.Text=LocalizationManager.GetString("Editor_Saved",pending.Length);
             return true;

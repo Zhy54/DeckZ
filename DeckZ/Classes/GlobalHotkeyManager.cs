@@ -1,168 +1,125 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace DeckZ.Classes
+namespace DeckZ.Classes;
+
+internal sealed class GlobalHotkeyManager : IDisposable
 {
-    /// <summary>
-    /// Global hotkey manager using Win32 RegisterHotKey API
-    /// </summary>
-    public class GlobalHotkeyManager : IDisposable
+    private const uint HotkeyMessage = 0x0312;
+    private const uint DestroyMessage = 0x0082;
+    private const uint NoRepeat = 0x4000;
+    private const int DuplicateHotkey = 1409;
+    private const int InvalidParameter = 87;
+    private const int SubclassFailed = 1;
+    private readonly IntPtr window;
+    private readonly WindowSubclass callback;
+    private readonly Dictionary<int, Action> bindings = new();
+    private bool hooked;
+
+    internal GlobalHotkeyManager(IntPtr window)
     {
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
-
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
-
-        // Modifiers
-        private const uint MOD_ALT = 0x0001;
-        private const uint MOD_CONTROL = 0x0002;
-        private const uint MOD_SHIFT = 0x0004;
-        private const uint MOD_WIN = 0x0008;
-        private const uint MOD_NOREPEAT = 0x4000;
-
-        // Virtual key codes
-        private const uint VK_SPACE = 0x20;
-
-        // Window messages
-        private const uint WM_HOTKEY = 0x0312;
-
-        // Hotkey ID
-        private const int HOTKEY_ID = 9000;
-
-        private IntPtr _windowHandle;
-        private Action _onHotkeyPressed;
-        private IntPtr _oldWndProc;
-        private WndProcDelegate _newWndProc;
-
-        private delegate IntPtr WndProcDelegate(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
-
-        public GlobalHotkeyManager(IntPtr windowHandle)
-        {
-            _windowHandle = windowHandle;
-        }
-
-        /// <summary>
-        /// Register Ctrl+Space hotkey
-        /// </summary>
-        public bool RegisterCtrlSpace(Action onHotkeyPressed)
-        {
-            return RegisterHotkey("Ctrl+Space", onHotkeyPressed);
-        }
-
-        /// <summary>
-        /// Register a hotkey with custom modifiers and key
-        /// </summary>
-        public bool RegisterHotkey(string hotkeyString, Action onHotkeyPressed)
-        {
-            _onHotkeyPressed = onHotkeyPressed;
-
-            // Parse hotkey string (e.g., "Ctrl+Space", "Ctrl+Alt+F1")
-            uint modifiers = MOD_NOREPEAT;
-            uint vk = 0;
-
-            string[] parts = hotkeyString.Split('+');
-            for (int i = 0; i < parts.Length - 1; i++)
-            {
-                string part = parts[i].Trim();
-                if (part == "Ctrl" || part == "Control")
-                    modifiers |= MOD_CONTROL;
-                else if (part == "Alt")
-                    modifiers |= MOD_ALT;
-                else if (part == "Shift")
-                    modifiers |= MOD_SHIFT;
-                else if (part == "Win" || part == "Windows")
-                    modifiers |= MOD_WIN;
-            }
-
-            // Get virtual key code
-            string key = parts[parts.Length - 1].Trim();
-            vk = GetVirtualKeyCode(key);
-
-            if (vk == 0)
-            {
-                System.Diagnostics.Debug.WriteLine($"Unknown key: {key}");
-                return false;
-            }
-
-            // Register hotkey
-            bool success = RegisterHotKey(_windowHandle, HOTKEY_ID, modifiers, vk);
-
-            if (!success)
-            {
-                int error = Marshal.GetLastWin32Error();
-                System.Diagnostics.Debug.WriteLine($"Failed to register hotkey. Error: {error}");
-                return false;
-            }
-
-            // Subclass window to receive WM_HOTKEY messages
-            _newWndProc = new WndProcDelegate(WndProc);
-            _oldWndProc = SetWindowLongPtr(_windowHandle, GWL_WNDPROC,
-                Marshal.GetFunctionPointerForDelegate(_newWndProc));
-
-            System.Diagnostics.Debug.WriteLine($"{hotkeyString} hotkey registered successfully");
-            return true;
-        }
-
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
-
-        [DllImport("user32.dll")]
-        private static extern IntPtr CallWindowProc(IntPtr lpPrevWndFunc, IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
-
-        private const int GWL_WNDPROC = -4;
-
-        private IntPtr WndProc(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam)
-        {
-            if (msg == WM_HOTKEY)
-            {
-                int hotkeyId = wParam.ToInt32();
-                if (hotkeyId == HOTKEY_ID)
-                {
-                    System.Diagnostics.Debug.WriteLine("Ctrl+Space hotkey triggered!");
-                    _onHotkeyPressed?.Invoke();
-                }
-            }
-
-            // Call original window procedure
-            return CallWindowProc(_oldWndProc, hWnd, msg, wParam, lParam);
-        }
-
-        private uint GetVirtualKeyCode(string key)
-        {
-            switch (key.ToLower())
-            {
-                case "space": return 0x20;
-                case "tab": return 0x09;
-                case "enter": case "return": return 0x0D;
-                case "esc": case "escape": return 0x1B;
-                case "f1": return 0x70;
-                case "f2": return 0x71;
-                case "f3": return 0x72;
-                case "f4": return 0x73;
-                case "f5": return 0x74;
-                case "f6": return 0x75;
-                case "f7": return 0x76;
-                case "f8": return 0x77;
-                case "f9": return 0x78;
-                case "f10": return 0x79;
-                case "f11": return 0x7A;
-                case "f12": return 0x7B;
-                default: return 0;
-            }
-        }
-
-        public void Dispose()
-        {
-            // Unregister hotkey
-            UnregisterHotKey(_windowHandle, HOTKEY_ID);
-            System.Diagnostics.Debug.WriteLine("Ctrl+Space hotkey unregistered");
-
-            // Restore original window procedure
-            if (_oldWndProc != IntPtr.Zero && _windowHandle != IntPtr.Zero)
-            {
-                SetWindowLongPtr(_windowHandle, GWL_WNDPROC, _oldWndProc);
-            }
-        }
+        this.window = window;
+        callback = Dispatch;
     }
+
+    internal int Register(int id, string combination, Action action)
+    {
+        if (bindings.ContainsKey(id)) return DuplicateHotkey;
+        if (!TryParse(combination, out uint modifiers, out uint key)) return InvalidParameter;
+        if (!hooked)
+        {
+            hooked = SetWindowSubclass(window, callback, 1, 0);
+            if (!hooked) return SubclassFailed;
+        }
+
+        if (!RegisterHotKey(window, id, modifiers, key))
+        {
+            int error = Marshal.GetLastWin32Error();
+            if (bindings.Count == 0) Detach();
+            return error == 0 ? SubclassFailed : error;
+        }
+
+        bindings.Add(id, action);
+        return 0;
+    }
+
+    internal int Unregister(int id)
+    {
+        if (!bindings.ContainsKey(id)) return 0;
+        if (!UnregisterHotKey(window, id)) return Marshal.GetLastWin32Error();
+        bindings.Remove(id);
+        return 0;
+    }
+
+    private void Detach()
+    {
+        if (hooked && RemoveWindowSubclass(window, callback, 1))
+            hooked = false;
+    }
+
+    public void Dispose()
+    {
+        foreach (int id in new List<int>(bindings.Keys)) Unregister(id);
+        Detach();
+    }
+
+    private IntPtr Dispatch(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam, nuint id, nuint data)
+    {
+        if (message == DestroyMessage) Dispose();
+        if (message == HotkeyMessage && bindings.TryGetValue(wParam.ToInt32(), out var invoke))
+        {
+            invoke();
+            return IntPtr.Zero;
+        }
+        return DefSubclassProc(hwnd, message, wParam, lParam);
+    }
+
+    private static bool TryParse(string combination, out uint modifiers, out uint key)
+    {
+        modifiers = NoRepeat;
+        key = 0;
+        if (string.IsNullOrWhiteSpace(combination)) return false;
+        var parts = combination.Split('+', StringSplitOptions.TrimEntries);
+        for (int i = 0; i < parts.Length - 1; i++)
+        {
+            uint modifier = parts[i].ToUpperInvariant() switch
+            {
+                "ALT" => 1,
+                "CTRL" or "CONTROL" => 2,
+                "SHIFT" => 4,
+                "WIN" or "WINDOWS" => 8,
+                _ => 0
+            };
+            if (modifier == 0) return false;
+            modifiers |= modifier;
+        }
+
+        string name = parts[^1].ToUpperInvariant();
+        key = name switch
+        {
+            "SPACE" => 0x20,
+            "TAB" => 0x09,
+            "ENTER" or "RETURN" => 0x0D,
+            "ESC" or "ESCAPE" => 0x1B,
+            _ => 0
+        };
+        if (name.Length == 1 && name[0] is >= 'A' and <= 'Z') key = name[0];
+        if (name.StartsWith('F') && int.TryParse(name[1..], out int number) && number is >= 1 and <= 12)
+            key = (uint)(0x6F + number);
+        return key != 0;
+    }
+
+    private delegate IntPtr WindowSubclass(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam, nuint id, nuint data);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool UnregisterHotKey(IntPtr hwnd, int id);
+    [DllImport("comctl32.dll")]
+    private static extern bool SetWindowSubclass(IntPtr hwnd, WindowSubclass procedure, nuint id, nuint data);
+    [DllImport("comctl32.dll")]
+    private static extern bool RemoveWindowSubclass(IntPtr hwnd, WindowSubclass procedure, nuint id);
+    [DllImport("comctl32.dll")]
+    private static extern IntPtr DefSubclassProc(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
 }

@@ -49,6 +49,12 @@ namespace DeckZ.Classes
     /// </summary>
     public class GridViewTileJson
     {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string instanceId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string presetId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string systemAction { get; set; }
       public string executingPath { get; set; } = "";
    public string executingArguments { get; set; } = "";
         public string description { get; set; } = "";
@@ -63,6 +69,8 @@ namespace DeckZ.Classes
     /// </summary>
     public class GridViewTileGroupJson
     {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string instanceId { get; set; }
         public string displayText { get; set; }
     }
 
@@ -445,6 +453,9 @@ namespace DeckZ.Classes
  // Use the GridViewTileJson class to write a json file
       var gridViewTileJson = new GridViewTileJson
      {
+          instanceId = WinXItemIdentity.Read(gridViewTile),
+          presetId = gridViewTile.PresetId,
+          systemAction = gridViewTile.SystemAction,
           executingPath = gridViewTile.ExecutingPath,
           executingArguments = gridViewTile.ExecutingArguments,
           description = gridViewTile.Description,
@@ -470,6 +481,7 @@ namespace DeckZ.Classes
             // Save details about the GridViewTileGroup in a props.json file
             var gridViewTileGroupJson = new GridViewTileGroupJson
             {
+                instanceId = WinXItemIdentity.Read(gridViewTileGroup),
                 displayText = gridViewTileGroup.DisplayText,
 
             };
@@ -613,6 +625,8 @@ System.Diagnostics.Debug.WriteLine($"  Saved group {globalFilename}: {gridViewTi
         var tabsData = new TabsData
   {
             SelectedTabIndex = selectedTabIndex,
+            SelectedTabId = selectedTabIndex >= 0 && selectedTabIndex < tabs.Count
+                ? DeckZ.MainWindow.PageId(tabs[selectedTabIndex]) : null,
             TabNamesVersion = 1
          };
 
@@ -625,7 +639,9 @@ System.Diagnostics.Debug.WriteLine($"  Saved group {globalFilename}: {gridViewTi
 
   var tabData = new TabData
   {
- Id = $"tab-{tabIndex}",
+ Id = DeckZ.MainWindow.PageId(tab),
+      Hidden = !DeckZ.App.MainWindow.Pages.Contains(tab),
+      Removed = DeckZ.App.MainWindow.GetRemovedItemData(tab, allItems),
       Name = tab.Header?.ToString() ?? $"Tab {tabIndex + 1}",
 Locked = DeckZ.MainWindow.Locked(tab),
 IsSelected = tabIndex == selectedTabIndex
@@ -740,7 +756,7 @@ string cleanIndexStr = indexStr.TrimEnd('/');
            
        if (int.TryParse(cleanIndexStr, out int itemIndex))
       {
-       if (itemIndex >= 0 && itemIndex < allItems.Count)
+       if (itemIndex >= 0 && itemIndex < allItems.Count && allItems[itemIndex] != null)
    {
       tabItems.Add(allItems[itemIndex]);
                 }
@@ -769,6 +785,9 @@ string cleanIndexStr = indexStr.TrimEnd('/');
 
           // Create a new GridViewTile
  GridViewTile gridViewTile = new GridViewTile();
+       WinXItemIdentity.Restore(gridViewTile, gridViewTileJson.instanceId);
+       gridViewTile.PresetId = gridViewTileJson.presetId;
+       gridViewTile.SystemAction = gridViewTileJson.systemAction;
        gridViewTile.ExecutingPath = gridViewTileJson.executingPath;
      gridViewTile.ExecutingArguments = gridViewTileJson.executingArguments;
             gridViewTile.Description = gridViewTileJson.description;
@@ -810,6 +829,13 @@ string cleanIndexStr = indexStr.TrimEnd('/');
       }
           else if (!Path.Exists(gridViewTileJson.executingPath) && gridViewTileJson.isLinkedFolder == false)
 {
+  // Shell targets, and user-edited preset and recovery targets, may be unavailable.
+       if (gridViewTile.PresetId != null || gridViewTile.SystemAction != null ||
+           gridViewTileJson.instanceId != null)
+       {
+           WinXCommands.UseDefaultImage(gridViewTile);
+           return gridViewTile;
+       }
   // Not a website, not part of a linked folder, and path doesn't exist
        ErrorPaths.Add(gridViewTileJson.executingPath);
  return null;
@@ -835,6 +861,7 @@ string cleanIndexStr = indexStr.TrimEnd('/');
             GridViewTileGroupJson gridViewTileGroupJson = JsonSerializer.Deserialize<GridViewTileGroupJson>(jsonString, SourceGenerationContext.Default.GridViewTileGroupJson);
 
        // Assign props to GridViewTileGroup
+            WinXItemIdentity.Restore(gridViewTileGroup, gridViewTileGroupJson.instanceId);
             gridViewTileGroup.DisplayText = gridViewTileGroupJson.displayText;
 
       // Next, get all the Json files in the directory where the Group was serialised to
@@ -979,7 +1006,9 @@ gridViewTile.AssociateGroup(gridViewTileGroup);
     {
      if (!Path.Exists(linkedTile.ExecutingPath))
          {
-         RemoveGridViewTileFromItemsList(loadedItems, linkedTile);
+         int index = loadedItems.IndexOf(linkedTile);
+         if (index >= 0) loadedItems[index] = null;
+         else RemoveGridViewTileFromItemsList(loadedItems, linkedTile);
             }
        }
 
@@ -1062,10 +1091,7 @@ gridViewTile.IsLinkedFolder = true;
 if (Path.GetExtension(path) == ".json")
    {
            GridViewTile gridViewTile = await DeserialiseJsonToGridViewTile(path);
-       if (gridViewTile != null)
-           {
-            loadedItems.Add(gridViewTile);
-  }
+       loadedItems.Add(gridViewTile);
                 }
   else if (IsPathDirectory(path))
             {

@@ -5,6 +5,7 @@ using DeckZ.Classes;
 using DeckZ.Controls.GridViewItems;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Windows.UI;
 
@@ -136,7 +137,7 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
  // Delete menu item
    var deleteItem = new MenuFlyoutItem
      {
-           Text = LocalizationManager.GetString("TabDelete"),
+           Text = LocalizationManager.GetString(IsWinXPage(tab) ? "WinXHide" : "TabDelete"),
        Icon = new SymbolIcon(Symbol.Delete)
        };
      deleteItem.Click += (s, e) => DeleteTab_Click(tab);
@@ -224,6 +225,7 @@ XamlRoot = this.Content.XamlRoot
         /// </summary>
       private async void DeleteTab_Click(Microsoft.UI.Xaml.Controls.TabViewItem tab)
      {
+            if (IsWinXPage(tab) && !Editing && !Locked(tab)) { SetWinXVisible(false); return; }
             if (Editing || Locked(tab)) return;
      // Don't allow deleting the last tab
     if (MainTabView.TabItems.Count <= 1)
@@ -283,10 +285,17 @@ if (_tabColors.ContainsKey(tab))
       }
    
            // Remove the tab
+   pageOrder.Remove(tab);
    MainTabView.TabItems.Remove(tab);
             QueueRows();
       
-      // Update previous tab reference
+      if (MainTabView.TabItems.Count == 0)
+ {
+     InitializeTabs();
+     pageOrder.Add(Pages[0]);
+ }
+ projectingPages = false;
+ // Update previous tab reference
    if (MainTabView.SelectedItem is Microsoft.UI.Xaml.Controls.TabViewItem selectedTab)
    {
     _previousTab = selectedTab;
@@ -308,6 +317,7 @@ if (_tabColors.ContainsKey(tab))
         /// </summary>
         private void MainTabView_SelectionChanged(object sender, Microsoft.UI.Xaml.Controls.SelectionChangedEventArgs e)
       {
+      if (projectingPages) return;
       // Save items from the PREVIOUS tab (before selection changed)
  if (_previousTab != null)
     {
@@ -350,6 +360,7 @@ if (_tabColors.ContainsKey(_previousTab))
         /// </summary>
      private async void MainTabView_TabCloseRequested(Microsoft.UI.Xaml.Controls.TabView sender, Microsoft.UI.Xaml.Controls.TabViewTabCloseRequestedEventArgs args)
      {
+            if (IsWinXPage(args.Tab) && !Editing && !Locked(args.Tab)) { SetWinXVisible(false); return; }
             if (Editing || Locked(args.Tab)) return;
    // Don't allow closing the last tab
  if (MainTabView.TabItems.Count <= 1)
@@ -410,6 +421,7 @@ if (_tabColors.ContainsKey(_previousTab))
           }
 
          // Remove the tab
+            pageOrder.Remove(args.Tab);
             MainTabView.TabItems.Remove(args.Tab);
             QueueRows();
 
@@ -511,69 +523,17 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
      {
     try
     {
-  System.Diagnostics.Debug.WriteLine("=== SaveAllTabs START ===");
-  System.Diagnostics.Debug.WriteLine($"MainTabView.TabItems.Count = {MainTabView.TabItems.Count}");
-  
-// Save current tab items first
-     SaveCurrentTabItems();
-
-   // Get selected tab index
-    int selectedIndex = MainTabView.SelectedIndex;
-   System.Diagnostics.Debug.WriteLine($"Selected tab index: {selectedIndex}");
-
-  // Build a complete list of all unique items from all tabs
-  var allUniqueItems = new List<UserControl>();
-  
-  // Also build a list of tabs (convert from WinRT collection to standard List)
-  var tabsList = new List<Microsoft.UI.Xaml.Controls.TabViewItem>();
-  
-  for (int i = 0; i < MainTabView.TabItems.Count; i++)
-{
-  if (MainTabView.TabItems[i] is Microsoft.UI.Xaml.Controls.TabViewItem tab)
-   {
-       tabsList.Add(tab);  // Add to standard list
-       
- string tabName = tab.Header?.ToString() ?? $"Tab {i}";
-int tabItemCount = 0;
- 
-if (tab.Tag is List<UserControl> tabItems)
-   {
- tabItemCount = tabItems.Count;
-  foreach (var item in tabItems)
-{
- if (!allUniqueItems.Contains(item))
-    {
-     allUniqueItems.Add(item);
- }
-   }
- }
-  else
-  {
-      System.Diagnostics.Debug.WriteLine($"WARNING: Tab {i} ('{tabName}') Tag is NOT a List<UserControl>! Tag type: {tab.Tag?.GetType().Name ?? "null"}");
-  }
-  
-  System.Diagnostics.Debug.WriteLine($"Tab {i} ('{tabName}'): {tabItemCount} items");
- }
-   else
-   {
-       System.Diagnostics.Debug.WriteLine($"WARNING: TabItems[{i}] is NOT a TabViewItem!");
-   }
-   }
-
-  System.Diagnostics.Debug.WriteLine($"Total unique items across all tabs: {allUniqueItems.Count}");
-
-  if (allUniqueItems.Count == 0)
-  {
-      System.Diagnostics.Debug.WriteLine("WARNING: No items to save! Tabs will be empty.");
-  }
-
-  // Save all unique items to Files directory FIRST
-    if (!UserSettingsClass.RestartPending)
-        ProfileStore.Commit(() => {
-            UserSettingsClass.SaveItems(allUniqueItems);
-            UserSettingsClass.SaveTabsWithItemList(tabsList, allUniqueItems, _tabColors, selectedIndex);
+        if (projectingPages || UserSettingsClass.RestartPending) return;
+        SaveCurrentTabItems();
+        SynchronizePageOrder();
+        var items = pageOrder.SelectMany(Members).Concat(removedWinX.Select(entry => entry.Item))
+            .Distinct().ToList();
+        int selectedIndex = CurrentPage == null ? -1 : pageOrder.IndexOf(CurrentPage);
+        ProfileStore.Commit(() =>
+        {
+            UserSettingsClass.SaveItems(items);
+            UserSettingsClass.SaveTabsWithItemList(pageOrder, items, _tabColors, selectedIndex);
         });
-  System.Diagnostics.Debug.WriteLine($"=== SaveAllTabs COMPLETE: Saved {MainTabView.TabItems.Count} tabs ===\n");
  }
    catch (Exception ex)
   {
@@ -597,6 +557,9 @@ if (tab.Tag is List<UserControl> tabItems)
  }
 
           // Clear existing tabs
+  projectingPages = true;
+  pageOrder.Clear();
+  removedWinX.Clear();
   MainTabView.TabItems.Clear();
        _tabColors.Clear();
 
@@ -608,6 +571,14 @@ if (tab.Tag is List<UserControl> tabItems)
   {
     var tabData = tabsData.Tabs[i];
      var tab = new Microsoft.UI.Xaml.Controls.TabViewItem();
+     SetPageId(tab, tabData.Id);
+     if (IsWinXPage(tab))
+     {
+         winXPage = tab;
+         foreach (var removed in tabData.Removed ?? new List<RemovedItemData>())
+             if (removed.Index >= 0 && removed.Index < allItems.Count && allItems[removed.Index] != null)
+                 removedWinX.Add(new(allItems[removed.Index], removed.Before, removed.After));
+     }
         
   // Set tab header
             tab.Header = tabsData.GetTabName(i, LocalizationManager.GetCurrentLanguage(),
@@ -650,11 +621,14 @@ var color = Color.FromArgb(a, r, g, b);
      AttachTabContextMenu(tab);
 
       // Add tab to TabView
- MainTabView.TabItems.Add(tab);
+ pageOrder.Add(tab);
+ if (!IsWinXPage(tab) || !tabData.Hidden) MainTabView.TabItems.Add(tab);
     }
 
  // Select the previously selected tab
-   if (tabsData.SelectedTabIndex >= 0 && tabsData.SelectedTabIndex < MainTabView.TabItems.Count)
+   var preferred = Pages.FirstOrDefault(tab => PageId(tab) == tabsData.SelectedTabId);
+   if (preferred != null) MainTabView.SelectedItem = preferred;
+   else if (tabsData.SelectedTabIndex >= 0 && tabsData.SelectedTabIndex < MainTabView.TabItems.Count)
  {
               MainTabView.SelectedIndex = tabsData.SelectedTabIndex;
          }
@@ -674,6 +648,11 @@ var color = Color.FromArgb(a, r, g, b);
    catch (Exception ex)
      {
         System.Diagnostics.Debug.WriteLine($"Error loading tabs: {ex}");
+ projectingPages = false;
+ pageOrder.Clear();
+ removedWinX.Clear();
+ winXPage = null;
+ MainTabView.TabItems.Clear();
  // Fall back to default tab
     InitializeTabs();
     }

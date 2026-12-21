@@ -309,6 +309,7 @@ namespace DeckZ.Controls.GridViewItems
 
         private void MenuRemoveOption_Click(object sender, RoutedEventArgs e)
         {
+            if (App.MainWindow.TryRemoveWinXItem(this)) return;
             if (!App.MainWindow.CanMoveItems) return;
             // Remove this group
             GridView parentGridView = this.Parent as GridView;

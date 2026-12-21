@@ -80,35 +80,42 @@ namespace DeckZ
             SearchBox.Focus(FocusState.Programmatic);
         }
 
-        /// <summary>
-        /// Initialize global hotkey (Ctrl+Space)
-        /// </summary>
- private void InitializeGlobalHotkey()
-  {
-try
-    {
-    if (ProfileLocation.Current.IsTest) return;
-    var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-    hotkeyManager = new GlobalHotkeyManager(hwnd);
+        private const int LauncherHotkeyId = 9000;
+        private const int WinXHotkeyId = 9001;
+        private bool winXHotkeyRegistered;
+        internal int WinXHotkeyError { get; private set; }
 
-   // Register hotkey from settings
-             bool success = hotkeyManager.RegisterHotkey(UserSettingsClass.GlobalHotkey, () =>
-     {
-    this.DispatcherQueue.TryEnqueue(() =>
-       {
-    ToggleWindowVisibility();
-        });
-   });
-
-     if (!success)
-     {
-  System.Diagnostics.Debug.WriteLine($"Warning: Failed to register {UserSettingsClass.GlobalHotkey} hotkey. It may already be in use by another application.");
-  }
-     }
-    catch (Exception ex)
+        private void InitializeGlobalHotkey()
         {
-     System.Diagnostics.Debug.WriteLine($"Error initializing global hotkey: {ex}");
+            if (hotkeyManager != null || !ProfileLocation.Current.HotkeysAllowed) return;
+            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+            hotkeyManager = new GlobalHotkeyManager(hwnd);
+            int error = hotkeyManager.Register(LauncherHotkeyId, UserSettingsClass.GlobalHotkey,
+                () => DispatcherQueue.TryEnqueue(ToggleWindowVisibility));
+            if (error != 0)
+                System.Diagnostics.Debug.WriteLine($"Could not register {UserSettingsClass.GlobalHotkey}: {error}");
+            UpdateWinXHotkey();
         }
+
+        private void UpdateWinXHotkey()
+        {
+            if (hotkeyManager == null || WinXVisible == winXHotkeyRegistered) return;
+            if (WinXVisible)
+            {
+                WinXHotkeyError = hotkeyManager.Register(WinXHotkeyId, "Alt+X", () =>
+                    DispatcherQueue.TryEnqueue(() =>
+                    {
+                        if (quitting || !WinXVisible) return;
+                        ShowLauncher();
+                        MainTabView.SelectedItem = winXPage;
+                    }));
+                winXHotkeyRegistered = WinXHotkeyError == 0;
+            }
+            else
+            {
+                WinXHotkeyError = hotkeyManager.Unregister(WinXHotkeyId);
+                winXHotkeyRegistered = WinXHotkeyError != 0;
+            }
         }
 
         private void ToggleWindowVisibility()

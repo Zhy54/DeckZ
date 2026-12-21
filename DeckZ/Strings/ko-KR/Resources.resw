@@ -1173,4 +1173,35 @@
   <data name="SectionReleaseHint" xml:space="preserve"><value>맞춤 거리보다 최소 5%p 크게 설정합니다.</value></data>
   <data name="SectionResetSnap" xml:space="preserve"><value>기본값 복원 (15% / 30%)</value></data>
   <data name="SectionEmptyHistory" xml:space="preserve"><value>백업이 없습니다. 지금 백업하여 설정을 저장하세요.</value></data>
+  <data name="SectionWinX" xml:space="preserve"><value>Win+X</value></data>
+  <data name="WinXShow" xml:space="preserve"><value>Win+X 탭 표시</value></data>
+  <data name="WinXHide" xml:space="preserve"><value>숨기기</value></data>
+  <data name="WinXRestore" xml:space="preserve"><value>복원</value></data>
+  <data name="WinXRemoved" xml:space="preserve"><value>제거한 항목</value></data>
+  <data name="WinXReset" xml:space="preserve"><value>기본 항목 및 순서 복원</value></data>
+  <data name="WinXHotkeyFailed" xml:space="preserve"><value>Alt+X를 등록할 수 없습니다.</value></data>
+  <data name="WinXReorder" xml:space="preserve"><value>탭 이동</value></data>
+  <data name="WinXInstalled" xml:space="preserve"><value>설치된 앱</value></data>
+  <data name="WinXBattery" xml:space="preserve"><value>전원 및 배터리</value></data>
+  <data name="WinXAboutPc" xml:space="preserve"><value>시스템 정보</value></data>
+  <data name="WinXNetwork" xml:space="preserve"><value>네트워크 및 인터넷</value></data>
+  <data name="WinXDevices" xml:space="preserve"><value>장치 관리자</value></data>
+  <data name="WinXDisks" xml:space="preserve"><value>디스크 관리</value></data>
+  <data name="WinXComputer" xml:space="preserve"><value>컴퓨터 관리</value></data>
+  <data name="WinXEvents" xml:space="preserve"><value>이벤트 뷰어</value></data>
+  <data name="WinXTasks" xml:space="preserve"><value>작업 스케줄러</value></data>
+  <data name="WinXServices" xml:space="preserve"><value>서비스</value></data>
+  <data name="WinXTerminal" xml:space="preserve"><value>Windows 터미널</value></data>
+  <data name="WinXTerminalAdmin" xml:space="preserve"><value>Windows 터미널 (관리자)</value></data>
+  <data name="WinXTaskManager" xml:space="preserve"><value>작업 관리자</value></data>
+  <data name="WinXSettings" xml:space="preserve"><value>설정</value></data>
+  <data name="WinXExplorer" xml:space="preserve"><value>파일 탐색기</value></data>
+  <data name="WinXSearch" xml:space="preserve"><value>파일 검색</value></data>
+  <data name="WinXRun" xml:space="preserve"><value>실행</value></data>
+  <data name="WinXDesktop" xml:space="preserve"><value>바탕 화면 표시</value></data>
+  <data name="WinXControl" xml:space="preserve"><value>제어판</value></data>
+  <data name="WinXResources" xml:space="preserve"><value>리소스 모니터</value></data>
+  <data name="WinXPerformance" xml:space="preserve"><value>성능 모니터</value></data>
+  <data name="WinXEnvironment" xml:space="preserve"><value>환경 변수</value></data>
+  <data name="WinXUpdate" xml:space="preserve"><value>Windows 업데이트</value></data>
 </root>

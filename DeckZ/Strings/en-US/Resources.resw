@@ -1189,4 +1189,35 @@
   <data name="SectionReleaseHint" xml:space="preserve"><value>Release after moving this far, at least 5 percentage points beyond snap distance.</value></data>
   <data name="SectionResetSnap" xml:space="preserve"><value>Restore defaults (15% / 30%)</value></data>
   <data name="SectionEmptyHistory" xml:space="preserve"><value>No backups yet. Back up now to save your current settings.</value></data>
+  <data name="SectionWinX" xml:space="preserve"><value>Win+X</value></data>
+  <data name="WinXShow" xml:space="preserve"><value>Show Win+X tab</value></data>
+  <data name="WinXHide" xml:space="preserve"><value>Hide</value></data>
+  <data name="WinXRestore" xml:space="preserve"><value>Restore</value></data>
+  <data name="WinXRemoved" xml:space="preserve"><value>Removed items</value></data>
+  <data name="WinXReset" xml:space="preserve"><value>Restore default items and order</value></data>
+  <data name="WinXHotkeyFailed" xml:space="preserve"><value>Could not register Alt+X.</value></data>
+  <data name="WinXReorder" xml:space="preserve"><value>Move tab</value></data>
+  <data name="WinXInstalled" xml:space="preserve"><value>Installed apps</value></data>
+  <data name="WinXBattery" xml:space="preserve"><value>Power &amp; battery</value></data>
+  <data name="WinXAboutPc" xml:space="preserve"><value>About this PC</value></data>
+  <data name="WinXNetwork" xml:space="preserve"><value>Network &amp; Internet</value></data>
+  <data name="WinXDevices" xml:space="preserve"><value>Device Manager</value></data>
+  <data name="WinXDisks" xml:space="preserve"><value>Disk Management</value></data>
+  <data name="WinXComputer" xml:space="preserve"><value>Computer Management</value></data>
+  <data name="WinXEvents" xml:space="preserve"><value>Event Viewer</value></data>
+  <data name="WinXTasks" xml:space="preserve"><value>Task Scheduler</value></data>
+  <data name="WinXServices" xml:space="preserve"><value>Services</value></data>
+  <data name="WinXTerminal" xml:space="preserve"><value>Windows Terminal</value></data>
+  <data name="WinXTerminalAdmin" xml:space="preserve"><value>Windows Terminal (Admin)</value></data>
+  <data name="WinXTaskManager" xml:space="preserve"><value>Task Manager</value></data>
+  <data name="WinXSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="WinXExplorer" xml:space="preserve"><value>File Explorer</value></data>
+  <data name="WinXSearch" xml:space="preserve"><value>Search files</value></data>
+  <data name="WinXRun" xml:space="preserve"><value>Run</value></data>
+  <data name="WinXDesktop" xml:space="preserve"><value>Show desktop</value></data>
+  <data name="WinXControl" xml:space="preserve"><value>Control Panel</value></data>
+  <data name="WinXResources" xml:space="preserve"><value>Resource Monitor</value></data>
+  <data name="WinXPerformance" xml:space="preserve"><value>Performance Monitor</value></data>
+  <data name="WinXEnvironment" xml:space="preserve"><value>Environment variables</value></data>
+  <data name="WinXUpdate" xml:space="preserve"><value>Windows Update</value></data>
 </root>

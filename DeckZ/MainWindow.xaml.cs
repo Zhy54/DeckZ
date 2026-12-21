@@ -173,7 +173,6 @@ namespace DeckZ
 
  // Closed is registered once in MainWindow.xaml.
     // Initialize global hotkey (Ctrl+Space)
-     InitializeGlobalHotkey();
 
    // Show LoadingDialog while loading items and settings
             LoadingDialog.Visibility = Visibility.Visible;
@@ -203,7 +202,7 @@ namespace DeckZ
        InitializeTabs();
   System.Diagnostics.Debug.WriteLine($"After InitializeTabs: MainTabView.TabItems.Count = {MainTabView.TabItems.Count}");
        
-        DeserialiseListToGridViewItems(controls);
+        DeserialiseListToGridViewItems(controls.FindAll(control => control != null));
      System.Diagnostics.Debug.WriteLine($"After DeserialiseListToGridViewItems: ItemsGridView.Items.Count = {ItemsGridView.Items.Count}");
 
      // ? IMPORTANT: Save loaded items to the default tab's Tag
@@ -234,6 +233,7 @@ namespace DeckZ
           LoadingDialog.Visibility = Visibility.Collapsed;
 
       InitializeEditorFeatures();
+      InitializeGlobalHotkey();
       InitializeSnap();
       // Set focus to SearchBox
             SearchBox.Focus(FocusState.Programmatic);

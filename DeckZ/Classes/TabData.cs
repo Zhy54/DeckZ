@@ -14,6 +14,14 @@ namespace DeckZ.Classes
         [JsonPropertyName("id")]
         public string Id { get; set; } = string.Empty;
 
+        [JsonPropertyName("hidden")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool Hidden { get; set; }
+
+        [JsonPropertyName("removed")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<RemovedItemData> Removed { get; set; }
+
         [JsonPropertyName("locked")]
         public bool Locked { get; set; }
 
@@ -52,6 +60,13 @@ namespace DeckZ.Classes
     /// <summary>
     /// Root class to store all tabs data
     /// </summary>
+    public class RemovedItemData
+    {
+        public int Index { get; set; }
+        public string Before { get; set; }
+        public string After { get; set; }
+    }
+
     public class TabsData
     {
         /// <summary>
@@ -63,6 +78,9 @@ namespace DeckZ.Classes
         /// <summary>
         /// Index of the currently selected tab
         /// </summary>
+        [JsonPropertyName("selectedTabId")]
+        public string SelectedTabId { get; set; }
+
         [JsonPropertyName("selectedTabIndex")]
         public int SelectedTabIndex { get; set; } = 0;
 

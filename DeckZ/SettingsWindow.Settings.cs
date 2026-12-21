@@ -27,14 +27,22 @@ namespace DeckZ
             LabelSizeBox.Value = UserSettingsClass.LabelSize;
             LabelFontBox.Items.Add(new ComboBoxItem { Content = LocalizationManager.GetString("DefaultLabelFont") });
             LabelFontBox.SelectedIndex = 0;
-            foreach (var name in InstalledFontNames.Value)
+            if (!string.IsNullOrEmpty(UserSettingsClass.LabelFont))
             {
-                LabelFontBox.Items.Add(name);
-                if (name == UserSettingsClass.LabelFont) LabelFontBox.SelectedItem = name;
+                LabelFontBox.Items.Add(UserSettingsClass.LabelFont);
+                LabelFontBox.SelectedIndex = 1;
             }
+            LabelFontBox.DropDownOpened += LoadLabelFonts;
             TileWidthBox.ValueChanged += (s, e) => SaveTileOptions();
             LabelSizeBox.ValueChanged += (s, e) => SaveTileOptions();
             LabelFontBox.SelectionChanged += (s, e) => SaveTileOptions();
+        }
+
+        private void LoadLabelFonts(object sender, object args)
+        {
+            LabelFontBox.DropDownOpened -= LoadLabelFonts;
+            foreach (var name in InstalledFontNames.Value)
+                if (!LabelFontBox.Items.Contains(name)) LabelFontBox.Items.Add(name);
         }
 
         private void SaveTileOptions()

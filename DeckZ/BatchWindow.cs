@@ -75,6 +75,7 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         Title="DeckZ   /   " + LocalizationManager.GetString("Editor_Batch") + (ProfileLocation.Current.IsTest ? " [TEST]" : "");
         Width=1450; Height=780; MinWidth=890; MinHeight=480;
         Content=root;
+        root.Loaded += (_, _) => FitToOwnerDisplay();
         foreach(var h in new[]{GridLength.Auto,new GridLength(1,GridUnitType.Star),GridLength.Auto,GridLength.Auto})
             root.RowDefinitions.Add(new RowDefinition{Height=h});
         var tools=new FlowLine{Tag="BatchTools"};
@@ -96,7 +97,7 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         tools.Children.Add(viewSettings);
         var middle=new Grid{ColumnSpacing=16};
         middle.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
-        middle.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto,MinWidth=172});
+        middle.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(228)});
         root.Children.Add(middle); Grid.SetRow(middle,1);
         var table=new Grid{RowSpacing=8};
         table.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
@@ -115,13 +116,15 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
             f.TextChanged+=(_,_)=>Filter();
         }
         BuildBand(header,new Border(),new FrameworkElement[]{tabButton,icons,filters[0],filters[1],filters[2],filters[3],groupSearch},true);
-        var down=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
+        var down=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Visible,
+            HorizontalScrollMode=ScrollMode.Disabled,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,
+            HorizontalContentAlignment=HorizontalAlignment.Stretch};
         table.Children.Add(down);Grid.SetRow(down,1);
         var side=new StackPanel{Spacing=15,Padding=new Thickness(4,8,4,4)};
         var sidebar=new ScrollViewer{Content=side,HorizontalScrollMode=ScrollMode.Disabled,
             HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
         middle.Children.Add(sidebar); Grid.SetColumn(sidebar,1);
-        detail.MaxWidth=164;
+        detail.HorizontalAlignment=HorizontalAlignment.Stretch;
         side.Children.Add(Label(LocalizationManager.GetString("Editor_Preview")));
         side.Children.Add(preview);
         side.Children.Add(detail);
@@ -137,14 +140,14 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         side.Children.Add(itemLaunchBehavior);
         var shortcuts=new Grid{ColumnSpacing=10,RowSpacing=4};
         shortcuts.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
-        shortcuts.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
+        shortcuts.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
         foreach(var (key,action) in new[]{("Enter",LocalizationManager.GetString("Editor_Down")),("Shift+Enter",LocalizationManager.GetString("Editor_Up")),
             ("Tab",LocalizationManager.GetString("Editor_Next")),("Ctrl+S",LocalizationManager.GetString("Editor_SaveAll")),("Ctrl+Enter",LocalizationManager.GetString("Editor_Save"))})
         {
             int row=shortcuts.RowDefinitions.Count;
             shortcuts.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
             var shortcut=new TextBlock{Text=key,FontSize=13,TextWrapping=TextWrapping.NoWrap};
-            var description=new TextBlock{Text=action,FontSize=13,TextWrapping=TextWrapping.NoWrap};
+            var description=new TextBlock{Text=action,FontSize=13,TextWrapping=TextWrapping.Wrap};
             Grid.SetRow(shortcut,row);
             Grid.SetRow(description,row);
             Grid.SetColumn(description,1);
@@ -160,7 +163,7 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         toggle.Click+=(_,_)=>{
             bool hide=sidebar.Visibility==Visibility.Visible;
             sidebar.Visibility=hide?Visibility.Collapsed:Visibility.Visible;
-            middle.ColumnDefinitions[1].MinWidth=hide?0:172;
+            middle.ColumnDefinitions[1].Width=new GridLength(hide?0:228);
             middle.ColumnSpacing=hide?0:16;
             toggle.Content=hide?LocalizationManager.GetString("Editor_Show"):LocalizationManager.GetString("Editor_Hide");
         };
@@ -194,6 +197,22 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
     static string[] Texts(DraftSeed d)=>new[]{d.Name,d.Link,d.Args,d.Note};
     static DraftSeed Set(DraftSeed d,int col,string text)=>col switch{
         0=>d with{Name=text},1=>d with{Link=text},2=>d with{Args=text},_=>d with{Note=text}};
+    void FitToOwnerDisplay()
+    {
+        var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(owner.AppWindow.Id,
+            Microsoft.UI.Windowing.DisplayAreaFallback.Nearest);
+        if (area == null) return;
+        var work = area.WorkArea;
+        var size = AppWindow.Size;
+        int width = Math.Min(size.Width, work.Width);
+        int height = Math.Min(size.Height, work.Height);
+        double scale = root.XamlRoot?.RasterizationScale ?? 1;
+        MinWidth = Math.Min(MinWidth, Math.Floor(work.Width / scale));
+        MinHeight = Math.Min(MinHeight, Math.Floor(work.Height / scale));
+        AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(
+            work.X + (work.Width - width) / 2, work.Y + (work.Height - height) / 2, width, height));
+    }
+
     void Add(GridViewTile tile,Tab tab,GridViewTileGroup group)
     {
         var data=new DraftSeed(tile.DisplayText??"",string.IsNullOrWhiteSpace(tile.Link)?tile.ExecutingPath:tile.Link,

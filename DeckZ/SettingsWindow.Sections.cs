@@ -46,6 +46,16 @@ public sealed partial class SettingsWindow
     readonly TextBlock[] labels = new TextBlock[sectionKeys.Length];
     Action saveSchedule, refreshHistory;
     string historyLanguage;
+    bool winXSectionReady;
+    private void ExpandAccountSettings(Expander sender, ExpanderExpandingEventArgs args)
+    {
+        if (sender.Content == null) BuildAccountSettings();
+    }
+
+    private void ExpandLaunchOptions(Expander sender, ExpanderExpandingEventArgs args)
+    {
+        if (sender.Content == null) BuildLaunchOptions();
+    }
     static string SectionText(string key) => LocalizationManager.GetString("Section"+key);
 
     void InitializeSections()
@@ -72,8 +82,7 @@ public sealed partial class SettingsWindow
         ResetSnap.Click += (_,_)=>SaveLocalOptions(LocalOptions.Current with { SnapCapture=15, SnapRelease=30 });
         Activated+=(_,e)=>{ if(e.WindowActivationState!=WindowActivationState.Deactivated)
         {
-            refreshHistory?.Invoke();
-            RefreshWinXSection();
+            if (winXSectionReady) RefreshWinXSection();
         } };
         SettingsScroll.ViewChanged+=(_,_)=>MarkSection();
         Sections.SizeChanged+=(_,_)=>MarkSection();
@@ -113,8 +122,10 @@ public sealed partial class SettingsWindow
         AppearanceAction.Content=SectionText("Theme");
         AccountDisplayCard.Header = AccountText("Account");
         LaunchOptionsCard.Header = AccountText("LaunchOptions");
-        BuildAccountSettings();
-        BuildLaunchOptions();
+        if (AccountDisplayCard.IsExpanded) BuildAccountSettings();
+        else AccountDisplayCard.Content = null;
+        if (LaunchOptionsCard.IsExpanded) BuildLaunchOptions();
+        else LaunchOptionsCard.Content = null;
         ScheduleCard.Header=SectionText("Schedule");
         SnapCard.Header=SectionText("Snap");
         SnapCard.Description=SectionText("SnapHint");
@@ -128,10 +139,14 @@ public sealed partial class SettingsWindow
         if(historyLanguage!=lang)
         {
             saveSchedule=null;
-            BuildHistory();
+            refreshHistory = null;
+            HistoryPanel.Children.Clear();
             historyLanguage=lang;
         }
-        RefreshWinXSection();
+        if (winXSectionReady) RefreshWinXSection();
+        else if (winXSection.Children.Count == 0)
+            winXSection.Children.Add(new TextBlock { Text = SectionText("WinX"), FontSize = 20,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
         MarkSection();
     }
 
@@ -173,7 +188,16 @@ public sealed partial class SettingsWindow
     void JumpToSection(int index)
     {
         if(index<0)return;
-        if (headings[index] == BackupHeading) refreshHistory?.Invoke();
+        if (headings[index] == BackupHeading)
+        {
+            if (refreshHistory == null) BuildHistory();
+            else refreshHistory();
+        }
+        if (headings[index] == winXSection && !winXSectionReady)
+        {
+            winXSectionReady = true;
+            RefreshWinXSection();
+        }
         if (headings[index] == AdvancedGroup) AdvancedGroup.IsExpanded=true;
         Sections.UpdateLayout();
         SettingsScroll.ChangeView(null,Math.Clamp(Top(index),0,SettingsScroll.ScrollableHeight),null,true);
@@ -190,5 +214,13 @@ public sealed partial class SettingsWindow
             if(Top(i)<=marker)active=i;
         if(offset>0 && offset>=SettingsScroll.ScrollableHeight-1) active=headings.Length-1;
         Navigation.SelectedIndex=active;
+        double bottom = offset + SettingsScroll.ViewportHeight;
+        if (refreshHistory == null && Top(Array.IndexOf(headings, BackupHeading)) <= bottom)
+            BuildHistory();
+        if (!winXSectionReady && Top(Array.IndexOf(headings, winXSection)) <= bottom)
+        {
+            winXSectionReady = true;
+            RefreshWinXSection();
+        }
     }
 }

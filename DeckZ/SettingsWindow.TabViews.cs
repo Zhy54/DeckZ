@@ -12,11 +12,58 @@ public sealed partial class SettingsWindow
     private sealed record TabViewChoice(TabViewItem Tab, string Title);
     private TabViewChoice[] tabViewChoices = Array.Empty<TabViewChoice>();
     private bool readingTabView;
+    private bool tabFontsLoaded;
+    private int fieldsPerRow;
+    private bool targetFieldVisible, launchFieldVisible;
+
+    private void TabViewFields_SizeChanged(object sender, SizeChangedEventArgs e) => LayoutTabViewFields();
+
+    private void LayoutTabViewFields()
+    {
+        int columns = TabViewFields.ActualWidth >= 525 ? 2 : 1;
+        bool hasTarget = TabViewTarget.Visibility == Visibility.Visible;
+        bool hasLaunch = PageLaunchField.Visibility == Visibility.Visible;
+        if (fieldsPerRow == columns && targetFieldVisible == hasTarget && launchFieldVisible == hasLaunch) return;
+        fieldsPerRow = columns;
+        targetFieldVisible = hasTarget;
+        launchFieldVisible = hasLaunch;
+        TabViewFields.ColumnDefinitions[1].Width = columns == 2 ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        TabViewFields.RowDefinitions.Clear();
+        var fields = new FrameworkElement[] { TabViewTarget, TabViewMode, TabViewWidth, TabViewAlign,
+            TabViewFont, TabViewFontSize, TabViewIconSize, PageLaunchField };
+        int index = 0;
+        foreach (var field in fields)
+        {
+            if (field.Visibility == Visibility.Collapsed) continue;
+            int row = index / columns;
+            if (row == TabViewFields.RowDefinitions.Count)
+                TabViewFields.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Grid.SetRow(field, row);
+            Grid.SetColumn(field, index % columns);
+            index++;
+        }
+    }
+
+    private void LoadTabFonts()
+    {
+        if (tabFontsLoaded) return;
+        tabFontsLoaded = true;
+        string selected = TabViewFont.SelectedIndex > 0 ? TabViewFont.SelectedItem as string : "";
+        readingTabView = true;
+        try
+        {
+            foreach (string name in InstalledFontNames.Value)
+                if (!TabViewFont.Items.Contains(name)) TabViewFont.Items.Add(name);
+            TabViewFont.SelectedIndex = string.IsNullOrEmpty(selected) ? 0 : TabViewFont.Items.IndexOf(selected);
+        }
+        finally { readingTabView = false; }
+    }
 
     private static string TabViewText(string key) => LocalizationManager.GetString("TabView" + key);
 
     private void InitializeTabViews()
     {
+        TabViewFont.DropDownOpened += (_, _) => LoadTabFonts();
         PerTabViewSwitch.IsOn = ProfileStore.Options.PerTabSettingsEnabled;
         PerTabViewSwitch.Toggled += (_, _) =>
         {
@@ -80,7 +127,6 @@ public sealed partial class SettingsWindow
             if (TabViewFont.Items.Count == 0)
             {
                 TabViewFont.Items.Add(TabViewText("DefaultFont"));
-                foreach (string font in InstalledFontNames.Value) TabViewFont.Items.Add(font);
             }
             else
             {
@@ -129,6 +175,7 @@ public sealed partial class SettingsWindow
         try
         {
             TabViewTarget.Visibility = perTab ? Visibility.Visible : Visibility.Collapsed;
+            LayoutTabViewFields();
             TabViewsHeading.Text = SectionText(perTab ? "TabViews" : "GlobalView");
             TabViewMode.IsEnabled = TabViewAlign.IsEnabled = TabViewFont.IsEnabled =
                 TabViewWidth.IsEnabled = TabViewFontSize.IsEnabled = TabViewIconSize.IsEnabled = enabled;

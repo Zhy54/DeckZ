@@ -63,8 +63,8 @@ public sealed partial class MainWindow
         double height = Math.Floor(GridViewBackground.ActualHeight - margin.Top - margin.Bottom);
         if (height < 1) return;
         var sample = panel.Children.OfType<GridViewItem>().FirstOrDefault();
-        double row = CurrentView.IsList && panel is ItemsWrapGrid list && double.IsFinite(list.ItemHeight)
-            ? list.ItemHeight
+        double row = CurrentView.IsList
+            ? ListRowPitch
             : sample == null ? 0 : sample.ActualHeight + sample.Margin.Top + sample.Margin.Bottom;
         if (row <= 0 && ItemsGridView.Items.Count > 0) return;
         pageStep = row > 0 ? row * Math.Max(1, Math.Floor((height + .1) / row)) : height;

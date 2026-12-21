@@ -91,8 +91,6 @@ namespace DeckZ
     // Update hotkey button text
             UpdateHotkeyButtonText();
 
-        // Update cache information
-            UpdateCacheInfo();
 
        // Set language selection
             SetLanguageSelection();

@@ -15,10 +15,12 @@ namespace DeckZ
      /// <summary>
         /// Update cache information display
   /// </summary>
- private void UpdateCacheInfo()
+        private int cacheReadId;
+        private async void UpdateCacheInfo()
         {
-     // Update cache size
-            long cacheSize = IconHelpers.GetFaviconCacheSize();
+            int id = ++cacheReadId;
+            long cacheSize = await System.Threading.Tasks.Task.Run(IconHelpers.GetFaviconCacheSize);
+            if (id != cacheReadId) return;
             string sizeText = cacheSize == 0 ? LocalizationManager.GetString("CacheSizeEmpty") :
         cacheSize < 1024 ? $"{cacheSize} bytes" :
       cacheSize < 1024 * 1024 ? $"{cacheSize / 1024:F2} KB" :

@@ -142,9 +142,12 @@ internal sealed partial class BatchWindow
     {
         if(across.ActualWidth<=0 || cell is not Control { FocusState: FocusState.Keyboard })return;
         double x=cell.TransformToVisual(across).TransformPoint(new Point()).X;
-        double left=bands[0].Name.ActualWidth;
-        if(x<left && across.HorizontalOffset>bands[0].Name.ActualOffset.X)
-            across.ChangeView(Math.Max(0,across.HorizontalOffset+x-left),null,null,true);
+        double left = across.HorizontalOffset > bands[0].Name.ActualOffset.X ? bands[0].Name.ActualWidth : 0;
+        double right = across.ViewportWidth;
+        double offset = cell.ActualWidth >= right - left || x < left
+            ? x - left : Math.Max(0, x + cell.ActualWidth - right);
+        if (Math.Abs(offset) > .5)
+            across.ChangeView(Math.Clamp(across.HorizontalOffset + offset, 0, across.ScrollableWidth), null, null, true);
     }
     sealed partial class ColumnGrip : UserControl
     {

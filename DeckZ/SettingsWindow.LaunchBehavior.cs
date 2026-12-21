@@ -72,7 +72,12 @@ public sealed partial class SettingsWindow
     private void BuildPageLaunchOptions(TabViewItem tab)
     {
         PageLaunchOptions.Children.Clear();
-        if (tab == null) return;
+        PageLaunchField.Visibility = tab == null ? Visibility.Collapsed : Visibility.Visible;
+        if (tab == null)
+        {
+            PageLaunchField.Content = null;
+            return;
+        }
         var launcher = App.MainWindow;
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap };
         var behavior = new ComboBox { Header = AccountText("LaunchBehavior"), HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -116,7 +121,7 @@ public sealed partial class SettingsWindow
                 error.Text = ex.Message;
             }
         };
-        PageLaunchOptions.Children.Add(behavior);
+        PageLaunchField.Content = behavior;
         PageLaunchOptions.Children.Add(reset);
         PageLaunchOptions.Children.Add(error);
     }

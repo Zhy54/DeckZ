@@ -25,6 +25,7 @@ public sealed partial class MainWindow
         ProfileStore.Options.PerTabSettingsEnabled ? SavedView(tab) ?? GlobalView : GlobalView;
 
     private TabViewOptions CurrentView => EffectiveView(CurrentPage);
+    private double ListRowPitch => TileAppearance.ListHeight(CurrentView) + 2;
     private static string ViewText(string key) => LocalizationManager.GetString("TabView" + key);
 
     internal bool CanSetTabView => singleEditor == null && !UserSettingsClass.RestartPending;
@@ -107,7 +108,7 @@ public sealed partial class MainWindow
         if (listPanel != null)
         {
             listPanel.ItemWidth = columns.Width + gap;
-            listPanel.ItemHeight = TileAppearance.ListHeight(view) + 2;
+            listPanel.ItemHeight = ListRowPitch;
             listPanel.MaximumRowsOrColumns = columns.Count;
         }
         if (listColumnWidth != columns.Width)

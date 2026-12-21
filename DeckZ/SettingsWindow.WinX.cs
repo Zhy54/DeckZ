@@ -75,7 +75,7 @@ public sealed partial class SettingsWindow
         if (main == null) return;
         string Label(string key) => LocalizationManager.GetString(key);
         winXSection.Children.Clear();
-        winXSection.Children.Add(new TextBlock { Text = "Win+X", FontSize = 24 });
+        winXSection.Children.Add(new TextBlock { Text = SectionText("WinX"), FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
         var toggle = new ToggleSwitch
         {
             Header = Label("WinXShow"),

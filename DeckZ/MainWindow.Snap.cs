@@ -98,28 +98,31 @@ public sealed partial class MainWindow
     struct ResizeRect { public int Left, Top, Right, Bottom; }
 
     // Work in physical pixels for WM_SIZING. Round only the final target.
-    static (int Cells, int Target, bool Near) SnapAxis(int proposed, double chrome, double pitch, double minimum, int held = 0)
+    static (int Cells, int Target, bool Near) SnapAxis(int proposed, double chrome, double pitch, double minimum, int held = 0, double minimumCapturePixels = 0)
     {
         double units = (proposed - chrome) / pitch;
-        int cells = Math.Max(1, (int)Math.Round(units));
+        int firstAllowed = Math.Max(1, (int)Math.Ceiling((minimum - chrome - 1) / pitch));
+        int cells = Math.Max(firstAllowed, (int)Math.Round(units));
         int target = (int)Math.Ceiling(chrome + cells * pitch - .0001);
         // Once latched, give the pointer more travel before releasing this axis.
         // A jump to a different cell must still meet the narrower entry threshold.
         double tolerance = cells == held ? ReleaseRange : CaptureRange;
-        return (cells, target, Math.Abs(units - cells) <= tolerance + 1e-7 && target >= minimum);
+        return (cells, target, Math.Abs(proposed - (chrome + cells * pitch)) <= Math.Max(minimumCapturePixels, tolerance * pitch) + 1e-7 && target >= minimum);
     }
 
     bool SnapEdges(int edge, ref ResizeRect rect)
     {
         if (!LocalOptions.Current.SnapGrid || LocalOptions.Current.SizeLocked ||
             AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Restored } ||
-            GridViewBackground.XamlRoot == null || GridViewBackground.ActualWidth <= 0 ||
-            ItemsGridView.ItemsPanelRoot is not Panel panel) { ResetSnap(); return false; }
+            GridViewBackground.XamlRoot == null || GridViewBackground.ActualWidth <= 0) { ResetSnap(); return false; }
+        bool listMode = CurrentView.IsList;
+        var panel = ItemsGridView.ItemsPanelRoot as Panel;
+        if (!listMode && panel == null) { ResetSnap(); return false; }
 
         bool left = edge is 1 or 4 or 7, right = edge is 2 or 5 or 8;
         bool top = edge is 3 or 4 or 5, bottom = edge is 6 or 7 or 8;
         double scale = GridViewBackground.XamlRoot.RasterizationScale;
-        var item = panel.Children.OfType<GridViewItem>().FirstOrDefault(i => i.ActualHeight > 0);
+        var item = panel?.Children.OfType<GridViewItem>().FirstOrDefault(i => i.ActualHeight > 0);
         var margin = ItemsGridView.Margin;
         double pitch = UserSettingsClass.GridPosition == "FixedColumns" || item == null
             ? Math.Ceiling(UserSettingsClass.ScaledTileWidth + 4)
@@ -136,10 +139,10 @@ public sealed partial class MainWindow
         double border = dragFrame.Value.Width + (Container.ActualWidth - GridViewBackground.ActualWidth + inset) * scale;
         double header = dragFrame.Value.Height + (Container.ActualHeight - GridViewBackground.ActualHeight + margin.Top + margin.Bottom) * scale;
         var x = SnapAxis(rect.Right - rect.Left, border, pitch * scale, MinWidth * scale, snappedColumns);
-        double row = CurrentView.IsList && panel is ItemsWrapGrid list && double.IsFinite(list.ItemHeight)
-            ? list.ItemHeight : item == null ? 0 : item.ActualHeight + item.Margin.Top + item.Margin.Bottom;
-        var y = SnapAxis(rect.Bottom - rect.Top, header, Math.Max(1, row * scale), MinHeight * scale, snappedRows);
-        bool snapX = !CurrentView.IsList && (left || right) && x.Near;
+        double row = listMode ? ListRowPitch : item == null ? 0 : item.ActualHeight + item.Margin.Top + item.Margin.Bottom;
+        var y = SnapAxis(rect.Bottom - rect.Top, header, Math.Max(1, row * scale), MinHeight * scale, snappedRows,
+            listMode ? Math.Min(row / 3, 8 * CaptureRange / .15) * scale : 0);
+        bool snapX = !listMode && (left || right) && x.Near;
         bool snapY = row > 0 && (top || bottom) && y.Near;
         if (snapX)
         {

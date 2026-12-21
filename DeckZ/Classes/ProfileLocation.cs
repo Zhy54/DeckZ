@@ -12,7 +12,7 @@ internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, 
         (File.Exists(Path.Combine(AppContext.BaseDirectory, "deckz-test-profile")) &&
          File.Exists(Path.Combine(AppContext.BaseDirectory, "enable-test-launcher-hotkey")));
     internal string Settings => Path.Combine(Root, "UserCache");
-    internal const string TrialVersion = "1.0.2.2 Beta 12";
+    internal const string TrialVersion = "1.0.2.2";
     internal static ProfileLocation Current { get; } = Resolve(
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeckZ"),
         AppContext.BaseDirectory);

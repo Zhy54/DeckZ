@@ -136,9 +136,10 @@ public sealed partial class MainWindow
         double border = dragFrame.Value.Width + (Container.ActualWidth - GridViewBackground.ActualWidth + inset) * scale;
         double header = dragFrame.Value.Height + (Container.ActualHeight - GridViewBackground.ActualHeight + margin.Top + margin.Bottom) * scale;
         var x = SnapAxis(rect.Right - rect.Left, border, pitch * scale, MinWidth * scale, snappedColumns);
-        double row = item == null ? 0 : item.ActualHeight + item.Margin.Top + item.Margin.Bottom;
+        double row = CurrentView.IsList && panel is ItemsWrapGrid list && double.IsFinite(list.ItemHeight)
+            ? list.ItemHeight : item == null ? 0 : item.ActualHeight + item.Margin.Top + item.Margin.Bottom;
         var y = SnapAxis(rect.Bottom - rect.Top, header, Math.Max(1, row * scale), MinHeight * scale, snappedRows);
-        bool snapX = (left || right) && x.Near;
+        bool snapX = !CurrentView.IsList && (left || right) && x.Near;
         bool snapY = row > 0 && (top || bottom) && y.Near;
         if (snapX)
         {
@@ -154,6 +155,8 @@ public sealed partial class MainWindow
         IndicateSnap(snapX ? x.Cells : 0, snapY ? y.Cells : 0, left, top);
         int cols = snapX ? x.Cells : Math.Max(1,(int)Math.Floor((rect.Right-rect.Left-border)/(pitch*scale)));
         int rows = snapY ? y.Cells : row <= 0 ? 0 : Math.Max(1,(int)Math.Floor((rect.Bottom-rect.Top-header)/(row*scale)));
+        if (CurrentView.IsList && panel is ItemsWrapGrid listColumns)
+            cols = listColumns.MaximumRowsOrColumns;
         SnapText.Text = LocalizationManager.GetString("SectionGrid", cols, rows)
                 + $"   ·   {rect.Right - rect.Left} × {rect.Bottom - rect.Top} px";
         return true;

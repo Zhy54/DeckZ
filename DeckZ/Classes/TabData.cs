@@ -24,6 +24,9 @@ namespace DeckZ.Classes
         [JsonPropertyName("hideAfterLaunch")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool? HideAfterLaunch { get; set; }
+        [JsonPropertyName("view")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public TabViewOptions View { get; set; }
 
         [JsonPropertyName("locked")]
         public bool Locked { get; set; }

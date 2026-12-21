@@ -126,6 +126,8 @@
                         VerticalAlignment="Top"
                         GotFocus="SearchBox_GotFocus"
                         PlaceholderText="Search through everything in DeckZ"
+                        DisplayMemberPath="Label"
+                        TextMemberPath="Label"
                         QueryIcon="Find"
                         QuerySubmitted="SearchBox_QuerySubmitted"
                         SuggestionChosen="SearchBox_SuggestionChosen"
@@ -227,7 +229,8 @@
                                 StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                         </Button>
                         <!-- Shared tab and item state. Both modes render the same tab controls above. -->
-                        <muxc:TabView x:Name="MainTabView" Visibility="Collapsed"
+                        <muxc:TabView x:Name="MainTabView" Width="0" Height="0" MinWidth="0" MinHeight="0"
+                            Opacity="0" IsHitTestVisible="False" IsTabStop="False"
                             IsAddTabButtonVisible="False" SelectionChanged="MainTabView_SelectionChanged" />
                     </Grid>
 
@@ -285,6 +288,18 @@
                         Background="{ThemeResource ControlFillColorDefaultBrush}">
 
                         <Grid.Resources>
+                            <Style x:Key="ListContainerStyle" TargetType="GridViewItem">
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="Margin" Value="0" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="MinWidth" Value="0" />
+                                <Setter Property="MinHeight" Value="0" />
+                                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                            </Style>
+                            <ItemsPanelTemplate x:Key="ListColumnsPanel">
+                                <ItemsWrapGrid Orientation="Horizontal" HorizontalAlignment="Left"
+                                               Loaded="ListColumnsPanel_Loaded" />
+                            </ItemsPanelTemplate>
                             <ItemsPanelTemplate x:Key="FixedColumnsPanel">
                                 <ItemsWrapGrid Orientation="Horizontal" HorizontalAlignment="Left"
                                                Loaded="FixedColumnsPanel_Loaded" />

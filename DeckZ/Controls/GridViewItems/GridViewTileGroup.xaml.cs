@@ -68,8 +68,33 @@ namespace DeckZ.Controls.GridViewItems
         private static void OnSizeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
             => ((GridViewTileGroup)d).RefreshAppearance();
 
+        private TabViewOptions listAppearance;
+        private double listWidth;
+
+        internal void SetListAppearance(TabViewOptions view, double width)
+        {
+            if (listAppearance == view && listWidth == width) return;
+            if (listAppearance == null && view == null) return;
+            if (listAppearance != null && view == null)
+            {
+                TileAppearance.RestoreGrid(GroupPanel, ItemsPreviewGrid, TileText);
+                ItemsPreviewGrid.HorizontalAlignment = HorizontalAlignment.Center;
+                ItemsPreviewGrid.VerticalAlignment = VerticalAlignment.Center;
+            }
+            listAppearance = view;
+            listWidth = width;
+            RefreshAppearance();
+        }
+
         internal void RefreshAppearance()
         {
+            if (listAppearance != null)
+            {
+                TileAppearance.ApplyList(ControlBorder, GroupPanel, ItemsPreviewGrid, TileText, listAppearance, listWidth);
+                foreach (Image image in ItemsPreviewGrid.Children) image.Margin = new Thickness(0);
+                return;
+            }
+
             if (Size <= 0) return;
             double scale = Math.Sqrt(Size);
             TileAppearance.Apply(ControlBorder, TileText, scale);
@@ -152,7 +177,7 @@ namespace DeckZ.Controls.GridViewItems
                 double ControlSize = Math.Sqrt(Size);
                 Image image = new Image();
                 image.Source = Items[i].ImageSource;
-                image.Margin = new Thickness(ControlSize * 2.5);
+                image.Margin = new Thickness(listAppearance == null ? ControlSize * 2.5 : 0);
                 image.Stretch = Stretch.Uniform;
                 image.HorizontalAlignment = HorizontalAlignment.Center;
                 image.VerticalAlignment = VerticalAlignment.Center;
@@ -211,6 +236,9 @@ namespace DeckZ.Controls.GridViewItems
             ItemsGridView.Items.Clear();
             foreach (GridViewTile gridViewTile in Items)
             {
+                gridViewTile.SetListAppearance(null, 0);
+                if (gridViewTile.Size == UserSettingsClass.GridScale) gridViewTile.RefreshAppearance();
+                else gridViewTile.Size = UserSettingsClass.GridScale;
                 ItemsGridView.Items.Add(gridViewTile);
             }
 

@@ -15,10 +15,17 @@ namespace DeckZ
     public sealed partial class MainWindow
     {
  List<GridViewTile> AllItems = new List<GridViewTile>();
-        List<string> SearchBoxDropdownItems = new List<string>();
+        private sealed record SearchSuggestion(GridViewTile Tile)
+        {
+            public string Label => Tile.DisplayText ?? "";
+            public override string ToString() => Label;
+        }
 
  private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
-        {
+        => CollectSearchItems();
+
+        private void CollectSearchItems()
+ {
       AllItems.Clear();
 
             // Retrieve all the items in DeckZ
@@ -41,32 +48,28 @@ namespace DeckZ
     }
 
         private void SearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
- {
-   // Only get results when it was a user typing, 
-         // otherwise assume the value got filled in by TextMemberPath 
-       // or the handler for SuggestionChosen.
-       if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
         {
-        // Set the ItemsSource to be your filtered dataset
-          SearchBoxDropdownItems = new List<string>();
-      foreach (GridViewTile gridViewTile in AllItems)
-              {
-                    if (gridViewTile.DisplayText.ToLower().Contains(sender.Text.ToLower()))
-       {
-       SearchBoxDropdownItems.Add(gridViewTile.DisplayText);
-       }
-      }
- sender.ItemsSource = SearchBoxDropdownItems;
-            }
-  }
+            if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
+            CollectSearchItems();
+            sender.ItemsSource = AllItems.FindAll(tile =>
+                    (tile.DisplayText ?? "").Contains(sender.Text ?? "", StringComparison.OrdinalIgnoreCase))
+                .ConvertAll(tile => new SearchSuggestion(tile));
+        }
 
         private void SearchBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
         {
-sender.Text = args.SelectedItem.ToString();
+            if (args.SelectedItem is SearchSuggestion suggestion) sender.Text = suggestion.Label;
         }
 
    private async void SearchBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
      {
+        if (args.ChosenSuggestion is SearchSuggestion chosen)
+        {
+            CollectSearchItems();
+            if (AllItems.Contains(chosen.Tile)) await chosen.Tile.StartAssociatedProcess();
+            sender.Text = "";
+            return;
+        }
         string query = sender.Text?.Trim();
    
    // If query is empty, do nothing
@@ -220,42 +223,13 @@ if (char.IsLetter(query[0]) && query[1] == ':')
      }
         }
 
-     // Original search functionality - search through items
-            // If there's nothing in the dropdown of the SearchBox, don't do anything
-    if (SearchBoxDropdownItems.Count <= 0)
-       {
-     return;
-}
-
-        string chosenSuggestion = "";
-  if (args.ChosenSuggestion != null)
-            {
-    // User selected an item from the suggestion list, take an action on it here.
- chosenSuggestion = args.ChosenSuggestion.ToString();
-     }
-            else
-  {
-      chosenSuggestion = SearchBoxDropdownItems[0];
-  }
-
-         sender.Text = chosenSuggestion;
-
-     // Find the corresponding GridViewTile, and start its associated process
-          foreach (GridViewTile gridViewTile in AllItems)
-            {
-    if (gridViewTile.DisplayText.ToLower() == chosenSuggestion.ToLower())
-       {
-        await gridViewTile.StartAssociatedProcess();
-      
-      break;
-     }
-   }
-
-      AllItems.Clear();
- SearchBoxDropdownItems.Clear();
-          
-   // Clear search box
-    sender.Text = "";
+        CollectSearchItems();
+        var match = AllItems.Find(tile => (tile.DisplayText ?? "").Contains(query, StringComparison.OrdinalIgnoreCase));
+        if (match != null)
+        {
+            await match.StartAssociatedProcess();
+            sender.Text = "";
+        }
         }
     }
 }

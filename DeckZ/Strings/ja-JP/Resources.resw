@@ -1252,4 +1252,25 @@
   <data name="EdgeKeepVisible" xml:space="preserve"><value>DeckZ を表示したままにする</value></data>
   <data name="SectionTabViews" xml:space="preserve"><value>タブ表示</value></data>
   <data name="SectionPerTabOptions" xml:space="preserve"><value>タブごとの設定を有効にする</value></data>
+  <data name="TabViewMenu" xml:space="preserve"><value>表示</value></data>
+  <data name="TabViewGrid" xml:space="preserve"><value>アイコングリッド</value></data>
+  <data name="TabViewList" xml:space="preserve"><value>リスト</value></data>
+  <data name="TabViewOptions" xml:space="preserve"><value>リスト設定</value></data>
+  <data name="TabViewWidth" xml:space="preserve"><value>目標列幅（DIP）</value></data>
+  <data name="TabViewAlignment" xml:space="preserve"><value>列全体の配置</value></data>
+  <data name="TabViewLeft" xml:space="preserve"><value>左揃え</value></data>
+  <data name="TabViewCenter" xml:space="preserve"><value>中央揃え</value></data>
+  <data name="TabViewRight" xml:space="preserve"><value>右揃え</value></data>
+  <data name="TabViewFill" xml:space="preserve"><value>均等に広げる</value></data>
+  <data name="TabViewFont" xml:space="preserve"><value>名前のフォント</value></data>
+  <data name="TabViewFontSize" xml:space="preserve"><value>文字サイズ（DIP）</value></data>
+  <data name="TabViewIconSize" xml:space="preserve"><value>アイコンサイズ（DIP）</value></data>
+  <data name="TabViewDefaultFont" xml:space="preserve"><value>システム既定</value></data>
+  <data name="TabViewApply" xml:space="preserve"><value>適用</value></data>
+  <data name="TabViewCancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="PresetEditWidth" xml:space="preserve"><value>ウィンドウ幅の編集</value></data>
+  <data name="PresetWidthPx" xml:space="preserve"><value>ウィンドウ外幅（ピクセル）</value></data>
+  <data name="TabViewTarget" xml:space="preserve"><value>編集するタブ</value></data>
+  <data name="SectionGlobalView" xml:space="preserve"><value>共通表示</value></data>
+  <data name="SectionInheritView" xml:space="preserve"><value>共通の表示設定を使う</value></data>
 </root>

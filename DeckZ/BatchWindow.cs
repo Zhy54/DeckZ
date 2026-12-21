@@ -88,7 +88,12 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         tools.Children.Add(Btn(LocalizationManager.GetString("Editor_Undo"),()=>History(false)));
         tools.Children.Add(Btn(LocalizationManager.GetString("Editor_Redo"),()=>History(true)));
         tools.Children.Add(Btn(LocalizationManager.GetString("Editor_Paste"),PasteColumn));
-        tools.Children.Add(Btn(LocalizationManager.GetString("SectionTabViews"), () => owner.OpenSettings(pageView: true)));
+        var viewSettings = Btn(LocalizationManager.GetString("SectionTabViews"), () => owner.OpenSettings(pageView: true));
+        void RefreshViewSettings() => viewSettings.Visibility =
+            ProfileStore.Options.PerTabSettingsEnabled ? Visibility.Visible : Visibility.Collapsed;
+        RefreshViewSettings();
+        Activated += (_, _) => RefreshViewSettings();
+        tools.Children.Add(viewSettings);
         var middle=new Grid{ColumnSpacing=16};
         middle.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
         middle.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto,MinWidth=172});

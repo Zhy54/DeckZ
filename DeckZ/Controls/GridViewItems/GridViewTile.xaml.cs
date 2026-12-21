@@ -78,8 +78,30 @@ namespace DeckZ.Controls.GridViewItems
         private static void OnSizeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
             => ((GridViewTile)d).RefreshAppearance();
 
+        private TabViewOptions listAppearance;
+        private double listWidth;
+
+        internal void SetListAppearance(TabViewOptions view, double width)
+        {
+            if (listAppearance == view && listWidth == width) return;
+            if (listAppearance == null && view == null) return;
+            if (listAppearance != null && view == null)
+                TileAppearance.RestoreGrid(TilePanel, TileIconPanel, TileText);
+            listAppearance = view;
+            listWidth = width;
+            RefreshAppearance();
+        }
+
         internal void RefreshAppearance()
         {
+            if (listAppearance != null)
+            {
+                TileAppearance.ApplyList(ControlBorder, TilePanel, TileIconPanel, TileText, listAppearance, listWidth);
+                TileImage.Margin = new Thickness(0);
+                LinkedFolderImage.Margin = new Thickness(0);
+                return;
+            }
+
             if (Size <= 0) return;
             double scale = Math.Sqrt(Size);
             TileAppearance.Apply(ControlBorder, TileText, scale);
@@ -378,6 +400,7 @@ namespace DeckZ.Controls.GridViewItems
         /// </summary>
         internal string ItemId { get; set; } = Guid.NewGuid().ToString("N");
         internal bool? HideAfterLaunch { get; set; }
+        internal bool AllowUnavailableTarget { get; set; }
 
         public async Task StartAssociatedProcess(bool runAsAdmin = false, bool? minimize = null)
         {
@@ -389,6 +412,13 @@ namespace DeckZ.Controls.GridViewItems
                 if (runAsAdmin || SystemAction == "elevated")
                 {
                     processStartInfo.Verb = "runas";
+                }
+                if (SystemAction == "SearchPanel")
+                {
+                    var result = await SystemSearchPanel.OpenAsync(hide);
+                    if (result == SearchDispatch.Rejected) throw new InvalidOperationException();
+                    if (hide && result == SearchDispatch.Confirmed) App.MainWindow.MinimizeAfterItemLaunch(true);
+                    return;
                 }
                 if (!WinXCommands.TryInvoke(SystemAction))
                     Process.Start(processStartInfo);

@@ -191,8 +191,19 @@
                         <Button x:Name="ApplyWindowTitleSuffix" Click="ApplyWindowTitleSuffix_Click" />
                     </StackPanel>
                 </wct:SettingsCard>
-                <StackPanel x:Name="PageViewGroup" Spacing="8" Visibility="Collapsed">
-                    <TextBlock x:Name="PageViewHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock x:Name="TabViewsHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
+                <StackPanel Margin="0,5,0,0" Spacing="8">
+                    <ComboBox x:Name="TabViewTarget" HorizontalAlignment="Stretch" Visibility="Collapsed" />
+                    <ComboBox x:Name="TabViewMode" HorizontalAlignment="Stretch" />
+                    <NumberBox x:Name="TabViewWidth" HorizontalAlignment="Stretch"
+                               Minimum="140" Maximum="1200" SpinButtonPlacementMode="Inline" />
+                    <ComboBox x:Name="TabViewAlign" HorizontalAlignment="Stretch" />
+                    <ComboBox x:Name="TabViewFont" HorizontalAlignment="Stretch" />
+                    <NumberBox x:Name="TabViewFontSize" HorizontalAlignment="Stretch"
+                               Minimum="10" Maximum="32" SpinButtonPlacementMode="Inline" />
+                    <NumberBox x:Name="TabViewIconSize" HorizontalAlignment="Stretch"
+                               Minimum="12" Maximum="48" SpinButtonPlacementMode="Inline" />
+                    <TextBlock x:Name="TabViewSaveError" TextWrapping="Wrap" Visibility="Collapsed" />
                     <StackPanel x:Name="PageLaunchOptions" Spacing="8" />
                 </StackPanel>
                 <TextBlock x:Name="EditHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
@@ -274,8 +285,8 @@
                         OffContent="No"
                         OnContent="Yes" />
                 </wct:SettingsCard>
-                <wct:SettingsCard x:Name="PageOverridesCard">
-                    <ToggleSwitch x:Name="PageOverridesSwitch" />
+                <wct:SettingsCard x:Name="PerTabViewCard" Margin="0,5,0,0">
+                    <ToggleSwitch x:Name="PerTabViewSwitch" />
                 </wct:SettingsCard>
                 <Expander x:Name="LaunchOptionsCard" Margin="0,5,0,0"
                           HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />

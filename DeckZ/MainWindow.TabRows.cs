@@ -233,7 +233,7 @@ public sealed partial class MainWindow
         }
         var select = ButtonFor(label, name);
         select.Tag = page;
-        select.Click += (_, _) => MainTabView.SelectedItem = page;
+        select.Click += (_, _) => SelectTab(page);
         select.KeyDown += (_, args) =>
         {
             var pages = Pages;
@@ -247,7 +247,7 @@ public sealed partial class MainWindow
                 _ => -1
             };
             if (destination < 0) return;
-            MainTabView.SelectedItem = pages[destination];
+            SelectTab(pages[destination]);
             args.Handled = true;
         };
         cell.Children.Add(select);

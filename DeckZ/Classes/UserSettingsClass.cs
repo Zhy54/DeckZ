@@ -56,6 +56,8 @@ namespace DeckZ.Classes
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string systemAction { get; set; }
         public string itemId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool allowUnavailableTarget { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool? hideAfterLaunch { get; set; }
       public string executingPath { get; set; } = "";
@@ -460,6 +462,7 @@ namespace DeckZ.Classes
           systemAction = gridViewTile.SystemAction,
           executingPath = gridViewTile.ExecutingPath,
           itemId = gridViewTile.ItemId,
+          allowUnavailableTarget = gridViewTile.AllowUnavailableTarget,
      hideAfterLaunch = gridViewTile.HideAfterLaunch,
           executingArguments = gridViewTile.ExecutingArguments,
           description = gridViewTile.Description,
@@ -649,6 +652,7 @@ System.Diagnostics.Debug.WriteLine($"  Saved group {globalFilename}: {gridViewTi
       Name = tab.Header?.ToString() ?? $"Tab {tabIndex + 1}",
 Locked = DeckZ.MainWindow.Locked(tab),
 HideAfterLaunch = DeckZ.MainWindow.PageLaunchBehavior(tab),
+      View = DeckZ.MainWindow.SavedView(tab),
 IsSelected = tabIndex == selectedTabIndex
    };
 
@@ -795,6 +799,9 @@ string cleanIndexStr = indexStr.TrimEnd('/');
        var persistedId = gridViewTileJson.itemId ?? gridViewTileJson.instanceId;
        if (Guid.TryParse(persistedId, out var id) && id != Guid.Empty) gridViewTile.ItemId = persistedId;
        gridViewTile.HideAfterLaunch = gridViewTileJson.hideAfterLaunch;
+       gridViewTile.AllowUnavailableTarget = gridViewTileJson.allowUnavailableTarget || gridViewTileJson.instanceId != null;
+       if (gridViewTile.PresetId == "Search" && gridViewTileJson.executingPath == "search-ms:")
+           gridViewTile.SystemAction = "SearchPanel";
        gridViewTile.ExecutingPath = gridViewTileJson.executingPath;
      gridViewTile.ExecutingArguments = gridViewTileJson.executingArguments;
             gridViewTile.Description = gridViewTileJson.description;
@@ -838,7 +845,7 @@ string cleanIndexStr = indexStr.TrimEnd('/');
 {
   // Shell targets, and user-edited preset and recovery targets, may be unavailable.
        if (gridViewTile.PresetId != null || gridViewTile.SystemAction != null ||
-           gridViewTileJson.instanceId != null)
+           gridViewTile.AllowUnavailableTarget)
        {
            WinXCommands.UseDefaultImage(gridViewTile);
            return gridViewTile;

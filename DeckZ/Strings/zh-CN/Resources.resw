@@ -1268,4 +1268,25 @@
   <data name="EdgeKeepVisible" xml:space="preserve"><value>保持显示</value></data>
   <data name="SectionTabViews" xml:space="preserve"><value>标签页视图</value></data>
   <data name="SectionPerTabOptions" xml:space="preserve"><value>允许各标签页使用独立设置</value></data>
+  <data name="TabViewMenu" xml:space="preserve"><value>视图</value></data>
+  <data name="TabViewGrid" xml:space="preserve"><value>图标网格</value></data>
+  <data name="TabViewList" xml:space="preserve"><value>列表</value></data>
+  <data name="TabViewOptions" xml:space="preserve"><value>列表设置</value></data>
+  <data name="TabViewWidth" xml:space="preserve"><value>目标列宽（DIP）</value></data>
+  <data name="TabViewAlignment" xml:space="preserve"><value>整组列对齐</value></data>
+  <data name="TabViewLeft" xml:space="preserve"><value>靠左</value></data>
+  <data name="TabViewCenter" xml:space="preserve"><value>居中</value></data>
+  <data name="TabViewRight" xml:space="preserve"><value>靠右</value></data>
+  <data name="TabViewFill" xml:space="preserve"><value>等宽铺满</value></data>
+  <data name="TabViewFont" xml:space="preserve"><value>名称字体</value></data>
+  <data name="TabViewFontSize" xml:space="preserve"><value>字号（DIP）</value></data>
+  <data name="TabViewIconSize" xml:space="preserve"><value>小图标大小（DIP）</value></data>
+  <data name="TabViewDefaultFont" xml:space="preserve"><value>系统默认</value></data>
+  <data name="TabViewApply" xml:space="preserve"><value>应用</value></data>
+  <data name="TabViewCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="PresetEditWidth" xml:space="preserve"><value>编辑窗口宽度</value></data>
+  <data name="PresetWidthPx" xml:space="preserve"><value>窗口外宽（物理像素）</value></data>
+  <data name="TabViewTarget" xml:space="preserve"><value>要编辑的标签页</value></data>
+  <data name="SectionGlobalView" xml:space="preserve"><value>全局视图</value></data>
+  <data name="SectionInheritView" xml:space="preserve"><value>恢复继承全局视图</value></data>
 </root>

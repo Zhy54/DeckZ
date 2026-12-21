@@ -23,6 +23,14 @@ public sealed partial class MainWindow
     readonly Border pageTail = new() { Height = 0 };
     bool pagingDrag;
 
+    private void ResetViewPaging()
+    {
+        pageIndex = wheelTravel = 0;
+        lastSwipe = 0;
+        itemScroll = null;
+        if (pageCount > 1) HighlightPage();
+    }
+
     void InitializePaging()
     {
         ItemsGridView.Footer = pageTail;
@@ -55,7 +63,9 @@ public sealed partial class MainWindow
         double height = Math.Floor(GridViewBackground.ActualHeight - margin.Top - margin.Bottom);
         if (height < 1) return;
         var sample = panel.Children.OfType<GridViewItem>().FirstOrDefault();
-        double row = sample == null ? 0 : sample.ActualHeight + sample.Margin.Top + sample.Margin.Bottom;
+        double row = CurrentView.IsList && panel is ItemsWrapGrid list && double.IsFinite(list.ItemHeight)
+            ? list.ItemHeight
+            : sample == null ? 0 : sample.ActualHeight + sample.Margin.Top + sample.Margin.Bottom;
         if (row <= 0 && ItemsGridView.Items.Count > 0) return;
         pageStep = row > 0 ? row * Math.Max(1, Math.Floor((height + .1) / row)) : height;
         double viewport = Math.Min(height, pageStep);
@@ -67,7 +77,9 @@ public sealed partial class MainWindow
         double content = Math.Max(0, itemScroll.ExtentHeight - pageTail.ActualHeight);
         // The default template adds a small footer inset. Only whole tile
         // rows contribute to the count, even at non-integer display scales.
-        int rows = row > 0 ? (int)Math.Round(content / row) : 0;
+        int rows = CurrentView.IsList && panel is ItemsWrapGrid listColumns && listColumns.MaximumRowsOrColumns > 0
+            ? (ItemsGridView.Items.Count + listColumns.MaximumRowsOrColumns - 1) / listColumns.MaximumRowsOrColumns
+            : row > 0 ? (int)Math.Round(content / row) : 0;
         int perScreen = row > 0 ? Math.Max(1, (int)Math.Round(pageStep / row)) : 1;
         int count = ItemsGridView.Items.Count == 0 ? 1 :
             Math.Max(1, (rows + perScreen - 1) / perScreen);

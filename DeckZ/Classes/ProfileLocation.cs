@@ -12,6 +12,7 @@ internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, 
         (File.Exists(Path.Combine(AppContext.BaseDirectory, "deckz-test-profile")) &&
          File.Exists(Path.Combine(AppContext.BaseDirectory, "enable-test-launcher-hotkey")));
     internal string Settings => Path.Combine(Root, "UserCache");
+    internal const string TrialVersion = "1.0.2.2 Beta 9";
     internal static ProfileLocation Current { get; } = Resolve(
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeckZ"),
         AppContext.BaseDirectory);
@@ -23,7 +24,7 @@ internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, 
         if (File.Exists(Path.Combine(location, "deckz-test-profile")))
         {
             string trialId = TestId(location);
-            return new(Path.Combine(local, "Trials", trialId), signal + ".Trial." + trialId, true, false);
+            return new(Path.Combine(location, "TrialProfile"), signal + ".Trial." + trialId, true, false);
         }
         string[] binding;
         try { binding = File.ReadAllLines(Path.Combine(local, "profile-binding.txt")); }

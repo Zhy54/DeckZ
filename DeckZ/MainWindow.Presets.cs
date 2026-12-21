@@ -120,6 +120,24 @@ public sealed partial class MainWindow
         RefreshSizePresets();
     }
 
+    private async System.Threading.Tasks.Task EditPresetWidth(int index)
+    {
+        if (presets[index] is not { Locked: false } preset) return;
+        double scale = Container.XamlRoot?.RasterizationScale ?? 1;
+        var width = ListNumber(PresetText("WidthPx"), preset.Width, Math.Ceiling(MinWidth * scale), 32767);
+        var dialog = new ContentDialog
+        {
+            XamlRoot = Content.XamlRoot,
+            Title = PresetText("EditWidth"),
+            PrimaryButtonText = ViewText("Apply"),
+            CloseButtonText = ViewText("Cancel"),
+            DefaultButton = ContentDialogButton.Primary,
+            Content = width
+        };
+        if (await dialog.ShowAsync() == ContentDialogResult.Primary && double.IsFinite(width.Value))
+            CommitPreset(presets.SetWidth(index, (int)Math.Round(width.Value)));
+    }
+
     private static Button SizeButton() => new()
     {
         Width = 30, Height = 30, MinWidth = 0, MinHeight = 0, Padding = new Thickness(0),
@@ -204,6 +222,9 @@ public sealed partial class MainWindow
             var menu = new MenuFlyout();
             var toggle = new MenuFlyoutItem { Text = PresetText(size.Locked ? "UnlockSlot" : "LockSlot") };
             toggle.Click += (_, _) => CommitPreset(presets.ToggleLock(index));
+            var width = new MenuFlyoutItem { Text = PresetText("EditWidth"), IsEnabled = !size.Locked };
+            width.Click += async (_, _) => await EditPresetWidth(index);
+            menu.Items.Add(width);
             menu.Items.Add(toggle);
             var remove = new MenuFlyoutItem { Text = PresetText("Delete"), IsEnabled = !size.Locked };
             remove.Click += (_, _) => CommitPreset(presets.Delete(index));

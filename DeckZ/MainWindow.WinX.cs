@@ -92,6 +92,7 @@ public sealed partial class MainWindow
                 Tag = WinXCommands.Presets.Select(command => (UserControl)command.CreateTile()).ToList()
             };
             SetPageId(winXPage, WinXPageId);
+            tabViews.Add(winXPage, TabViewOptions.Default with { Mode = "list" });
             AttachTabContextMenu(winXPage);
             pageOrder.Add(winXPage);
         }
@@ -196,6 +197,7 @@ public sealed partial class MainWindow
 
     private void RecordWinXRemoval(UserControl item, IReadOnlyList<UserControl> members, int index)
     {
+        foreach (var tile in TilesIn(item)) tile.AllowUnavailableTarget = true;
         WinXItemIdentity.Ensure(item);
         removedWinX.Add(new(item,
             index > 0 ? WinXItemIdentity.Ensure(members[index - 1]) : null,
@@ -372,6 +374,8 @@ public sealed partial class MainWindow
         CustomImagePath = tile.CustomImagePath,
         ImageSource = tile.ImageSource,
         SystemAction = tile.SystemAction,
+        HideAfterLaunch = tile.HideAfterLaunch,
+        AllowUnavailableTarget = true,
         IsLinkedFolder = tile.IsLinkedFolder,
         Size = tile.Size
     };

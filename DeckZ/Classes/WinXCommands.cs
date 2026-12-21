@@ -13,9 +13,9 @@ internal static class WinXItemIdentity
     private sealed record Identity(string Value);
     private static readonly ConditionalWeakTable<UserControl, Identity> Ids = new();
 
-    internal static string Read(UserControl item) => Ids.TryGetValue(item, out var id) ? id.Value : null;
+    internal static string Read(UserControl item) => item is GridViewTile tile ? tile.ItemId : Ids.TryGetValue(item, out var id) ? id.Value : null;
     internal static string Ensure(UserControl item) =>
-        Ids.GetValue(item, _ => new(Guid.NewGuid().ToString("N"))).Value;
+        item is GridViewTile tile ? tile.ItemId : Ids.GetValue(item, _ => new(Guid.NewGuid().ToString("N"))).Value;
 
     internal static void Restore(UserControl item, string id)
     {
@@ -68,7 +68,7 @@ internal static class WinXCommands
         new("TaskManager", "taskmgr.exe"),
         new("Settings", "ms-settings:"),
         new("Explorer", "explorer.exe"),
-        new("Search", "search-ms:"),
+        new("Search", "search-ms:", Action: "SearchPanel"),
         new("Run", "explorer.exe", Action: "FileRun"),
         new("Desktop", "explorer.exe", Action: "ToggleDesktop"),
         new("Control", "control.exe"),

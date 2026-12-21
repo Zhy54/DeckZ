@@ -9,7 +9,7 @@ namespace DeckZ
 /// </summary>
     public sealed partial class SettingsWindow
     {
-        private static readonly System.Lazy<string[]> InstalledFontNames = new(() =>
+        internal static readonly System.Lazy<string[]> InstalledFontNames = new(() =>
         {
             var names = new System.Collections.Generic.SortedSet<string>(System.StringComparer.CurrentCultureIgnoreCase);
             using var fonts = new System.Drawing.Text.InstalledFontCollection();

@@ -56,7 +56,7 @@ namespace DeckZ
    
                 try
                 {
-                    var errorFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "DeckZ_Startup_Error.txt");
+                    var errorFile = TrialErrorPath("DeckZ_Startup_Error.txt");
                     File.WriteAllText(errorFile, $"{DateTime.Now}\n\nStartup Error:\n\n{ex}\n\nInner Exception:\n{ex.InnerException}");
                 }
                 catch { }
@@ -83,11 +83,6 @@ namespace DeckZ
                 System.Diagnostics.Debug.WriteLine($"[App] MainWindow created: {MainWindow != null}");
   
                 System.Diagnostics.Debug.WriteLine("[App] Activating MainWindow...");
-#if WINDOW_EDGE_BETA
-                if (Environment.GetCommandLineArgs().Contains("--window-edge-smoke") &&
-                    File.Exists(Path.Combine(ProfileLocation.Current.Root, "enable-window-edge-smoke")))
-                    MainWindow.EnableWindowEdgeSmoke();
-#endif
                 MainWindow.Activate();
                 var queue = MainWindow.DispatcherQueue;
                 _wait = System.Threading.ThreadPool.RegisterWaitForSingleObject(_show,
@@ -103,13 +98,16 @@ namespace DeckZ
    
                 try
                 {
-                    var errorFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "DeckZ_Launch_Error.txt");
+                    var errorFile = TrialErrorPath("DeckZ_Launch_Error.txt");
                     File.WriteAllText(errorFile, $"{DateTime.Now}\n\nLaunch Error:\n\n{ex}\n\nInner Exception:\n{ex.InnerException}");
       }
          catch { }
                 throw;
         }
    }
+
+        private static string TrialErrorPath(string name)
+            => Path.Combine(Directory.CreateDirectory(ProfileLocation.Current.Root).FullName, name);
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern int GetCurrentPackageFullName(ref int packageFullNameLength, System.Text.StringBuilder packageFullName);

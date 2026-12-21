@@ -49,10 +49,7 @@ namespace DeckZ
             var title = LocalizationManager.GetString("AppTitle");
             var suffix = ProfileStore.Options.WindowTitleSuffix?.Trim();
             if (!string.IsNullOrEmpty(suffix)) title += " - " + suffix;
-#if WINDOW_EDGE_BETA
-            title += " 1.0.2.2 Beta 7";
-#endif
-            if (ProfileLocation.Current.IsTest) title += " [TEST]";
+            if (ProfileLocation.Current.IsTest) title += $" {ProfileLocation.TrialVersion} [TEST]";
             Title = title;
             AppTitleBar.Title = title;
         }
@@ -187,7 +184,10 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
         }
 
         private void Root_Changed(XamlRoot sender, XamlRootChangedEventArgs args)
-            => UpdateCaptionLayout();
+        {
+            UpdateCaptionLayout();
+            if (CurrentView.IsList) ApplyListLayout();
+        }
 
         private void UpdateCaptionLayout()
         {
@@ -224,10 +224,11 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
                 pinned ? "TooltipUnpinWindow" : "TooltipPinWindow"));
         }
 
-        private static void RefreshItem(object item)
+        private void RefreshItem(object item)
         {
             if (item is GridViewTile tile)
             {
+                tile.SetListAppearance(CurrentView.IsList ? CurrentView : null, listColumnWidth);
                 if (tile.Size == UserSettingsClass.GridScale) tile.RefreshAppearance();
                 else tile.Size = UserSettingsClass.GridScale;
             }
@@ -235,7 +236,9 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             {
                 if (group.Size == UserSettingsClass.GridScale) group.RefreshAppearance();
                 else group.Size = UserSettingsClass.GridScale;
-                foreach (var child in group.Items) RefreshItem(child);
+                group.SetListAppearance(CurrentView.IsList ? CurrentView : null, listColumnWidth);
+                if (!CurrentView.IsList)
+                    foreach (var child in group.Items) RefreshItem(child);
             }
         }
 
@@ -266,6 +269,13 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
         internal void ApplyGridAlignment()
         {
+            if (CurrentView.IsList)
+            {
+                ApplyListLayout();
+                return;
+            }
+
+            LeaveListLayout();
             if (UserSettingsClass.GridPosition == "FixedColumns")
             {
                 ItemsGridView.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -296,13 +306,16 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
         private void FixedColumnsPanel_Loaded(object sender, RoutedEventArgs e)
         {
+            if (CurrentView.IsList) return;
             _fixedColumnsPanel = (ItemsWrapGrid)sender;
             SizeFixedColumns(_fixedColumnsPanel);
         }
 
         private void GridViewBackground_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (UserSettingsClass.GridPosition == "FixedColumns" && _fixedColumnsPanel != null)
+            if (CurrentView.IsList)
+                ApplyListLayout();
+            else if (UserSettingsClass.GridPosition == "FixedColumns" && _fixedColumnsPanel != null)
                 SizeFixedColumns(_fixedColumnsPanel);
             else if (UserSettingsClass.GridPosition == "Center") AlignGridViewCenter();
         }
@@ -490,13 +503,8 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
     internal void OpenSettings(bool pageView = false)
     {
-        if (pageView)
-        {
-            SetUpSettingsWindow();
-            preferences?.ShowPageViewSettings();
-            return;
-        }
         SetUpSettingsWindow();
+        if (pageView) preferences?.ShowPageViewSettings();
     }
 
     private void SetUpSettingsWindow()

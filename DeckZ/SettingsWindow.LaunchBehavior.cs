@@ -69,17 +69,21 @@ public sealed partial class SettingsWindow
         body.Children.Add(error);
     }
 
-    private void BuildPageLaunchOptions()
+    private void BuildPageLaunchOptions(TabViewItem tab)
     {
+        PageLaunchOptions.Children.Clear();
+        if (tab == null) return;
         var launcher = App.MainWindow;
-        var body = PageLaunchOptions;
-        body.Children.Clear();
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        var tabs = launcher.Pages;
-        var page = new ComboBox { Header = AccountText("Page"), HorizontalAlignment = HorizontalAlignment.Stretch };
-        foreach (var tab in tabs) page.Items.Add(tab.Header?.ToString() ?? "");
         var behavior = new ComboBox { Header = AccountText("LaunchBehavior"), HorizontalAlignment = HorizontalAlignment.Stretch };
         foreach (string key in new[] { "InheritGlobal", "AlwaysHide", "KeepVisible" }) behavior.Items.Add(AccountText(key));
+        var reset = new Button { Content = SectionText("InheritView"), IsEnabled = MainWindow.SavedView(tab) != null };
+        reset.Click += (_, _) =>
+        {
+            try { launcher.SetTabView(tab, null); ReadTabView(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            { error.Text = ex.Message; }
+        };
         bool syncing = false;
         void SelectBehavior(bool? value)
         {
@@ -87,15 +91,10 @@ public sealed partial class SettingsWindow
             behavior.SelectedIndex = value == null ? 0 : value.Value ? 1 : 2;
             syncing = false;
         }
-        page.SelectionChanged += (_, _) =>
-        {
-            behavior.IsEnabled = page.SelectedIndex >= 0;
-            SelectBehavior(behavior.IsEnabled ? MainWindow.PageLaunchBehavior(tabs[page.SelectedIndex]) : null);
-        };
+        SelectBehavior(MainWindow.PageLaunchBehavior(tab));
         behavior.SelectionChanged += (_, _) =>
         {
-            if (syncing || page.SelectedIndex < 0) return;
-            var tab = tabs[page.SelectedIndex];
+            if (syncing) return;
             bool? previous = MainWindow.PageLaunchBehavior(tab);
             bool? value = behavior.SelectedIndex switch { 1 => true, 2 => false, _ => null };
             if (value == previous) return;
@@ -117,10 +116,8 @@ public sealed partial class SettingsWindow
                 error.Text = ex.Message;
             }
         };
-        body.Children.Add(page);
-        body.Children.Add(behavior);
-        body.Children.Add(error);
-        behavior.IsEnabled = tabs.Length > 0;
-        page.SelectedIndex = tabs.Length == 0 ? -1 : Math.Max(0, Array.IndexOf(tabs, launcher.CurrentPage));
+        PageLaunchOptions.Children.Add(behavior);
+        PageLaunchOptions.Children.Add(reset);
+        PageLaunchOptions.Children.Add(error);
     }
 }

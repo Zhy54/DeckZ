@@ -1252,4 +1252,25 @@
   <data name="EdgeKeepVisible" xml:space="preserve"><value>DeckZ 계속 표시</value></data>
   <data name="SectionTabViews" xml:space="preserve"><value>탭 보기</value></data>
   <data name="SectionPerTabOptions" xml:space="preserve"><value>탭별 설정 허용</value></data>
+  <data name="TabViewMenu" xml:space="preserve"><value>보기</value></data>
+  <data name="TabViewGrid" xml:space="preserve"><value>아이콘 그리드</value></data>
+  <data name="TabViewList" xml:space="preserve"><value>목록</value></data>
+  <data name="TabViewOptions" xml:space="preserve"><value>목록 설정</value></data>
+  <data name="TabViewWidth" xml:space="preserve"><value>목표 열 너비(DIP)</value></data>
+  <data name="TabViewAlignment" xml:space="preserve"><value>열 전체 정렬</value></data>
+  <data name="TabViewLeft" xml:space="preserve"><value>왼쪽</value></data>
+  <data name="TabViewCenter" xml:space="preserve"><value>가운데</value></data>
+  <data name="TabViewRight" xml:space="preserve"><value>오른쪽</value></data>
+  <data name="TabViewFill" xml:space="preserve"><value>같은 너비로 채우기</value></data>
+  <data name="TabViewFont" xml:space="preserve"><value>이름 글꼴</value></data>
+  <data name="TabViewFontSize" xml:space="preserve"><value>글자 크기(DIP)</value></data>
+  <data name="TabViewIconSize" xml:space="preserve"><value>아이콘 크기(DIP)</value></data>
+  <data name="TabViewDefaultFont" xml:space="preserve"><value>시스템 기본값</value></data>
+  <data name="TabViewApply" xml:space="preserve"><value>적용</value></data>
+  <data name="TabViewCancel" xml:space="preserve"><value>취소</value></data>
+  <data name="PresetEditWidth" xml:space="preserve"><value>창 너비 편집</value></data>
+  <data name="PresetWidthPx" xml:space="preserve"><value>창 외부 너비(픽셀)</value></data>
+  <data name="TabViewTarget" xml:space="preserve"><value>편집할 탭</value></data>
+  <data name="SectionGlobalView" xml:space="preserve"><value>전체 보기 설정</value></data>
+  <data name="SectionInheritView" xml:space="preserve"><value>전체 보기 설정 따르기</value></data>
 </root>

@@ -40,9 +40,10 @@ internal sealed class FlowLine : Panel
 
 public sealed partial class SettingsWindow
 {
-    readonly string[] sectionKeys={"General","Layout","TabViews","Editing","Backup","Advanced","WinX","About"};
+    static readonly string[] sectionKeys={"General","Layout","TabViews","Editing","Backup","Advanced","WinX","About"};
+    static readonly string[] sectionGlyphs={"\uE713","\uE771","\uE8A5","\uE70F","\uE896","\uE9E9","\uE756","\uE946"};
     FrameworkElement[] headings;
-    readonly TextBlock[] labels = new TextBlock[8];
+    readonly TextBlock[] labels = new TextBlock[sectionKeys.Length];
     Action saveSchedule, refreshHistory;
     string historyLanguage;
     static string SectionText(string key) => LocalizationManager.GetString("Section"+key);
@@ -50,11 +51,12 @@ public sealed partial class SettingsWindow
     void InitializeSections()
     {
         Sections.Children.Insert(Sections.Children.IndexOf(AboutHeading), winXSection);
-        headings=new FrameworkElement[]{SettingsHeading,LayoutHeading,PageViewHeading,EditHeading,BackupHeading,AdvancedGroup,winXSection,AboutHeading};
+        headings=new FrameworkElement[]{SettingsHeading,LayoutHeading,TabViewsHeading,EditHeading,BackupHeading,AdvancedGroup,winXSection,AboutHeading};
+        InitializeTabViews();
         for(int i=0;i<headings.Length;i++)
         {
             var row = new StackPanel { Orientation=Orientation.Horizontal, Spacing=12 };
-            row.Children.Add(new FontIcon { Glyph="\uE713\uE771\uE8FD\uE70F\uE896\uE9E9\uE756\uE946"[i].ToString(), FontSize=16 });
+            row.Children.Add(new FontIcon { Glyph=sectionGlyphs[i], FontSize=16 });
             labels[i]=new TextBlock { VerticalAlignment=VerticalAlignment.Center };
             row.Children.Add(labels[i]);
             Navigation.Items.Add(row);
@@ -64,23 +66,6 @@ public sealed partial class SettingsWindow
             bool compact=e.NewSize.Width<790;
             Navigation.Width=compact ? 52 : 174;
             foreach(var label in labels) label.Visibility=compact ? Visibility.Collapsed : Visibility.Visible;
-        };
-        Navigation.Loaded += (_, _) => SyncPageOverridesVisibility();
-        PageOverridesSwitch.IsOn = ProfileStore.Options.PerTabSettingsEnabled;
-        PageOverridesSwitch.Toggled += (_, _) =>
-        {
-            var options = ProfileStore.Options;
-            if (PageOverridesSwitch.IsOn == options.PerTabSettingsEnabled) return;
-            try
-            {
-                ProfileStore.Change(options with { PerTabSettingsEnabled = PageOverridesSwitch.IsOn });
-            }
-            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
-            {
-                PageOverridesSwitch.IsOn = options.PerTabSettingsEnabled;
-                System.Diagnostics.Debug.WriteLine(ex);
-            }
-            SyncPageOverridesVisibility();
         };
         CaptureBox.ValueChanged += (_,_)=>ChangeRanges();
         ReleaseBox.ValueChanged += (_,_)=>ChangeRanges();
@@ -120,6 +105,7 @@ public sealed partial class SettingsWindow
         ResetSnap.Content=SectionText("ResetSnap");
         LoadRanges();
         LayoutHeading.Text=SectionText("Layout");
+        LocalizeTabViews();
         EditHeading.Text=SectionText("Editing");
         BatchCard.Header=LocalizationManager.GetString("Editor_Batch");
         AppearanceCard.Header=LocalizationManager.GetString("Editor_Appearance");
@@ -127,13 +113,8 @@ public sealed partial class SettingsWindow
         AppearanceAction.Content=SectionText("Theme");
         AccountDisplayCard.Header = AccountText("Account");
         LaunchOptionsCard.Header = AccountText("LaunchOptions");
-        PageViewHeading.Text = SectionText("TabViews");
-        PageOverridesCard.Header = SectionText("PerTabOptions");
-        AutomationPropertiesForPageOptions();
         BuildAccountSettings();
         BuildLaunchOptions();
-        BuildPageLaunchOptions();
-        SyncPageOverridesVisibility();
         ScheduleCard.Header=SectionText("Schedule");
         SnapCard.Header=SectionText("Snap");
         SnapCard.Description=SectionText("SnapHint");
@@ -154,36 +135,6 @@ public sealed partial class SettingsWindow
         MarkSection();
     }
 
-    private void AutomationPropertiesForPageOptions() =>
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PageOverridesSwitch, SectionText("PerTabOptions"));
-
-    private void SyncPageOverridesVisibility()
-    {
-        var visibility = ProfileStore.Options.PerTabSettingsEnabled ? Visibility.Visible : Visibility.Collapsed;
-        PageViewGroup.Visibility = visibility;
-        var launcher = Navigation.Items[2] as FrameworkElement;
-        if (launcher != null) launcher.Visibility = visibility;
-        if (Navigation.ContainerFromIndex(2) is FrameworkElement container) container.Visibility = visibility;
-    }
-
-    internal void ShowPageViewSettings()
-    {
-        void Show() => JumpToSection(ProfileStore.Options.PerTabSettingsEnabled ? 2 : Array.IndexOf(headings, AdvancedGroup));
-        if (Sections.IsLoaded)
-        {
-            DispatcherQueue.TryEnqueue(Show);
-            return;
-        }
-
-        RoutedEventHandler loaded = null;
-        loaded = (_, _) =>
-        {
-            Sections.Loaded -= loaded;
-            DispatcherQueue.TryEnqueue(Show);
-        };
-        Sections.Loaded += loaded;
-    }
-
     double Top(int i)=>headings[i].TransformToVisual(Sections).TransformPoint(new Point()).Y;
     void LoadRanges()
     {
@@ -202,12 +153,28 @@ public sealed partial class SettingsWindow
         SaveLocalOptions(o with { SnapCapture=capture, SnapRelease=release });
     }
 
+    internal void ShowPageViewSettings()
+    {
+        void Show() => JumpToSection(Array.IndexOf(headings, ProfileStore.Options.PerTabSettingsEnabled ? TabViewsHeading : AdvancedGroup));
+        if (Sections.IsLoaded)
+        {
+            DispatcherQueue.TryEnqueue(Show);
+            return;
+        }
+        RoutedEventHandler loaded = null;
+        loaded = (_, _) =>
+        {
+            Sections.Loaded -= loaded;
+            DispatcherQueue.TryEnqueue(Show);
+        };
+        Sections.Loaded += loaded;
+    }
+
     void JumpToSection(int index)
     {
         if(index<0)return;
-        if (headings[index] == PageViewHeading && !ProfileStore.Options.PerTabSettingsEnabled) return;
-        if(headings[index]==BackupHeading) refreshHistory?.Invoke();
-        if(headings[index]==AdvancedGroup) AdvancedGroup.IsExpanded=true;
+        if (headings[index] == BackupHeading) refreshHistory?.Invoke();
+        if (headings[index] == AdvancedGroup) AdvancedGroup.IsExpanded=true;
         Sections.UpdateLayout();
         SettingsScroll.ChangeView(null,Math.Clamp(Top(index),0,SettingsScroll.ScrollableHeight),null,true);
         Navigation.SelectedIndex=index;
@@ -220,7 +187,7 @@ public sealed partial class SettingsWindow
         double offset=SettingsScroll.VerticalOffset;
         double marker=offset+Math.Max(48,SettingsScroll.ViewportHeight*.14);
         for(int i=1;i<headings.Length;i++)
-            if((headings[i] != PageViewHeading || ProfileStore.Options.PerTabSettingsEnabled) && Top(i)<=marker)active=i;
+            if(Top(i)<=marker)active=i;
         if(offset>0 && offset>=SettingsScroll.ScrollableHeight-1) active=headings.Length-1;
         Navigation.SelectedIndex=active;
     }

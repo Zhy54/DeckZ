@@ -61,7 +61,7 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
    
     // Add to TabView
    MainTabView.TabItems.Add(newTab);
-   MainTabView.SelectedItem = newTab;
+   SelectTab(newTab);
 
         // Clear items for new tab (already empty, but for consistency)
    ItemsGridView.Items.Clear();
@@ -317,7 +317,18 @@ if (_tabColors.ContainsKey(tab))
         /// </summary>
         private void MainTabView_SelectionChanged(object sender, Microsoft.UI.Xaml.Controls.SelectionChangedEventArgs e)
       {
-      if (projectingPages) return;
+          HandleSelectedTab();
+      }
+
+        private void SelectTab(Microsoft.UI.Xaml.Controls.TabViewItem page)
+        {
+            MainTabView.SelectedItem = page;
+            HandleSelectedTab();
+        }
+
+        private void HandleSelectedTab()
+        {
+      if (projectingPages || CurrentPage == null || CurrentPage == _previousTab) return;
       // Save items from the PREVIOUS tab (before selection changed)
  if (_previousTab != null)
     {
@@ -477,6 +488,7 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
     private void LoadCurrentTabItems()
    {
        ItemsGridView.Items.Clear();
+       if (showingList || CurrentView.IsList) ApplyGridAlignment();
             
     if (MainTabView.SelectedItem is Microsoft.UI.Xaml.Controls.TabViewItem currentTab)
             {
@@ -523,7 +535,12 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
      {
     try
     {
-        if (projectingPages || UserSettingsClass.RestartPending) return;
+        if (UserSettingsClass.RestartPending) return;
+        if (projectingPages)
+        {
+            if (strict) throw new InvalidOperationException("Cannot save while projecting tabs.");
+            return;
+        }
         SaveCurrentTabItems();
         SynchronizePageOrder();
         var items = pageOrder.SelectMany(Members).Concat(removedWinX.Select(entry => entry.Item))
@@ -560,10 +577,20 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
   projectingPages = true;
   pageOrder.Clear();
   removedWinX.Clear();
+  winXPage = null;
   MainTabView.TabItems.Clear();
        _tabColors.Clear();
 
       // Distribute items to tabs
+   var seen = new HashSet<string>(StringComparer.Ordinal);
+   foreach (var savedTab in tabsData.Tabs)
+   {
+       if (string.IsNullOrWhiteSpace(savedTab.Id) || !seen.Add(savedTab.Id))
+       {
+           do { savedTab.Id = Guid.NewGuid().ToString("N"); }
+           while (!seen.Add(savedTab.Id));
+       }
+   }
    var tabItemsMap = UserSettingsClass.DistributeItemsToTabs(allItems, tabsData);
 
        // Create tabs from saved data
@@ -580,6 +607,7 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
                  removedWinX.Add(new(allItems[removed.Index], removed.Before, removed.After));
      }
      SetPageLaunchBehavior(tab, tabData.HideAfterLaunch);
+     if (tabData.View != null) tabViews.Add(tab, tabData.View.Normalize());
         
   // Set tab header
             tab.Header = tabsData.GetTabName(i, LocalizationManager.GetCurrentLanguage(),
@@ -626,17 +654,15 @@ var color = Color.FromArgb(a, r, g, b);
  if (!IsWinXPage(tab) || !tabData.Hidden) MainTabView.TabItems.Add(tab);
     }
 
- // Select the previously selected tab
+ // Saved indices refer to the complete order, including a hidden Win+X.
    var preferred = Pages.FirstOrDefault(tab => PageId(tab) == tabsData.SelectedTabId);
-   if (preferred != null) MainTabView.SelectedItem = preferred;
-   else if (tabsData.SelectedTabIndex >= 0 && tabsData.SelectedTabIndex < MainTabView.TabItems.Count)
- {
-              MainTabView.SelectedIndex = tabsData.SelectedTabIndex;
-         }
-        else
-       {
-   MainTabView.SelectedIndex = 0;
-    }
+   if (preferred == null && tabsData.SelectedTabIndex >= 0 && tabsData.SelectedTabIndex < pageOrder.Count)
+   {
+       var indexed = pageOrder[tabsData.SelectedTabIndex];
+       if (Pages.Contains(indexed)) preferred = indexed;
+   }
+   if (Pages.Length == 0) InitializeTabs();
+   MainTabView.SelectedItem = preferred ?? Pages.FirstOrDefault();
 
  // Update previous tab reference
      _previousTab = MainTabView.SelectedItem as Microsoft.UI.Xaml.Controls.TabViewItem;
@@ -657,6 +683,7 @@ var color = Color.FromArgb(a, r, g, b);
  // Fall back to default tab
     InitializeTabs();
     }
+    finally { projectingPages = false; }
    }
     }
 }

@@ -121,7 +121,7 @@ namespace DeckZ
                     {
                         if (quitting || !WinXHotkeyEnabled || !WinXVisible || !WinXHotkeyRegistered) return;
                         ShowLauncher();
-                        MainTabView.SelectedItem = winXPage;
+                        SelectTab(winXPage);
                     }));
                 WinXHotkeyRegistered = WinXHotkeyError == 0;
                 return;

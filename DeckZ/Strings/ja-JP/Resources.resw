@@ -1204,4 +1204,12 @@
   <data name="WinXPerformance" xml:space="preserve"><value>パフォーマンス モニター</value></data>
   <data name="WinXEnvironment" xml:space="preserve"><value>環境変数</value></data>
   <data name="WinXUpdate" xml:space="preserve"><value>Windows Update</value></data>
+  <data name="WinXUseAltX" xml:space="preserve"><value>Alt+X で Win+X タブを開く</value></data>
+  <data name="WinXTryAltX" xml:space="preserve"><value>Alt+X の登録を再試行</value></data>
+  <data name="WinXAltXOccupied" xml:space="preserve"><value>Alt+X は使用中です。</value></data>
+  <data name="WinXAltXRegistered" xml:space="preserve"><value>Alt+X は登録済みです。</value></data>
+  <data name="WinXAltXHidden" xml:space="preserve"><value>Win+X タブを表示すると Alt+X が登録されます。</value></data>
+  <data name="WinXAltXTrialOff" xml:space="preserve"><value>試用版では Alt+X は既定でオフです。</value></data>
+  <data name="WinXAltXOff" xml:space="preserve"><value>Alt+X はオフです。</value></data>
+  <data name="WinXAltXSaveFailed" xml:space="preserve"><value>Alt+X の設定を保存できませんでした。</value></data>
 </root>

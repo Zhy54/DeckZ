@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace DeckZ.Classes;
 
 internal sealed record LocalOptions(bool SizeLocked = false, bool Developer = false, bool Bounds = false, bool SnapGrid = false,
-    int SnapCapture = 15, int SnapRelease = 30)
+    int SnapCapture = 15, int SnapRelease = 30, bool? WinXShortcut = null)
 {
     private static string FileName => Path.Combine(UserSettingsClass.SettingsDir, "localOptions.json");
     internal static LocalOptions Current { get; private set; } = Read();

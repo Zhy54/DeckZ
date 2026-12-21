@@ -1220,4 +1220,12 @@
   <data name="WinXPerformance" xml:space="preserve"><value>性能监视器</value></data>
   <data name="WinXEnvironment" xml:space="preserve"><value>环境变量</value></data>
   <data name="WinXUpdate" xml:space="preserve"><value>Windows 更新</value></data>
+  <data name="WinXUseAltX" xml:space="preserve"><value>使用 Alt+X 唤起 Win+X 标签页</value></data>
+  <data name="WinXTryAltX" xml:space="preserve"><value>重试注册 Alt+X</value></data>
+  <data name="WinXAltXOccupied" xml:space="preserve"><value>Alt+X 已被占用。</value></data>
+  <data name="WinXAltXRegistered" xml:space="preserve"><value>Alt+X 已注册。</value></data>
+  <data name="WinXAltXHidden" xml:space="preserve"><value>显示 Win+X 标签页后将注册 Alt+X。</value></data>
+  <data name="WinXAltXTrialOff" xml:space="preserve"><value>试用版默认关闭 Alt+X。</value></data>
+  <data name="WinXAltXOff" xml:space="preserve"><value>Alt+X 已关闭。</value></data>
+  <data name="WinXAltXSaveFailed" xml:space="preserve"><value>无法保存 Alt+X 设置。</value></data>
 </root>

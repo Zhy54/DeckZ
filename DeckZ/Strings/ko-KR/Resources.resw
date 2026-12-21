@@ -1204,4 +1204,12 @@
   <data name="WinXPerformance" xml:space="preserve"><value>성능 모니터</value></data>
   <data name="WinXEnvironment" xml:space="preserve"><value>환경 변수</value></data>
   <data name="WinXUpdate" xml:space="preserve"><value>Windows 업데이트</value></data>
+  <data name="WinXUseAltX" xml:space="preserve"><value>Alt+X로 Win+X 탭 열기</value></data>
+  <data name="WinXTryAltX" xml:space="preserve"><value>Alt+X 등록 다시 시도</value></data>
+  <data name="WinXAltXOccupied" xml:space="preserve"><value>Alt+X가 이미 사용 중입니다.</value></data>
+  <data name="WinXAltXRegistered" xml:space="preserve"><value>Alt+X가 등록되었습니다.</value></data>
+  <data name="WinXAltXHidden" xml:space="preserve"><value>Win+X 탭을 표시하면 Alt+X가 등록됩니다.</value></data>
+  <data name="WinXAltXTrialOff" xml:space="preserve"><value>시험판에서는 Alt+X가 기본적으로 꺼져 있습니다.</value></data>
+  <data name="WinXAltXOff" xml:space="preserve"><value>Alt+X가 꺼져 있습니다.</value></data>
+  <data name="WinXAltXSaveFailed" xml:space="preserve"><value>Alt+X 설정을 저장할 수 없습니다.</value></data>
 </root>

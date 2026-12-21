@@ -8,9 +8,9 @@ namespace DeckZ.Classes;
 // An optional binding is local to the user and never travels with profile exports.
 internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, bool IsDefault)
 {
-    internal bool HotkeysAllowed => !IsTest ||
+    internal bool LauncherHotkeyAllowed => !IsTest ||
         (File.Exists(Path.Combine(AppContext.BaseDirectory, "deckz-test-profile")) &&
-         File.Exists(Path.Combine(AppContext.BaseDirectory, "enable-test-hotkeys")));
+         File.Exists(Path.Combine(AppContext.BaseDirectory, "enable-test-launcher-hotkey")));
     internal string Settings => Path.Combine(Root, "UserCache");
     internal static ProfileLocation Current { get; } = Resolve(
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeckZ"),

@@ -82,40 +82,53 @@ namespace DeckZ
 
         private const int LauncherHotkeyId = 9000;
         private const int WinXHotkeyId = 9001;
-        private bool winXHotkeyRegistered;
+        internal bool WinXHotkeyRegistered { get; private set; }
         internal int WinXHotkeyError { get; private set; }
+        internal bool WinXHotkeyEnabled => LocalOptions.Current.WinXShortcut ?? !ProfileLocation.Current.IsTest;
 
         private void InitializeGlobalHotkey()
         {
-            if (hotkeyManager != null || !ProfileLocation.Current.HotkeysAllowed) return;
-            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-            hotkeyManager = new GlobalHotkeyManager(hwnd);
-            int error = hotkeyManager.Register(LauncherHotkeyId, UserSettingsClass.GlobalHotkey,
-                () => DispatcherQueue.TryEnqueue(ToggleWindowVisibility));
-            if (error != 0)
-                System.Diagnostics.Debug.WriteLine($"Could not register {UserSettingsClass.GlobalHotkey}: {error}");
+            if (ProfileLocation.Current.LauncherHotkeyAllowed)
+            {
+                int error = HotkeyManager.Register(LauncherHotkeyId, UserSettingsClass.GlobalHotkey,
+                    () => DispatcherQueue.TryEnqueue(ToggleWindowVisibility));
+                if (error != 0)
+                    System.Diagnostics.Debug.WriteLine($"Could not register {UserSettingsClass.GlobalHotkey}: {error}");
+            }
             UpdateWinXHotkey();
+        }
+
+        private GlobalHotkeyManager HotkeyManager =>
+            hotkeyManager ??= new GlobalHotkeyManager(WinRT.Interop.WindowNative.GetWindowHandle(this));
+
+        internal bool SetWinXHotkeyEnabled(bool enabled)
+        {
+            if (UserSettingsClass.RestartPending) return false;
+            if (enabled != WinXHotkeyEnabled &&
+                !(LocalOptions.Current with { WinXShortcut = enabled }).Store()) return false;
+            UpdateWinXHotkey();
+            return true;
         }
 
         private void UpdateWinXHotkey()
         {
-            if (hotkeyManager == null || WinXVisible == winXHotkeyRegistered) return;
-            if (WinXVisible)
+            bool requested = WinXVisible && WinXHotkeyEnabled;
+            if (requested)
             {
-                WinXHotkeyError = hotkeyManager.Register(WinXHotkeyId, "Alt+X", () =>
+                if (WinXHotkeyRegistered) return;
+                WinXHotkeyError = HotkeyManager.Register(WinXHotkeyId, "Alt+X", () =>
                     DispatcherQueue.TryEnqueue(() =>
                     {
-                        if (quitting || !WinXVisible) return;
+                        if (quitting || !WinXHotkeyEnabled || !WinXVisible || !WinXHotkeyRegistered) return;
                         ShowLauncher();
                         MainTabView.SelectedItem = winXPage;
                     }));
-                winXHotkeyRegistered = WinXHotkeyError == 0;
+                WinXHotkeyRegistered = WinXHotkeyError == 0;
+                return;
             }
-            else
-            {
-                WinXHotkeyError = hotkeyManager.Unregister(WinXHotkeyId);
-                winXHotkeyRegistered = WinXHotkeyError != 0;
-            }
+
+            WinXHotkeyError = WinXHotkeyRegistered ? HotkeyManager.Unregister(WinXHotkeyId) : 0;
+            WinXHotkeyRegistered = WinXHotkeyError != 0;
         }
 
         private void ToggleWindowVisibility()

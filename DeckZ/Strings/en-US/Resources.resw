@@ -1220,4 +1220,12 @@
   <data name="WinXPerformance" xml:space="preserve"><value>Performance Monitor</value></data>
   <data name="WinXEnvironment" xml:space="preserve"><value>Environment variables</value></data>
   <data name="WinXUpdate" xml:space="preserve"><value>Windows Update</value></data>
+  <data name="WinXUseAltX" xml:space="preserve"><value>Use Alt+X to open the Win+X tab</value></data>
+  <data name="WinXTryAltX" xml:space="preserve"><value>Retry Alt+X</value></data>
+  <data name="WinXAltXOccupied" xml:space="preserve"><value>Alt+X is already in use.</value></data>
+  <data name="WinXAltXRegistered" xml:space="preserve"><value>Alt+X is registered.</value></data>
+  <data name="WinXAltXHidden" xml:space="preserve"><value>Alt+X will register when you show the Win+X tab.</value></data>
+  <data name="WinXAltXTrialOff" xml:space="preserve"><value>Alt+X is off by default in this trial.</value></data>
+  <data name="WinXAltXOff" xml:space="preserve"><value>Alt+X is off.</value></data>
+  <data name="WinXAltXSaveFailed" xml:space="preserve"><value>Could not save the Alt+X setting.</value></data>
 </root>

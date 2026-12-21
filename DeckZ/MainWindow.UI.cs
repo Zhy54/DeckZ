@@ -208,6 +208,8 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
                 if (group.Size == UserSettingsClass.GridScale) group.RefreshAppearance();
                 else group.Size = UserSettingsClass.GridScale;
                 group.SetListAppearance(CurrentView.IsList ? CurrentView : null, listColumnWidth);
+                if (!CurrentView.IsList)
+                    foreach (var child in group.Items) RefreshItem(child);
             }
         }
 
@@ -275,6 +277,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
         private void FixedColumnsPanel_Loaded(object sender, RoutedEventArgs e)
         {
+            if (CurrentView.IsList) return;
             _fixedColumnsPanel = (ItemsWrapGrid)sender;
             SizeFixedColumns(_fixedColumnsPanel);
         }

@@ -237,6 +237,8 @@ namespace DeckZ.Controls.GridViewItems
             foreach (GridViewTile gridViewTile in Items)
             {
                 gridViewTile.SetListAppearance(null, 0);
+                if (gridViewTile.Size == UserSettingsClass.GridScale) gridViewTile.RefreshAppearance();
+                else gridViewTile.Size = UserSettingsClass.GridScale;
                 ItemsGridView.Items.Add(gridViewTile);
             }
 

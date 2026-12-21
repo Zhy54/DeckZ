@@ -24,7 +24,7 @@ public sealed partial class SettingsWindow
             IsEnabled = !UserSettingsClass.RestartPending
         };
         var status = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
+        AutomationProperties.SetLiveSetting(status, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
         var retry = new Button { Content = Label("WinXTryAltX") };
 
         void Display()

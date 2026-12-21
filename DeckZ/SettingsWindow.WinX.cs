@@ -1,4 +1,5 @@
 using System;
+using CommunityToolkit.WinUI.Controls;
 using System.Linq;
 using DeckZ.Classes;
 using DeckZ.Controls.GridViewItems;
@@ -10,22 +11,41 @@ namespace DeckZ;
 
 public sealed partial class SettingsWindow
 {
-    private readonly StackPanel winXSection = new() { Spacing = 8 };
+    private readonly StackPanel winXSection = new() { Spacing = 5, Margin = new Thickness(0, 20, 0, 0) };
+    private Expander winXPresetExpander, winXRecoveryExpander;
+    private bool expandWinXPresets = true, expandWinXRecovery = true;
 
-    private static StackPanel WinXHotkeyControls(MainWindow main)
+    private static string WinXText(string key) => LocalizationManager.GetString("WinX" + key);
+
+    private static ToggleSwitch WinXToggle(string label, bool enabled, bool isOn)
+    {
+        var toggle = new ToggleSwitch
+        {
+            IsOn = isOn,
+            IsEnabled = enabled,
+            OnContent = LocalizationManager.GetString("ToggleSwitchOn"),
+            OffContent = LocalizationManager.GetString("ToggleSwitchOff")
+        };
+        AutomationProperties.SetName(toggle, label);
+        return toggle;
+    }
+
+    private static SettingsCard WinXHotkeyControls(MainWindow main)
     {
         const int alreadyRegistered = 1409;
         string Label(string key) => LocalizationManager.GetString(key);
-        var box = new StackPanel { Spacing = 4 };
-        var shortcut = new ToggleSwitch
+        var shortcut = WinXToggle(Label("WinXUseAltX"), !UserSettingsClass.RestartPending, main.WinXHotkeyEnabled);
+        var retry = new Button { Content = Label("WinXTryAltX") };
+        var actions = new FlowLine();
+        actions.Children.Add(retry);
+        actions.Children.Add(shortcut);
+        var card = new SettingsCard
         {
             Header = Label("WinXUseAltX"),
-            IsOn = main.WinXHotkeyEnabled,
-            IsEnabled = !UserSettingsClass.RestartPending
+            HeaderIcon = new FontIcon { Glyph = "\uE765" },
+            Content = actions
         };
-        var status = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        AutomationProperties.SetLiveSetting(status, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
-        var retry = new Button { Content = Label("WinXTryAltX") };
+        AutomationProperties.SetLiveSetting(card, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
 
         void Display()
         {
@@ -38,7 +58,7 @@ public sealed partial class SettingsWindow
                 _ when ProfileLocation.Current.IsTest && LocalOptions.Current.WinXShortcut == null => Label("WinXAltXTrialOff"),
                 _ => Label("WinXAltXOff")
             };
-            status.Text = state;
+            card.Description = state;
             retry.Visibility = main.WinXVisible && main.WinXHotkeyEnabled && main.WinXHotkeyError != 0
                 ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -55,18 +75,15 @@ public sealed partial class SettingsWindow
             restoring = true;
             shortcut.IsOn = main.WinXHotkeyEnabled;
             restoring = false;
-            status.Text = Label("WinXAltXSaveFailed");
+            card.Description = Label("WinXAltXSaveFailed");
         };
         retry.Click += (_, _) =>
         {
             main.SetWinXHotkeyEnabled(true);
             Display();
         };
-        box.Children.Add(shortcut);
-        box.Children.Add(status);
-        box.Children.Add(retry);
         Display();
-        return box;
+        return card;
     }
 
     private void RefreshWinXSection()
@@ -74,31 +91,37 @@ public sealed partial class SettingsWindow
         var main = App.MainWindow;
         if (main == null) return;
         string Label(string key) => LocalizationManager.GetString(key);
+        if (winXPresetExpander != null) expandWinXPresets = winXPresetExpander.IsExpanded;
+        if (winXRecoveryExpander != null) expandWinXRecovery = winXRecoveryExpander.IsExpanded;
+        winXPresetExpander = winXRecoveryExpander = null;
         winXSection.Children.Clear();
-        winXSection.Children.Add(new TextBlock { Text = SectionText("WinX"), FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-        var toggle = new ToggleSwitch
-        {
-            Header = Label("WinXShow"),
-            IsOn = main.WinXVisible,
-            IsEnabled = main.CanChangeWinX
-        };
+        winXSection.Children.Add(WinXSettingsHeading());
+        var toggle = WinXToggle(Label("WinXShow"), main.CanChangeWinX, main.WinXVisible);
         toggle.Toggled += (_, _) =>
         {
             if (toggle.IsOn == main.WinXVisible) return;
             main.SetWinXVisible(toggle.IsOn);
             DispatcherQueue.TryEnqueue(RefreshWinXSection);
         };
-        winXSection.Children.Add(toggle);
+        winXSection.Children.Add(new SettingsCard
+        {
+            Header = Label("WinXShow"),
+            HeaderIcon = new FontIcon { Glyph = "\uE8FD" },
+            Content = toggle
+        });
         winXSection.Children.Add(WinXHotkeyControls(main));
         if (!main.WinXVisible) return;
 
         var active = main.WinXPresets.Select(tile => tile.PresetId).ToHashSet();
-        var commands = new FlowLine();
+        var commands = new Grid { RowSpacing = 2, ColumnSpacing = 16 };
+        commands.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        commands.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0) });
         foreach (var command in WinXCommands.Presets)
         {
             var box = new CheckBox
             {
-                Content = command.Label,
+                Content = new TextBlock { Text = command.Label, TextWrapping = TextWrapping.Wrap },
+                HorizontalAlignment = HorizontalAlignment.Stretch,
                 IsChecked = active.Contains(command.Id),
                 IsEnabled = main.CanChangeWinX
             };
@@ -109,17 +132,46 @@ public sealed partial class SettingsWindow
             };
             commands.Children.Add(box);
         }
-        winXSection.Children.Add(commands);
-        var reset = new Button { Content = Label("WinXReset"), IsEnabled = main.CanChangeWinX };
+        int columns = 0;
+        void LayoutCommands(double width)
+        {
+            int next = width >= 480 ? 2 : 1;
+            if (columns == next) return;
+            columns = next;
+            commands.ColumnDefinitions[1].Width = columns == 2 ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+            int rows = (commands.Children.Count + columns - 1) / columns;
+            commands.RowDefinitions.Clear();
+            for (int row = 0; row < rows; row++)
+                commands.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            for (int i = 0; i < commands.Children.Count; i++)
+            {
+                Grid.SetRow((FrameworkElement)commands.Children[i], i / columns);
+                Grid.SetColumn((FrameworkElement)commands.Children[i], i % columns);
+            }
+        }
+        LayoutCommands(0);
+        commands.SizeChanged += (_, e) => LayoutCommands(e.NewSize.Width);
+        var reset = new Button
+        {
+            Content = new TextBlock { Text = Label("WinXReset"), TextWrapping = TextWrapping.Wrap },
+            IsEnabled = main.CanChangeWinX,
+            HorizontalAlignment = HorizontalAlignment.Right
+        };
         reset.Click += (_, _) =>
         {
             main.ResetWinXItems();
             RefreshWinXSection();
         };
-        winXSection.Children.Add(reset);
-        if (main.WinXRemoved.Count == 0) return;
-        winXSection.Children.Add(new TextBlock { Text = Label("WinXRemoved"), FontSize = 18 });
-        foreach (var item in main.WinXRemoved)
+        var presetBody = new StackPanel { Spacing = 12 };
+        presetBody.Children.Add(commands);
+        presetBody.Children.Add(reset);
+        winXPresetExpander = WinXExpander(WinXText("Presets"), presetBody, expandWinXPresets);
+        winXSection.Children.Add(winXPresetExpander);
+
+        var removed = main.WinXRemoved;
+        if (removed.Count == 0) return;
+        var recovery = new StackPanel { Spacing = 8 };
+        foreach (var item in removed)
         {
             string name = item switch
             {
@@ -129,15 +181,46 @@ public sealed partial class SettingsWindow
             };
             var restore = new Button
             {
-                Content = $"{Label("WinXRestore")} · {name}",
+                Content = Label("WinXRestore"),
                 IsEnabled = main.CanChangeWinX
             };
+            AutomationProperties.SetName(restore, $"{Label("WinXRestore")} · {name}");
             restore.Click += (_, _) =>
             {
                 main.RestoreWinXItem(item);
                 RefreshWinXSection();
             };
-            winXSection.Children.Add(restore);
+            var row = new Grid { ColumnSpacing = 12 };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.Children.Add(new TextBlock
+            {
+                Text = name,
+                TextWrapping = TextWrapping.Wrap,
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            Grid.SetColumn(restore, 1);
+            row.Children.Add(restore);
+            recovery.Children.Add(row);
         }
+        winXRecoveryExpander = WinXExpander(Label("WinXRemoved"), recovery, expandWinXRecovery);
+        winXSection.Children.Add(winXRecoveryExpander);
     }
+
+    private static TextBlock WinXSettingsHeading() => new()
+    {
+        Text = SectionText("WinX"),
+        FontSize = 20,
+        FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
+    };
+
+    private static Expander WinXExpander(string label, FrameworkElement content, bool expanded) => new()
+    {
+        Header = label,
+        Content = content,
+        IsExpanded = expanded,
+        Padding = new Thickness(14),
+        HorizontalAlignment = HorizontalAlignment.Stretch,
+        HorizontalContentAlignment = HorizontalAlignment.Stretch
+    };
 }

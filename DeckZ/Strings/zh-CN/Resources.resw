@@ -1212,7 +1212,7 @@
   <data name="WinXTaskManager" xml:space="preserve"><value>任务管理器</value></data>
   <data name="WinXSettings" xml:space="preserve"><value>设置</value></data>
   <data name="WinXExplorer" xml:space="preserve"><value>文件资源管理器</value></data>
-  <data name="WinXSearch" xml:space="preserve"><value>搜索文件</value></data>
+  <data name="WinXSearch" xml:space="preserve"><value>系统搜索</value></data>
   <data name="WinXRun" xml:space="preserve"><value>运行</value></data>
   <data name="WinXDesktop" xml:space="preserve"><value>显示桌面</value></data>
   <data name="WinXControl" xml:space="preserve"><value>控制面板</value></data>
@@ -1289,4 +1289,5 @@
   <data name="TabViewTarget" xml:space="preserve"><value>要编辑的标签页</value></data>
   <data name="SectionGlobalView" xml:space="preserve"><value>全局视图</value></data>
   <data name="SectionInheritView" xml:space="preserve"><value>恢复继承全局视图</value></data>
+  <data name="WinXPresets" xml:space="preserve"><value>预置工具</value></data>
 </root>

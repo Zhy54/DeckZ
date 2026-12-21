@@ -145,8 +145,7 @@ public sealed partial class SettingsWindow
         }
         if (winXSectionReady) RefreshWinXSection();
         else if (winXSection.Children.Count == 0)
-            winXSection.Children.Add(new TextBlock { Text = SectionText("WinX"), FontSize = 20,
-                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+            winXSection.Children.Add(WinXSettingsHeading());
         MarkSection();
     }
 

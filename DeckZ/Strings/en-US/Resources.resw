@@ -1212,7 +1212,7 @@
   <data name="WinXTaskManager" xml:space="preserve"><value>Task Manager</value></data>
   <data name="WinXSettings" xml:space="preserve"><value>Settings</value></data>
   <data name="WinXExplorer" xml:space="preserve"><value>File Explorer</value></data>
-  <data name="WinXSearch" xml:space="preserve"><value>Search files</value></data>
+  <data name="WinXSearch" xml:space="preserve"><value>Windows search</value></data>
   <data name="WinXRun" xml:space="preserve"><value>Run</value></data>
   <data name="WinXDesktop" xml:space="preserve"><value>Show desktop</value></data>
   <data name="WinXControl" xml:space="preserve"><value>Control Panel</value></data>
@@ -1289,4 +1289,5 @@
   <data name="TabViewTarget" xml:space="preserve"><value>Tab to edit</value></data>
   <data name="SectionGlobalView" xml:space="preserve"><value>Global view</value></data>
   <data name="SectionInheritView" xml:space="preserve"><value>Inherit global view</value></data>
+  <data name="WinXPresets" xml:space="preserve"><value>Preset tools</value></data>
 </root>

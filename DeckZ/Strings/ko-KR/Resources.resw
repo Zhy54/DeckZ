@@ -1196,7 +1196,7 @@
   <data name="WinXTaskManager" xml:space="preserve"><value>작업 관리자</value></data>
   <data name="WinXSettings" xml:space="preserve"><value>설정</value></data>
   <data name="WinXExplorer" xml:space="preserve"><value>파일 탐색기</value></data>
-  <data name="WinXSearch" xml:space="preserve"><value>파일 검색</value></data>
+  <data name="WinXSearch" xml:space="preserve"><value>Windows 검색</value></data>
   <data name="WinXRun" xml:space="preserve"><value>실행</value></data>
   <data name="WinXDesktop" xml:space="preserve"><value>바탕 화면 표시</value></data>
   <data name="WinXControl" xml:space="preserve"><value>제어판</value></data>
@@ -1273,4 +1273,5 @@
   <data name="TabViewTarget" xml:space="preserve"><value>편집할 탭</value></data>
   <data name="SectionGlobalView" xml:space="preserve"><value>전체 보기 설정</value></data>
   <data name="SectionInheritView" xml:space="preserve"><value>전체 보기 설정 따르기</value></data>
+  <data name="WinXPresets" xml:space="preserve"><value>기본 제공 도구</value></data>
 </root>

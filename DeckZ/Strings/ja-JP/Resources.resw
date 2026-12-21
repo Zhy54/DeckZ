@@ -1196,7 +1196,7 @@
   <data name="WinXTaskManager" xml:space="preserve"><value>タスク マネージャー</value></data>
   <data name="WinXSettings" xml:space="preserve"><value>設定</value></data>
   <data name="WinXExplorer" xml:space="preserve"><value>ファイル エクスプローラー</value></data>
-  <data name="WinXSearch" xml:space="preserve"><value>ファイルの検索</value></data>
+  <data name="WinXSearch" xml:space="preserve"><value>Windows 検索</value></data>
   <data name="WinXRun" xml:space="preserve"><value>ファイル名を指定して実行</value></data>
   <data name="WinXDesktop" xml:space="preserve"><value>デスクトップの表示</value></data>
   <data name="WinXControl" xml:space="preserve"><value>コントロール パネル</value></data>
@@ -1273,4 +1273,5 @@
   <data name="TabViewTarget" xml:space="preserve"><value>編集するタブ</value></data>
   <data name="SectionGlobalView" xml:space="preserve"><value>共通表示</value></data>
   <data name="SectionInheritView" xml:space="preserve"><value>共通の表示設定を使う</value></data>
+  <data name="WinXPresets" xml:space="preserve"><value>プリセットのツール</value></data>
 </root>

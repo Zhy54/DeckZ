@@ -85,7 +85,7 @@ namespace DeckZ
                 System.Diagnostics.Debug.WriteLine("[App] Activating MainWindow...");
 #if WINDOW_EDGE_BETA
                 if (Environment.GetCommandLineArgs().Contains("--window-edge-smoke") &&
-                    !File.Exists(Path.Combine(ProfileLocation.Current.Settings, "userSettings.json")))
+                    File.Exists(Path.Combine(ProfileLocation.Current.Root, "enable-window-edge-smoke")))
                     MainWindow.EnableWindowEdgeSmoke();
 #endif
                 MainWindow.Activate();

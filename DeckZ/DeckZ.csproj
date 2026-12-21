@@ -20,9 +20,9 @@
     <PackageProjectUrl>https://github.com/Zhy54/DeckZ</PackageProjectUrl>
     <AssemblyVersion>1.0.2.2</AssemblyVersion>
     <FileVersion>1.0.2.2</FileVersion>
-    <Version>1.0.2.2-beta.2</Version>
+    <Version>1.0.2.2-beta.5</Version>
     <DefineConstants>$(DefineConstants);WINDOW_EDGE_BETA</DefineConstants>
-    <InformationalVersion>1.0.2.2-beta.2</InformationalVersion>
+    <InformationalVersion>1.0.2.2-beta.5</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <PackageIcon>icon.png</PackageIcon>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>

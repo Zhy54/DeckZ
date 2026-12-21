@@ -5,6 +5,9 @@ using Microsoft.UI.Xaml.Controls;
 using System;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
+using DeckZ.Controls;
+using DeckZ.Controls.GridViewItems;
 using System.Text.Json;
 using System.Threading.Tasks;
 
@@ -21,6 +24,7 @@ public sealed partial class MainWindow
     {
         Container.Loaded -= RunWindowEdgeSmoke;
         await Task.Yield();
+        for (int i = 0; i < 300 && LoadingDialog.Visibility == Visibility.Visible; i++) await Task.Delay(50);
         var location = ProfileLocation.Current;
         var report = Path.Combine(location.Root, "window-edge-smoke.json");
         try
@@ -29,6 +33,47 @@ public sealed partial class MainWindow
                 !location.Root.Equals(Path.Combine(AppContext.BaseDirectory, "TrialProfile"), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("The test profile is not isolated.");
             var options = ProfileStore.Options;
+            if (Environment.GetCommandLineArgs().Contains("--window-edge-readback"))
+            {
+                var items = Pages.SelectMany(Members).OfType<GridViewTile>().ToArray();
+                string[] savedIds = File.ReadAllLines(Path.Combine(location.Root, "fixture-item-ids.txt"));
+                if (options.ShowAccount != false || !options.HideAfterAccount ||
+                    options.ShowSystemSearch != true || options.HideAfterSystemSearch ||
+                    PageLaunchBehavior(Pages[0]) != false ||
+                    !items.Any(i => i.ItemId == savedIds[0] && i.HideAfterLaunch == true && i.DisplayText == "DeckZ smoke renamed") ||
+                    !items.Any(i => i.ItemId == savedIds[1] && i.HideAfterLaunch == false))
+                    throw new InvalidDataException("Launch behavior was not restored on restart.");
+                File.WriteAllText(Path.Combine(location.Root, "window-edge-readback.json"),
+                    "{\"passed\":true,\"perItemIdAndOverrides\":true,\"perPageBehavior\":true,\"edgeVisibilityAndHide\":true}");
+                Application.Current.Exit();
+                return;
+            }
+            var legacy = UserSettingsClass.LoadTabs();
+            if (legacy == null || legacy.Tabs.Count != Pages.Length || legacy.Tabs.Any(t => t.HideAfterLaunch.HasValue)
+                || options.ShowAccount.HasValue || options.ShowWindowsSettings.HasValue || options.ShowSystemSearch.HasValue)
+                throw new InvalidDataException("The original Beta 2 configuration did not use the legacy defaults.");
+            bool global = UserSettingsClass.MinimizeOnItemLaunch;
+            if (HideAfterLaunch() != global || !ResolveLaunchBehavior(null, true, false, false) ||
+                ResolveLaunchBehavior(null, null, false, true) || ResolveLaunchBehavior(false, true, true, true))
+                throw new InvalidDataException("Launch behavior precedence failed.");
+
+            int hideCount = 0;
+            bool failedLaunch = await WindowEdgeActions.ApplyOnSuccessAsync(() => Task.FromResult(false), true, () => hideCount++);
+            bool keptLaunch = await WindowEdgeActions.ApplyOnSuccessAsync(() => Task.FromResult(true), false, () => hideCount++);
+            bool hiddenLaunch = await WindowEdgeActions.ApplyOnSuccessAsync(() => Task.FromResult(true), true, () => hideCount++);
+            if (failedLaunch || !keptLaunch || !hiddenLaunch || hideCount != 1)
+                throw new InvalidDataException("Entry failure and hide-on-success were not independent.");
+
+            string app = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "notepad.exe");
+            var first = AddGridViewTile(app, "", "DeckZ smoke fixture one", null);
+            var second = AddGridViewTile(app, "", "DeckZ smoke fixture two", null);
+            first.HideAfterLaunch = true;
+            second.HideAfterLaunch = false;
+            first.DisplayText = "DeckZ smoke renamed";
+            if (first.ItemId == second.ItemId) throw new InvalidDataException("Item IDs were reused.");
+            File.WriteAllLines(Path.Combine(location.Root, "fixture-item-ids.txt"), new[] { first.ItemId, second.ItemId });
+            SetPageLaunchBehavior(Pages[0], false);
+            SaveAllTabs(true);
             var system = await WindowsAccount.ReadAsync(options with { AccountName = null, AccountPicture = null });
             var nameOnly = await WindowsAccount.ReadAsync(options with { AccountName = "DeckZ smoke fixture", AccountPicture = null });
             if (nameOnly.Name != "DeckZ smoke fixture" || string.IsNullOrWhiteSpace(system.Name))
@@ -42,7 +87,11 @@ public sealed partial class MainWindow
             if (pictureOnly.Picture == null || pictureOnly.Name != system.Name)
                 throw new InvalidDataException("Independent picture override failed.");
 
-            ProfileStore.Change(options with { AccountName = "DeckZ smoke fixture", AccountPicture = image });
+            ProfileStore.Change(options with
+            {
+                AccountName = "DeckZ smoke fixture", AccountPicture = image,
+                ShowAccount = false, HideAfterAccount = true, ShowSystemSearch = true, HideAfterSystemSearch = false
+            });
             await RefreshEdgeAccountAsync();
             UserSettingsClass.WriteSettingsFile();
             string archive = Path.Combine(location.Root, "fixture.slauncherbackup");
@@ -83,6 +132,10 @@ public sealed partial class MainWindow
                 settingsLoaded,
                 startupRegistered = StartupManager.IsRegistered(),
                 hotkeyInitialized = hotkeyManager != null,
+                beta2ConfigLoaded = true,
+                legacyLaunchFallback = true,
+                launchPrecedence = true,
+                entryFailureKeepsWindow = true,
                 nameOverride = true,
                 pictureOverride = true,
                 backupAndImport = true,

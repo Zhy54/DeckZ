@@ -19,7 +19,7 @@ internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, 
         string location = Path.TrimEndingDirectorySeparator(Path.GetFullPath(app));
 #if WINDOW_EDGE_BETA
         string id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(location.ToUpperInvariant())))[..16];
-        return new(Path.Combine(location, "TrialProfile"), signal + ".WindowEdgeBeta2." + id, true, false);
+        return new(Path.Combine(location, "TrialProfile"), signal + ".WindowEdgeBeta5." + id, true, false);
 #else
         string[] binding;
         try { binding = File.ReadAllLines(Path.Combine(local, "profile-binding.txt")); }

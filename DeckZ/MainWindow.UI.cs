@@ -21,7 +21,7 @@ namespace DeckZ
             var title = LocalizationManager.GetString("AppTitle");
             var suffix = ProfileStore.Options.WindowTitleSuffix?.Trim();
             if (!string.IsNullOrEmpty(suffix)) title += " - " + suffix;
-            if (ProfileLocation.Current.IsTest) title += " [TEST]";
+            if (ProfileLocation.Current.IsTest) title += $" {ProfileLocation.TrialVersion} [TEST]";
             Title = title;
             AppTitleBar.Title = title;
         }

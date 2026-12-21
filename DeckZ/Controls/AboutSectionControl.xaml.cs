@@ -82,7 +82,8 @@ namespace DeckZ.Controls
         private void VersionText_Loaded(object sender, RoutedEventArgs e)
         {
             // Update the version string
-            string versionString = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            string versionString = Assembly.GetExecutingAssembly()
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
             VersionText.Text = versionString;
         }
     }

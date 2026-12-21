@@ -9,9 +9,16 @@ namespace DeckZ.Classes;
 internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, bool IsDefault)
 {
     internal string Settings => Path.Combine(Root, "UserCache");
-    internal static ProfileLocation Current { get; } = Resolve(
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeckZ"),
-        AppContext.BaseDirectory);
+    internal const string TrialVersion = "1.0.2.2 Beta 3";
+    internal static ProfileLocation Current { get; } = ResolveTrial(AppContext.BaseDirectory);
+
+    internal static ProfileLocation ResolveTrial(string app)
+    {
+        var location = Path.TrimEndingDirectorySeparator(Path.GetFullPath(app));
+        var root = Path.Combine(location, "TrialProfile-1.0.2.2-beta.3");
+        var id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(root.ToUpperInvariant())))[..16];
+        return new(root, @"Local\Zhy54.DeckZ.Show.Beta3." + id, true, false);
+    }
 
     internal static ProfileLocation Resolve(string local, string app)
     {

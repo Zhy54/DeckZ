@@ -78,8 +78,6 @@ namespace DeckZ
             CacheLocationSettingsCard.Description = LocalizationManager.GetString("SettingsCacheLocationDescription");
             OpenCacheFolderButton.Content = LocalizationManager.GetString("SettingsOpenFolderButton");
             AboutHeading.Text = LocalizationManager.GetString("SettingsAboutTitle");
-            AboutSettingsExpander.Header = LocalizationManager.GetString("SettingsAboutHeader");
-            AboutSettingsExpander.Description = LocalizationManager.GetString("SettingsAboutDescription");
         }
 
   /// <summary>

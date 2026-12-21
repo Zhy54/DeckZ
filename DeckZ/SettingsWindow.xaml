@@ -23,6 +23,15 @@
         x:Name="Container"
         VerticalAlignment="Stretch"
         Loaded="Container_Loaded">
+        <Grid.Resources>
+            <Style x:Key="SettingsGroupCardStyle" TargetType="Border">
+                <Setter Property="Padding" Value="14" />
+                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            </Style>
+        </Grid.Resources>
         <Grid.Background>
             <!--  Fallback solid colour in case both Mica and Acrylic are unsupported  -->
             <SolidColorBrush
@@ -183,8 +192,12 @@
                     <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE790;" /></wct:SettingsCard.HeaderIcon>
                     <Button x:Name="AppearanceAction" Click="Appearance_Click" />
                 </wct:SettingsCard>
-                <Expander x:Name="AccountDisplayCard" Margin="0,5,0,0"
-                          HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="14" Expanding="ExpandAccountSettings" />
+                <Border Margin="0,5,0,0" Style="{StaticResource SettingsGroupCardStyle}">
+                    <StackPanel Spacing="12">
+                        <TextBlock x:Name="AccountDisplayHeading" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <ContentControl x:Name="AccountDisplayCard" HorizontalContentAlignment="Stretch" />
+                    </StackPanel>
+                </Border>
                 <wct:SettingsCard x:Name="WindowTitleSuffixCard" Margin="0,5,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBox x:Name="WindowTitleSuffixBox" Width="140" MaxLength="80" />
@@ -226,64 +239,10 @@
                     <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8A5;" /></wct:SettingsCard.HeaderIcon>
                     <ToggleSwitch x:Name="DefaultBatch" />
                 </wct:SettingsCard>
-        <!--  Backup & Restore section  -->
-        <TextBlock x:Name="BackupHeading"
-            Margin="0,15,0,0"
-            FontSize="20"
-            FontWeight="SemiBold"
-            Text="Backup &amp; Restore" />
-        <TextBlock x:Name="BackupSubheading"
-            Margin="0,5,0,0"
-            FontSize="13"
-            Opacity="0.7"
-            Text="Settings are stored per-user and don't move with the executable - export them to bring your setup to another PC." />
-
-        <wct:SettingsCard x:Name="ScheduleCard" Margin="0,10,0,0">
-            <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE823;"/></wct:SettingsCard.HeaderIcon>
-            <ToggleSwitch x:Name="BackupSwitch" />
-        </wct:SettingsCard>
-        <Border Padding="14" Margin="0,5,0,0" CornerRadius="6" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-            <StackPanel x:Name="HistoryPanel" Spacing="10" />
-        </Border>
-        <wct:SettingsCard x:Name="ExportSettingsCard"
-            Margin="0,10,0,0"
-            Description="Save your settings, items and tabs to a single file."
-            Header="Export Settings">
-            <wct:SettingsCard.HeaderIcon>
-                <FontIcon Glyph="&#xE74E;" />
-            </wct:SettingsCard.HeaderIcon>
-            <Button
-                x:Name="ExportSettingsButton"
-                MinWidth="120"
-                Click="ExportSettingsButton_Click"
-                Content="Export..." />
-        </wct:SettingsCard>
-
-        <wct:SettingsCard x:Name="ImportSettingsCard"
-            Margin="0,5,0,0"
-            Description="Restore settings, items and tabs from an exported file. Requires a restart afterwards."
-            Header="Import Settings">
-            <wct:SettingsCard.HeaderIcon>
-                <FontIcon Glyph="&#xE8B5;" />
-            </wct:SettingsCard.HeaderIcon>
-            <Button
-                x:Name="ImportSettingsButton"
-                MinWidth="120"
-                Click="ImportSettingsButton_Click"
-                Content="Import..." />
-        </wct:SettingsCard>
-
-        <Expander x:Name="AdvancedGroup" Margin="0,22,0,0" HorizontalAlignment="Stretch"
-                  HorizontalContentAlignment="Stretch" Padding="12">
-            <Expander.Header>
-                <StackPanel Spacing="3" Margin="0,6">
-                    <TextBlock x:Name="AdvancedHeading" FontSize="18" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="AdvancedHint" TextWrapping="Wrap" FontSize="12"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                </StackPanel>
-            </Expander.Header>
-            <StackPanel>
+        <StackPanel x:Name="AdvancedGroup" Margin="0,20,0,0">
+            <TextBlock x:Name="AdvancedHeading" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock x:Name="AdvancedHint" TextWrapping="Wrap" FontSize="13"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,5,0,5" />
                 <wct:SettingsCard x:Name="KeepOpenOnLaunchSettingsCard"
                     Margin="0,5,0,0"
                     Description="Keep the DeckZ window open after starting an app or opening a file, folder, or website."
@@ -299,8 +258,12 @@
                 <wct:SettingsCard x:Name="PerTabViewCard" Margin="0,5,0,0">
                     <ToggleSwitch x:Name="PerTabViewSwitch" />
                 </wct:SettingsCard>
-                <Expander x:Name="LaunchOptionsCard" Margin="0,5,0,0"
-                          HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="14" Expanding="ExpandLaunchOptions" />
+                <Border Margin="0,5,0,0" Style="{StaticResource SettingsGroupCardStyle}">
+                    <StackPanel Spacing="12">
+                        <TextBlock x:Name="LaunchOptionsHeading" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <ContentControl x:Name="LaunchOptionsCard" HorizontalContentAlignment="Stretch" />
+                    </StackPanel>
+                </Border>
                 <wct:SettingsCard x:Name="CaptureCard">
                     <NumberBox x:Name="CaptureBox" Width="150" Minimum="5" Maximum="30" SpinButtonPlacementMode="Inline"/>
                 </wct:SettingsCard>
@@ -381,31 +344,65 @@
      </StackPanel>
       </wct:SettingsCard>
 
-            </StackPanel>
-        </Expander>
-     <!--  About section (moved to bottom)  -->
+        </StackPanel>
+        <!--  Backup & Restore section  -->
+        <TextBlock x:Name="BackupHeading"
+            Margin="0,15,0,0"
+            FontSize="20"
+            FontWeight="SemiBold"
+            Text="Backup &amp; Restore" />
+        <TextBlock x:Name="BackupSubheading"
+            Margin="0,5,0,0"
+            FontSize="13"
+            Opacity="0.7"
+            Text="Settings are stored per-user and don't move with the executable - export them to bring your setup to another PC." />
+
+        <wct:SettingsCard x:Name="ScheduleCard" Margin="0,10,0,0">
+            <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE823;"/></wct:SettingsCard.HeaderIcon>
+            <ToggleSwitch x:Name="BackupSwitch" />
+        </wct:SettingsCard>
+        <Border Padding="14" Margin="0,5,0,0" CornerRadius="6" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+            <StackPanel x:Name="HistoryPanel" Spacing="10" />
+        </Border>
+        <wct:SettingsCard x:Name="ExportSettingsCard"
+            Margin="0,10,0,0"
+            Description="Save your settings, items and tabs to a single file."
+            Header="Export Settings">
+            <wct:SettingsCard.HeaderIcon>
+                <FontIcon Glyph="&#xE74E;" />
+            </wct:SettingsCard.HeaderIcon>
+            <Button
+                x:Name="ExportSettingsButton"
+                MinWidth="120"
+                Click="ExportSettingsButton_Click"
+                Content="Export..." />
+        </wct:SettingsCard>
+
+        <wct:SettingsCard x:Name="ImportSettingsCard"
+            Margin="0,5,0,0"
+            Description="Restore settings, items and tabs from an exported file. Requires a restart afterwards."
+            Header="Import Settings">
+            <wct:SettingsCard.HeaderIcon>
+                <FontIcon Glyph="&#xE8B5;" />
+            </wct:SettingsCard.HeaderIcon>
+            <Button
+                x:Name="ImportSettingsButton"
+                MinWidth="120"
+                Click="ImportSettingsButton_Click"
+                Content="Import..." />
+        </wct:SettingsCard>
+
+     <!--  About section  -->
     <TextBlock x:Name="AboutHeading"
       Margin="0,15,0,0"
        FontSize="20"
        FontWeight="SemiBold"
           Text="About" />
 
-      <wct:SettingsExpander x:Name="AboutSettingsExpander"
-           Margin="0,10,0,0"
-          Description="View info about DeckZ."
-        Header="About DeckZ"
-   IsExpanded="False">
-     <wct:SettingsExpander.HeaderIcon>
-       <FontIcon Glyph="&#xE946;" />
-            </wct:SettingsExpander.HeaderIcon>
-
-         <wct:SettingsExpander.Items>
-            <!--  Expander content  -->
- <wct:SettingsCard ContentAlignment="Left">
-      <local:AboutSectionControl x:Name="AboutDetails" />
-    </wct:SettingsCard>
-               </wct:SettingsExpander.Items>
-      </wct:SettingsExpander>
+      <Border Margin="0,10,0,0" Style="{StaticResource SettingsGroupCardStyle}">
+          <local:AboutSectionControl x:Name="AboutDetails" />
+      </Border>
       <StackPanel x:Name="DeveloperPanel" Visibility="Collapsed" Margin="0,15,0,10" Spacing="8">
           <TextBlock x:Name="DeveloperHeading" FontSize="20" FontWeight="SemiBold"/>
           <wct:SettingsCard x:Name="BoundsCard">

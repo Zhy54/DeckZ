@@ -12,8 +12,6 @@ namespace DeckZ;
 public sealed partial class SettingsWindow
 {
     private readonly StackPanel winXSection = new() { Spacing = 5, Margin = new Thickness(0, 20, 0, 0) };
-    private Expander winXPresetExpander, winXRecoveryExpander;
-    private bool expandWinXPresets = true, expandWinXRecovery = true;
 
     private static string WinXText(string key) => LocalizationManager.GetString("WinX" + key);
 
@@ -91,9 +89,6 @@ public sealed partial class SettingsWindow
         var main = App.MainWindow;
         if (main == null) return;
         string Label(string key) => LocalizationManager.GetString(key);
-        if (winXPresetExpander != null) expandWinXPresets = winXPresetExpander.IsExpanded;
-        if (winXRecoveryExpander != null) expandWinXRecovery = winXRecoveryExpander.IsExpanded;
-        winXPresetExpander = winXRecoveryExpander = null;
         winXSection.Children.Clear();
         winXSection.Children.Add(WinXSettingsHeading());
         var toggle = WinXToggle(Label("WinXShow"), main.CanChangeWinX, main.WinXVisible);
@@ -165,8 +160,7 @@ public sealed partial class SettingsWindow
         var presetBody = new StackPanel { Spacing = 12 };
         presetBody.Children.Add(commands);
         presetBody.Children.Add(reset);
-        winXPresetExpander = WinXExpander(WinXText("Presets"), presetBody, expandWinXPresets);
-        winXSection.Children.Add(winXPresetExpander);
+        winXSection.Children.Add(WinXGroup(WinXText("Presets"), presetBody));
 
         var removed = main.WinXRemoved;
         if (removed.Count == 0) return;
@@ -203,8 +197,7 @@ public sealed partial class SettingsWindow
             row.Children.Add(restore);
             recovery.Children.Add(row);
         }
-        winXRecoveryExpander = WinXExpander(Label("WinXRemoved"), recovery, expandWinXRecovery);
-        winXSection.Children.Add(winXRecoveryExpander);
+        winXSection.Children.Add(WinXGroup(Label("WinXRemoved"), recovery));
     }
 
     private static TextBlock WinXSettingsHeading() => new()
@@ -214,13 +207,20 @@ public sealed partial class SettingsWindow
         FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
     };
 
-    private static Expander WinXExpander(string label, FrameworkElement content, bool expanded) => new()
+    private Border WinXGroup(string label, FrameworkElement content)
     {
-        Header = label,
-        Content = content,
-        IsExpanded = expanded,
-        Padding = new Thickness(14),
-        HorizontalAlignment = HorizontalAlignment.Stretch,
-        HorizontalContentAlignment = HorizontalAlignment.Stretch
-    };
+        var body = new StackPanel { Spacing = 12 };
+        body.Children.Add(new TextBlock
+        {
+            Text = label,
+            TextWrapping = TextWrapping.Wrap,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
+        });
+        body.Children.Add(content);
+        return new Border
+        {
+            Style = (Style)Container.Resources["SettingsGroupCardStyle"],
+            Child = body
+        };
+    }
 }

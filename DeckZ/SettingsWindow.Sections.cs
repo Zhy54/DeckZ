@@ -40,28 +40,19 @@ internal sealed class FlowLine : Panel
 
 public sealed partial class SettingsWindow
 {
-    static readonly string[] sectionKeys={"General","Layout","TabViews","Editing","Backup","Advanced","WinX","About"};
-    static readonly string[] sectionGlyphs={"\uE713","\uE771","\uE8A5","\uE70F","\uE896","\uE9E9","\uE756","\uE946"};
+    static readonly string[] sectionKeys={"General","Layout","TabViews","Editing","WinX","Advanced","Backup","About"};
+    static readonly string[] sectionGlyphs={"\uE713","\uE771","\uE8A5","\uE70F","\uE756","\uE9E9","\uE896","\uE946"};
     FrameworkElement[] headings;
     readonly TextBlock[] labels = new TextBlock[sectionKeys.Length];
     Action saveSchedule, refreshHistory;
     string historyLanguage;
     bool winXSectionReady;
-    private void ExpandAccountSettings(Expander sender, ExpanderExpandingEventArgs args)
-    {
-        if (sender.Content == null) BuildAccountSettings();
-    }
-
-    private void ExpandLaunchOptions(Expander sender, ExpanderExpandingEventArgs args)
-    {
-        if (sender.Content == null) BuildLaunchOptions();
-    }
     static string SectionText(string key) => LocalizationManager.GetString("Section"+key);
 
     void InitializeSections()
     {
-        Sections.Children.Insert(Sections.Children.IndexOf(AboutHeading), winXSection);
-        headings=new FrameworkElement[]{SettingsHeading,LayoutHeading,TabViewsHeading,EditHeading,BackupHeading,AdvancedGroup,winXSection,AboutHeading};
+        Sections.Children.Insert(Sections.Children.IndexOf(AdvancedGroup), winXSection);
+        headings=new FrameworkElement[]{SettingsHeading,LayoutHeading,TabViewsHeading,EditHeading,winXSection,AdvancedGroup,BackupHeading,AboutHeading};
         InitializeTabViews();
         for(int i=0;i<headings.Length;i++)
         {
@@ -120,12 +111,10 @@ public sealed partial class SettingsWindow
         AppearanceCard.Header=LocalizationManager.GetString("Editor_Appearance");
         BatchAction.Content=SectionText("Open");
         AppearanceAction.Content=SectionText("Theme");
-        AccountDisplayCard.Header = AccountText("Account");
-        LaunchOptionsCard.Header = AccountText("LaunchOptions");
-        if (AccountDisplayCard.IsExpanded) BuildAccountSettings();
-        else AccountDisplayCard.Content = null;
-        if (LaunchOptionsCard.IsExpanded) BuildLaunchOptions();
-        else LaunchOptionsCard.Content = null;
+        AccountDisplayHeading.Text = AccountText("Account");
+        LaunchOptionsHeading.Text = AccountText("LaunchOptions");
+        BuildAccountSettings();
+        BuildLaunchOptions();
         ScheduleCard.Header=SectionText("Schedule");
         SnapCard.Header=SectionText("Snap");
         SnapCard.Description=SectionText("SnapHint");
@@ -197,7 +186,6 @@ public sealed partial class SettingsWindow
             winXSectionReady = true;
             RefreshWinXSection();
         }
-        if (headings[index] == AdvancedGroup) AdvancedGroup.IsExpanded=true;
         Sections.UpdateLayout();
         SettingsScroll.ChangeView(null,Math.Clamp(Top(index),0,SettingsScroll.ScrollableHeight),null,true);
         Navigation.SelectedIndex=index;

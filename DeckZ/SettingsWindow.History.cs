@@ -55,31 +55,48 @@ public sealed partial class SettingsWindow
                 Days=new[]{1,7,14,30}[days.SelectedIndex],Keep=new[]{3,5,10,20}[count.SelectedIndex]}));
         }
         days.SelectionChanged+=(_,_)=>Persist();count.SelectionChanged+=(_,_)=>Persist();saveSchedule=()=>{ScheduleVisibility();Persist();};
-        var actions=new FlowLine();
-        actions.Children.Add(Btn(LocalizationManager.GetString("Editor_Now"),()=>Try(()=>{
+        var actions = new Grid { ColumnSpacing = 8 };
+        Button AddAction(string key, Action run = null)
+        {
+            var label = LocalizationManager.GetString(key);
+            var button = new Button
+            {
+                Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center },
+                Padding = new Thickness(6, 5, 6, 5),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                VerticalAlignment = VerticalAlignment.Stretch
+            };
+            if (run != null) button.Click += (_, _) => run();
+            Grid.SetColumn(button, actions.ColumnDefinitions.Count);
+            actions.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            actions.Children.Add(button);
+            return button;
+        }
+        AddAction("Editor_Now",()=>Try(()=>{
             App.MainWindow.SaveAllTabs(true);ProfileStore.Backup("Manual");Refresh();note.Text=LocalizationManager.GetString("Editor_Copied");
-        })));
-        actions.Children.Add(Btn(LocalizationManager.GetString("Editor_Lock"),()=>Try(()=>{
+        }));
+        var lockBackup = AddAction("Editor_Lock",()=>Try(()=>{
             if(history.SelectedIndex<0){note.Text=LocalizationManager.GetString("Editor_Choose");return;}
             int index=history.SelectedIndex;
             var file=files[index]+".lock";
             if(File.Exists(file))File.Delete(file);else File.WriteAllText(file,"");
             Refresh();history.SelectedIndex=index;
-        })));
-        actions.Children.Add(Btn(LocalizationManager.GetString("Editor_Directory"),()=>Try(()=>System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ProfileStore.History){UseShellExecute=true}))));
-        foreach(var action in actions.Children.OfType<Button>()) action.Padding=new Thickness(6,5,6,5);
-        panel.Children.Add(actions);panel.Children.Add(empty);panel.Children.Add(history);
-        var confirm=new CheckBox{Content=LocalizationManager.GetString("Editor_Confirm")};
-
-        panel.Children.Add(confirm);panel.Children.Add(note);
-        var restore=new Button{Content=LocalizationManager.GetString("Editor_Restore"),HorizontalAlignment=HorizontalAlignment.Right};
-        panel.Children.Add(restore);
+        }));
+        AddAction("Editor_Directory", () => Try(() => System.Diagnostics.Process.Start(
+            new System.Diagnostics.ProcessStartInfo(ProfileStore.History) { UseShellExecute = true })));
+        var restore = AddAction("Editor_Restore");
+        panel.Children.Add(actions);
+        panel.Children.Add(empty);
+        panel.Children.Add(history);
+        var confirm = new CheckBox { Content = LocalizationManager.GetString("Editor_Confirm") };
+        panel.Children.Add(confirm);
+        panel.Children.Add(note);
         void Selection()
         {
             confirm.IsChecked=false;
             restore.IsEnabled=false;
-            confirm.Visibility=restore.Visibility=actions.Children[1].Visibility=
-                history.SelectedIndex<0 ? Visibility.Collapsed : Visibility.Visible;
+            lockBackup.IsEnabled = history.SelectedIndex >= 0;
+            confirm.Visibility = lockBackup.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
         }
         history.SelectionChanged+=(_,_)=>Selection();
         confirm.Checked+=(_,_)=>restore.IsEnabled=history.SelectedIndex>=0;

@@ -18,7 +18,8 @@ public sealed partial class SettingsWindow
         AccountDisplayCard.Content = body;
         var options = ProfileStore.Options;
         var defaultIdentity = await WindowsAccount.ReadAsync(options with { AccountName = null, AccountPicture = null });
-        var current = await WindowsAccount.ReadAsync(options);
+        var current = options.AccountName == null && options.AccountPicture == null
+            ? defaultIdentity : await WindowsAccount.ReadAsync(options);
         string selectedPicture = null;
         string picture = options.AccountPicture;
         var name = new TextBox

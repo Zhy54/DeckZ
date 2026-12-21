@@ -49,6 +49,9 @@ namespace DeckZ.Classes
     /// </summary>
     public class GridViewTileJson
     {
+        public string itemId { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? hideAfterLaunch { get; set; }
       public string executingPath { get; set; } = "";
    public string executingArguments { get; set; } = "";
         public string description { get; set; } = "";
@@ -445,7 +448,9 @@ namespace DeckZ.Classes
  // Use the GridViewTileJson class to write a json file
       var gridViewTileJson = new GridViewTileJson
      {
-          executingPath = gridViewTile.ExecutingPath,
+          itemId = gridViewTile.ItemId,
+     hideAfterLaunch = gridViewTile.HideAfterLaunch,
+     executingPath = gridViewTile.ExecutingPath,
           executingArguments = gridViewTile.ExecutingArguments,
           description = gridViewTile.Description,
   displayText = gridViewTile.DisplayText,
@@ -628,6 +633,7 @@ System.Diagnostics.Debug.WriteLine($"  Saved group {globalFilename}: {gridViewTi
  Id = $"tab-{tabIndex}",
       Name = tab.Header?.ToString() ?? $"Tab {tabIndex + 1}",
 Locked = DeckZ.MainWindow.Locked(tab),
+HideAfterLaunch = DeckZ.MainWindow.PageLaunchBehavior(tab),
 IsSelected = tabIndex == selectedTabIndex
    };
 
@@ -769,6 +775,8 @@ string cleanIndexStr = indexStr.TrimEnd('/');
 
           // Create a new GridViewTile
  GridViewTile gridViewTile = new GridViewTile();
+       if (Guid.TryParse(gridViewTileJson.itemId, out var id) && id != Guid.Empty) gridViewTile.ItemId = gridViewTileJson.itemId;
+       gridViewTile.HideAfterLaunch = gridViewTileJson.hideAfterLaunch;
        gridViewTile.ExecutingPath = gridViewTileJson.executingPath;
      gridViewTile.ExecutingArguments = gridViewTileJson.executingArguments;
             gridViewTile.Description = gridViewTileJson.description;

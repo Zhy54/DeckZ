@@ -75,6 +75,12 @@
                         Click="MenuAlternateOpenOption_Click"
                         Text="Open and keep DeckZ open" />
 
+                    <MenuFlyoutSubItem x:Name="MenuLaunchBehavior">
+                        <RadioMenuFlyoutItem Click="SetLaunchBehavior_Click" />
+                        <RadioMenuFlyoutItem Click="SetLaunchBehavior_Click" />
+                        <RadioMenuFlyoutItem Click="SetLaunchBehavior_Click" />
+                    </MenuFlyoutSubItem>
+
                     <MenuFlyoutItem
                         x:Name="MenuAdminOption"
                         Click="MenuAdminOption_Click"

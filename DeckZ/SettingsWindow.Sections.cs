@@ -105,6 +105,8 @@ public sealed partial class SettingsWindow
         AppearanceAction.Content=SectionText("Theme");
         AccountDisplayCard.Header = AccountText("Account");
         AccountDisplayAction.Content = AccountText("Customize");
+        LaunchOptionsCard.Header = AccountText("LaunchBehavior");
+        LaunchOptionsButton.Content = AccountText("LaunchOptions");
         ScheduleCard.Header=SectionText("Schedule");
         SnapCard.Header=SectionText("Snap");
         SnapCard.Description=SectionText("SnapHint");

@@ -75,18 +75,7 @@
                         OnContent="Yes" />
                 </wct:SettingsCard>
 
-                <wct:SettingsCard x:Name="KeepOpenOnLaunchSettingsCard"
-                    Margin="0,5,0,0"
-                    Description="Keep the DeckZ window open after starting an app or opening a file, folder, or website."
-                    Header="Keep window open after launching an item">
-                    <wct:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE944;" />
-                    </wct:SettingsCard.HeaderIcon>
-                    <ToggleSwitch x:Name="KeepOpenOnLaunchToggleSwitch"
-                        AutomationProperties.Name="Keep window open after launching an item"
-                        OffContent="No"
-                        OnContent="Yes" />
-                </wct:SettingsCard>
+
 
                 <wct:SettingsCard x:Name="KeepInTaskbarSettingsCard"
                     Margin="0,5,0,0"
@@ -271,6 +260,21 @@
                 </StackPanel>
             </Expander.Header>
             <StackPanel>
+                <wct:SettingsCard x:Name="KeepOpenOnLaunchSettingsCard"
+                    Margin="0,5,0,0"
+                    Description="Keep the DeckZ window open after starting an app or opening a file, folder, or website."
+                    Header="Keep window open after launching an item">
+                    <wct:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE944;" />
+                    </wct:SettingsCard.HeaderIcon>
+                    <ToggleSwitch x:Name="KeepOpenOnLaunchToggleSwitch"
+                        AutomationProperties.Name="Keep window open after launching an item"
+                        OffContent="No"
+                        OnContent="Yes" />
+                </wct:SettingsCard>
+                <wct:SettingsCard x:Name="LaunchOptionsCard">
+                    <Button x:Name="LaunchOptionsButton" Click="EditLaunchOptions_Click" />
+                </wct:SettingsCard>
                 <wct:SettingsCard x:Name="CaptureCard">
                     <NumberBox x:Name="CaptureBox" Width="150" Minimum="5" Maximum="30" SpinButtonPlacementMode="Inline"/>
                 </wct:SettingsCard>

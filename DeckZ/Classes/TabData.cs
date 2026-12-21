@@ -14,6 +14,10 @@ namespace DeckZ.Classes
         [JsonPropertyName("id")]
         public string Id { get; set; } = string.Empty;
 
+        [JsonPropertyName("hideAfterLaunch")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? HideAfterLaunch { get; set; }
+
         [JsonPropertyName("locked")]
         public bool Locked { get; set; }
 

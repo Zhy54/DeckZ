@@ -1216,4 +1216,15 @@
   <data name="EdgeImageFiles" xml:space="preserve"><value>图片文件</value></data>
   <data name="EdgeInvalidPicture" xml:space="preserve"><value>请选择可读取且不超过 20 MB 的图片。</value></data>
   <data name="EdgeSaveFailed" xml:space="preserve"><value>DeckZ 无法保存账户显示设置。</value></data>
+  <data name="EdgeSearch" xml:space="preserve"><value>系统搜索</value></data>
+  <data name="EdgeSearchFailed" xml:space="preserve"><value>未能打开 Windows 任务栏搜索面板。</value></data>
+  <data name="EdgeShowEntry" xml:space="preserve"><value>显示此入口</value></data>
+  <data name="EdgeHideOnSuccess" xml:space="preserve"><value>成功打开后隐藏 DeckZ</value></data>
+  <data name="EdgeLaunchBehavior" xml:space="preserve"><value>启动后行为</value></data>
+  <data name="EdgeLaunchOptions" xml:space="preserve"><value>Windows 入口与按标签启动行为</value></data>
+  <data name="EdgePage" xml:space="preserve"><value>标签页</value></data>
+  <data name="EdgeInheritPage" xml:space="preserve"><value>继承本页</value></data>
+  <data name="EdgeInheritGlobal" xml:space="preserve"><value>继承全局</value></data>
+  <data name="EdgeAlwaysHide" xml:space="preserve"><value>隐藏 DeckZ</value></data>
+  <data name="EdgeKeepVisible" xml:space="preserve"><value>保持显示</value></data>
 </root>

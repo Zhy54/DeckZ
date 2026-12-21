@@ -77,6 +77,7 @@ sender.Text = args.SelectedItem.ToString();
 
             // Check if the query is a URL
        bool isUrl = false;
+     bool hide = HideAfterLaunch();
      if (query.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || 
                 query.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
     query.StartsWith("www.", StringComparison.OrdinalIgnoreCase))
@@ -102,7 +103,7 @@ sender.Text = args.SelectedItem.ToString();
      // Clear search box
         sender.Text = "";
         
-            MinimizeAfterItemLaunch();
+            MinimizeAfterItemLaunch(hide);
       
          return;
         }
@@ -163,7 +164,7 @@ if (char.IsLetter(query[0]) && query[1] == ':')
       // Clear search box
     sender.Text = "";
        
-            MinimizeAfterItemLaunch();
+            MinimizeAfterItemLaunch(hide);
 
         return;
 }
@@ -183,7 +184,7 @@ if (char.IsLetter(query[0]) && query[1] == ':')
      // Clear search box
         sender.Text = "";
     
-            MinimizeAfterItemLaunch();
+            MinimizeAfterItemLaunch(hide);
      
      return;
   }

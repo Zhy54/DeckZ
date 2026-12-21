@@ -13,8 +13,13 @@ internal sealed class WindowEdgeActions : StackPanel
     private static string T(string key) => LocalizationManager.GetString("Edge" + key);
     private readonly Button account = new();
     private readonly Button settings = new();
+    private readonly Button search = new();
     private readonly Button power = new();
+    internal const double ButtonSize = 35;
+    internal const double ButtonGap = 8;
+    private bool opening;
     private readonly PersonPicture portrait = new() { Width = 23, Height = 23 };
+    private readonly StackPanel identity = new() { Orientation = Orientation.Horizontal, Spacing = 6 };
     private readonly TextBlock name = new()
     {
         MaxWidth = 134, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center
@@ -26,24 +31,27 @@ internal sealed class WindowEdgeActions : StackPanel
     internal WindowEdgeActions()
     {
         Orientation = Orientation.Horizontal;
-        Spacing = 6;
-        Margin = new Thickness(8, 0, 0, 0);
+        Spacing = ButtonGap;
+        Margin = new Thickness(ButtonGap, 0, 0, 0);
         VerticalAlignment = VerticalAlignment.Top;
-        account.Height = settings.Height = power.Height = 35;
+        account.Height = settings.Height = search.Height = power.Height = ButtonSize;
+        account.MinWidth = settings.MinWidth = search.MinWidth = power.MinWidth = 0;
         account.Padding = new Thickness(8, 0, 8, 0);
-        settings.Width = power.Width = 35;
-        settings.Padding = power.Padding = new Thickness(0);
+        settings.Width = search.Width = power.Width = ButtonSize;
+        settings.Padding = search.Padding = power.Padding = new Thickness(0);
+        search.Content = new FontIcon { Glyph = "\uE721", FontSize = 16 };
         settings.Content = new FontIcon { Glyph = "\uE770", FontSize = 16 };
         power.Content = new FontIcon { Glyph = "\uE7E8", FontSize = 16 };
-        var identity = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         identity.Children.Add(portrait);
         identity.Children.Add(name);
         account.Content = identity;
         Children.Add(account);
         Children.Add(settings);
+        Children.Add(search);
         Children.Add(power);
         account.Click += (_, _) => OpenAccount();
-        settings.Click += async (_, _) => await OpenUriAsync("ms-settings:");
+        settings.Click += async (_, _) => await OpenSettingsAsync();
+        search.Click += async (_, _) => await OpenSystemSearchAsync();
         power.Click += (_, _) =>
         {
             var menu = new MenuFlyout();
@@ -55,19 +63,35 @@ internal sealed class WindowEdgeActions : StackPanel
 
     internal void Resize(double width)
     {
-        name.Visibility = width < 760 ? Visibility.Collapsed : Visibility.Visible;
-        compact = width < 610; // 650 DIP window, less horizontal margins and borders.
-        if (compact && (settings.FocusState != FocusState.Unfocused || power.FocusState != FocusState.Unfocused))
+        var options = ProfileStore.Options;
+        bool showAccount = options.ShowAccount ?? true;
+        bool showName = showAccount && width >= 785;
+        compact = width < 620;
+        name.Visibility = showName ? Visibility.Visible : Visibility.Collapsed;
+        account.Width = showName ? double.NaN : ButtonSize;
+        account.Padding = new Thickness(showName ? 8 : 0, 0, showName ? 8 : 0, 0);
+        portrait.Visibility = showAccount ? Visibility.Visible : Visibility.Collapsed;
+        if (!showAccount && compact)
+        {
+            if (account.Content is not FontIcon) account.Content = new FontIcon { Glyph = "\uE712", FontSize = 16 };
+        }
+        else if (account.Content != identity) account.Content = identity;
+        account.Visibility = showAccount || compact ? Visibility.Visible : Visibility.Collapsed;
+        if (compact && (settings.FocusState != FocusState.Unfocused || power.FocusState != FocusState.Unfocused
+            || search.FocusState != FocusState.Unfocused))
             account.Focus(FocusState.Programmatic);
-        settings.Visibility = power.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-        SetLabel(account, T(compact ? "Actions" : "Account"), name.Text);
+        settings.Visibility = !compact && options.ShowWindowsSettings != false ? Visibility.Visible : Visibility.Collapsed;
+        search.Visibility = !compact && options.ShowSystemSearch != false ? Visibility.Visible : Visibility.Collapsed;
+        power.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        SetLabel(account, T(compact ? "Actions" : "Account"), showAccount ? name.Text : null);
     }
 
     internal void Localize()
     {
         SetLabel(settings, T("Settings"));
+        SetLabel(search, T("Search"));
         SetLabel(power, T("Power"));
-        SetLabel(account, T(compact ? "Actions" : "Account"), name.Text);
+        SetLabel(account, T(compact ? "Actions" : "Account"), ProfileStore.Options.ShowAccount != false ? name.Text : null);
     }
 
     internal async Task RefreshAsync()
@@ -91,24 +115,32 @@ internal sealed class WindowEdgeActions : StackPanel
     private void OpenAccount()
     {
         var menu = new MenuFlyout();
-        menu.Items.Add(new MenuFlyoutItem { Text = name.Text, IsEnabled = false });
-        AddLink("YourInfo", "ms-settings:yourinfo");
-        AddLink("SignIn", "ms-settings:signinoptions");
-        AddLink("Website", "https://account.microsoft.com/");
+        var options = ProfileStore.Options;
+        if (options.ShowAccount != false)
+        {
+            menu.Items.Add(new MenuFlyoutItem { Text = name.Text, IsEnabled = false });
+            AddLink("YourInfo", "ms-settings:yourinfo");
+            AddLink("SignIn", "ms-settings:signinoptions");
+            AddLink("Website", "https://account.microsoft.com/");
+            if (compact) menu.Items.Add(new MenuFlyoutSeparator());
+        }
         if (compact)
         {
-            menu.Items.Add(new MenuFlyoutSeparator());
-            AddLink("Settings", "ms-settings:");
+            if (options.ShowWindowsSettings != false) AddAction("Settings", OpenSettingsAsync);
+            if (options.ShowSystemSearch != false) AddAction("Search", OpenSystemSearchAsync);
             var submenu = new MenuFlyoutSubItem { Text = T("Power") };
             AddPowerItems(submenu.Items);
             menu.Items.Add(submenu);
         }
         menu.ShowAt(account);
 
-        void AddLink(string key, string uri)
+        void AddLink(string key, string uri) => AddAction(key, () =>
+            OpenAsync(() => LaunchUriAsync(uri), ProfileStore.Options.HideAfterAccount, T("OpenFailed"), uri));
+
+        void AddAction(string key, Func<Task> open)
         {
             var item = new MenuFlyoutItem { Text = T(key) };
-            item.Click += async (_, _) => await OpenUriAsync(uri);
+            item.Click += async (_, _) => await open();
             menu.Items.Add(item);
         }
     }
@@ -135,14 +167,40 @@ internal sealed class WindowEdgeActions : StackPanel
         }
     }
 
-    private async Task OpenUriAsync(string uri)
+    private static async Task<bool> LaunchUriAsync(string uri) => await Launcher.LaunchUriAsync(new Uri(uri));
+
+    private Task OpenSettingsAsync() =>
+        OpenAsync(() => LaunchUriAsync("ms-settings:"), ProfileStore.Options.HideAfterWindowsSettings,
+            T("OpenFailed"), "ms-settings:");
+
+    private Task OpenSystemSearchAsync() =>
+        OpenAsync(SystemSearchPanel.OpenAsync, ProfileStore.Options.HideAfterSystemSearch, T("Search"), T("SearchFailed"));
+
+    internal static async Task<bool> ApplyOnSuccessAsync(Func<Task<bool>> launch, bool hide, Action onHide)
     {
+        if (!await launch()) return false;
+        if (hide) onHide();
+        return true;
+    }
+
+    private async Task OpenAsync(Func<Task<bool>> launch, bool hide, string error, string detail)
+    {
+        if (opening) return;
+        opening = true;
         try
         {
-            if (await Launcher.LaunchUriAsync(new Uri(uri))) return;
+            try
+            {
+                if (await ApplyOnSuccessAsync(launch, hide, () => App.MainWindow.MinimizeAfterItemLaunch(true))) return;
+            }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException
+                or InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                detail += Environment.NewLine + ex.Message;
+            }
+            await MessageAsync(error, detail);
         }
-        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or UnauthorizedAccessException) { }
-        await MessageAsync(T("OpenFailed"), uri);
+        finally { opening = false; }
     }
 
     private async Task DispatchAsync(PowerAction action)

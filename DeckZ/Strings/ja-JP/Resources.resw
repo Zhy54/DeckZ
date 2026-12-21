@@ -1200,4 +1200,15 @@
   <data name="EdgeImageFiles" xml:space="preserve"><value>画像ファイル</value></data>
   <data name="EdgeInvalidPicture" xml:space="preserve"><value>読み取り可能な 20 MB 以下の画像を選択してください。</value></data>
   <data name="EdgeSaveFailed" xml:space="preserve"><value>DeckZ はアカウント表示を保存できませんでした。</value></data>
+  <data name="EdgeSearch" xml:space="preserve"><value>Windows 検索</value></data>
+  <data name="EdgeSearchFailed" xml:space="preserve"><value>Windows タスクバーの検索パネルを開けませんでした。</value></data>
+  <data name="EdgeShowEntry" xml:space="preserve"><value>この項目を表示</value></data>
+  <data name="EdgeHideOnSuccess" xml:space="preserve"><value>起動に成功したら DeckZ を非表示</value></data>
+  <data name="EdgeLaunchBehavior" xml:space="preserve"><value>起動後の動作</value></data>
+  <data name="EdgeLaunchOptions" xml:space="preserve"><value>Windows の項目とタブごとの動作</value></data>
+  <data name="EdgePage" xml:space="preserve"><value>タブ</value></data>
+  <data name="EdgeInheritPage" xml:space="preserve"><value>タブの設定を継承</value></data>
+  <data name="EdgeInheritGlobal" xml:space="preserve"><value>全体設定を継承</value></data>
+  <data name="EdgeAlwaysHide" xml:space="preserve"><value>DeckZ を非表示</value></data>
+  <data name="EdgeKeepVisible" xml:space="preserve"><value>DeckZ を表示したままにする</value></data>
 </root>

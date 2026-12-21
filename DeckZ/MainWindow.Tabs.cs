@@ -608,6 +608,7 @@ if (tab.Tag is List<UserControl> tabItems)
   {
     var tabData = tabsData.Tabs[i];
      var tab = new Microsoft.UI.Xaml.Controls.TabViewItem();
+     SetPageLaunchBehavior(tab, tabData.HideAfterLaunch);
         
   // Set tab header
             tab.Header = tabsData.GetTabName(i, LocalizationManager.GetCurrentLanguage(),

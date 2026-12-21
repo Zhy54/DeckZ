@@ -23,9 +23,24 @@ namespace DeckZ
             EdgeActionsHost.Content = edgeActions;
             SearchHeader.SizeChanged += (_, args) => edgeActions.Resize(args.NewSize.Width);
             EdgeActionsHost.Loaded += async (_, _) => await RefreshEdgeAccountAsync();
+            Activated += async (_, args) =>
+            {
+                if (EdgeActionsHost.IsLoaded && args.WindowActivationState != WindowActivationState.Deactivated)
+                    await RefreshEdgeAccountAsync();
+            };
+            foreach (var button in new[] { SettingsButton, CloseButton })
+            {
+                button.Width = button.Height = DeckZ.Controls.WindowEdgeActions.ButtonSize;
+                button.MinWidth = 0;
+                button.Margin = new Thickness(DeckZ.Controls.WindowEdgeActions.ButtonGap, 0, 0, 0);
+            }
         }
 
-        internal System.Threading.Tasks.Task RefreshEdgeAccountAsync() => edgeActions.RefreshAsync();
+        internal System.Threading.Tasks.Task RefreshEdgeAccountAsync()
+        {
+            edgeActions.Resize(SearchHeader.ActualWidth);
+            return edgeActions.RefreshAsync();
+        }
 
         internal void UpdateWindowTitle()
         {

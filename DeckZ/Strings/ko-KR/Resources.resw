@@ -1191,4 +1191,6 @@
   <data name="TabViewCancel" xml:space="preserve"><value>취소</value></data>
   <data name="PresetEditWidth" xml:space="preserve"><value>창 너비 편집</value></data>
   <data name="PresetWidthPx" xml:space="preserve"><value>창 외부 너비(픽셀)</value></data>
+  <data name="SectionTabViews" xml:space="preserve"><value>탭 보기</value></data>
+  <data name="TabViewTarget" xml:space="preserve"><value>편집할 탭</value></data>
 </root>

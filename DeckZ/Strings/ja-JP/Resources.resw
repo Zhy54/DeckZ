@@ -1191,4 +1191,6 @@
   <data name="TabViewCancel" xml:space="preserve"><value>キャンセル</value></data>
   <data name="PresetEditWidth" xml:space="preserve"><value>ウィンドウ幅の編集</value></data>
   <data name="PresetWidthPx" xml:space="preserve"><value>ウィンドウ外幅（ピクセル）</value></data>
+  <data name="SectionTabViews" xml:space="preserve"><value>タブの表示</value></data>
+  <data name="TabViewTarget" xml:space="preserve"><value>編集するタブ</value></data>
 </root>

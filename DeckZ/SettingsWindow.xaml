@@ -200,6 +200,20 @@
                         <Button x:Name="ApplyWindowTitleSuffix" Click="ApplyWindowTitleSuffix_Click" />
                     </StackPanel>
                 </wct:SettingsCard>
+                <TextBlock x:Name="TabViewsHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
+                <StackPanel Margin="0,5,0,0" Spacing="8">
+                    <ComboBox x:Name="TabViewTarget" HorizontalAlignment="Stretch" />
+                    <ComboBox x:Name="TabViewMode" HorizontalAlignment="Stretch" />
+                    <NumberBox x:Name="TabViewWidth" HorizontalAlignment="Stretch"
+                               Minimum="140" Maximum="1200" SpinButtonPlacementMode="Inline" />
+                    <ComboBox x:Name="TabViewAlign" HorizontalAlignment="Stretch" />
+                    <ComboBox x:Name="TabViewFont" HorizontalAlignment="Stretch" />
+                    <NumberBox x:Name="TabViewFontSize" HorizontalAlignment="Stretch"
+                               Minimum="10" Maximum="32" SpinButtonPlacementMode="Inline" />
+                    <NumberBox x:Name="TabViewIconSize" HorizontalAlignment="Stretch"
+                               Minimum="12" Maximum="48" SpinButtonPlacementMode="Inline" />
+                    <TextBlock x:Name="TabViewSaveError" TextWrapping="Wrap" Visibility="Collapsed" />
+                </StackPanel>
                 <TextBlock x:Name="EditHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
                 <wct:SettingsCard x:Name="BatchCard" Margin="0,5,0,0">
                     <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE70F;" /></wct:SettingsCard.HeaderIcon>

@@ -127,8 +127,6 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
       }
  
        contextMenu.Items.Add(colorItem);
-            var viewMenu = CreateViewMenu(tab, out var refreshView);
-            contextMenu.Items.Add(viewMenu);
 
             var toggle = new MenuFlyoutItem();
             toggle.Click += (_, _) => ToggleTabLock(tab);
@@ -146,7 +144,6 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
      
             void Refresh()
             {
-                refreshView();
                 toggle.Text = LocalizationManager.GetString(Locked(tab) ? "TabUnlock" : "TabLock");
                 toggle.Icon = new FontIcon { Glyph = Locked(tab) ? "\uE785" : "\uE72E" };
                 renameItem.IsEnabled = colorItem.IsEnabled = toggle.IsEnabled = !Editing;

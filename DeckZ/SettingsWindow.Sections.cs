@@ -40,20 +40,22 @@ internal sealed class FlowLine : Panel
 
 public sealed partial class SettingsWindow
 {
-    readonly string[] sectionKeys={"General","Layout","Editing","Backup","Advanced","About"};
+    static readonly string[] sectionKeys={"General","Layout","TabViews","Editing","Backup","Advanced","About"};
+    static readonly string[] sectionGlyphs={"\uE713","\uE771","\uE8A5","\uE70F","\uE896","\uE9E9","\uE946"};
     FrameworkElement[] headings;
-    readonly TextBlock[] labels = new TextBlock[6];
+    readonly TextBlock[] labels = new TextBlock[sectionKeys.Length];
     Action saveSchedule, refreshHistory;
     string historyLanguage;
     static string SectionText(string key) => LocalizationManager.GetString("Section"+key);
 
     void InitializeSections()
     {
-        headings=new FrameworkElement[]{SettingsHeading,LayoutHeading,EditHeading,BackupHeading,AdvancedGroup,AboutHeading};
+        headings=new FrameworkElement[]{SettingsHeading,LayoutHeading,TabViewsHeading,EditHeading,BackupHeading,AdvancedGroup,AboutHeading};
+        InitializeTabViews();
         for(int i=0;i<headings.Length;i++)
         {
             var row = new StackPanel { Orientation=Orientation.Horizontal, Spacing=12 };
-            row.Children.Add(new FontIcon { Glyph="\uE713\uE771\uE70F\uE896\uE9E9\uE946"[i].ToString(), FontSize=16 });
+            row.Children.Add(new FontIcon { Glyph=sectionGlyphs[i], FontSize=16 });
             labels[i]=new TextBlock { VerticalAlignment=VerticalAlignment.Center };
             row.Children.Add(labels[i]);
             Navigation.Items.Add(row);
@@ -98,6 +100,7 @@ public sealed partial class SettingsWindow
         ResetSnap.Content=SectionText("ResetSnap");
         LoadRanges();
         LayoutHeading.Text=SectionText("Layout");
+        LocalizeTabViews();
         EditHeading.Text=SectionText("Editing");
         BatchCard.Header=LocalizationManager.GetString("Editor_Batch");
         AppearanceCard.Header=LocalizationManager.GetString("Editor_Appearance");
@@ -143,8 +146,8 @@ public sealed partial class SettingsWindow
     void JumpToSection(int index)
     {
         if(index<0)return;
-        if(index==3) refreshHistory?.Invoke();
-        if(index==4) AdvancedGroup.IsExpanded=true;
+        if (headings[index] == BackupHeading) refreshHistory?.Invoke();
+        if (headings[index] == AdvancedGroup) AdvancedGroup.IsExpanded=true;
         Sections.UpdateLayout();
         SettingsScroll.ChangeView(null,Math.Clamp(Top(index),0,SettingsScroll.ScrollableHeight),null,true);
         Navigation.SelectedIndex=index;

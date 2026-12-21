@@ -1207,4 +1207,6 @@
   <data name="TabViewCancel" xml:space="preserve"><value>取消</value></data>
   <data name="PresetEditWidth" xml:space="preserve"><value>编辑窗口宽度</value></data>
   <data name="PresetWidthPx" xml:space="preserve"><value>窗口外宽（物理像素）</value></data>
+  <data name="SectionTabViews" xml:space="preserve"><value>标签页视图</value></data>
+  <data name="TabViewTarget" xml:space="preserve"><value>要编辑的标签页</value></data>
 </root>

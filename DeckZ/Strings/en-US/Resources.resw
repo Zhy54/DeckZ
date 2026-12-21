@@ -1207,4 +1207,6 @@
   <data name="TabViewCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="PresetEditWidth" xml:space="preserve"><value>Edit window width</value></data>
   <data name="PresetWidthPx" xml:space="preserve"><value>Outer window width (px)</value></data>
+  <data name="SectionTabViews" xml:space="preserve"><value>Tab views</value></data>
+  <data name="TabViewTarget" xml:space="preserve"><value>Tab to edit</value></data>
 </root>

@@ -76,13 +76,11 @@ sender.Text = args.SelectedItem.ToString();
             }
 
             // Check if the query is a URL
-       bool isUrl = false;
      bool hide = HideAfterLaunch();
      if (query.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || 
                 query.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
     query.StartsWith("www.", StringComparison.OrdinalIgnoreCase))
             {
-    isUrl = true;
             
       // Add https:// if it starts with www.
  if (query.StartsWith("www.", StringComparison.OrdinalIgnoreCase))

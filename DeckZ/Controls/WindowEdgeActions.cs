@@ -75,7 +75,7 @@ internal sealed class WindowEdgeActions : StackPanel
         {
             if (account.Content is not FontIcon) account.Content = new FontIcon { Glyph = "\uE712", FontSize = 16 };
         }
-        else if (account.Content != identity) account.Content = identity;
+        else if (!ReferenceEquals(account.Content, identity)) account.Content = identity;
         account.Visibility = showAccount || compact ? Visibility.Visible : Visibility.Collapsed;
         if (compact && (settings.FocusState != FocusState.Unfocused || power.FocusState != FocusState.Unfocused
             || search.FocusState != FocusState.Unfocused))

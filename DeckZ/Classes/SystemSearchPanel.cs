@@ -33,10 +33,18 @@ internal static class SystemSearchPanel
     {
         // Wait briefly for the key that activated a focused button or menu to be released.
         for (int i = 0; i < 12 && KeysHeld(); i++) await Task.Delay(25);
-        if (KeysHeld()) return false;
+        GetWindowThreadProcessId(GetForegroundWindow(), out int activeProcess);
+        if (KeysHeld() || activeProcess != Environment.ProcessId) return false;
 
-        var keys = new[] { Stroke(0x5B, 0), Stroke(0x53, 0), Stroke(0x53, 2), Stroke(0x5B, 2) };
-        if (SendInput((uint)keys.Length, keys, Marshal.SizeOf<Input>()) != keys.Length) return false;
+        var keys = new[] { Stroke(0x5B, 1), Stroke(0x53, 0), Stroke(0x53, 2), Stroke(0x5B, 3) };
+        int size = Marshal.SizeOf<Input>();
+        uint sent = SendInput((uint)keys.Length, keys, size);
+        if (sent != keys.Length)
+        {
+            if (sent == 2) SendInput(2, new[] { keys[2], keys[3] }, size);
+            else if (sent is 1 or 3) SendInput(1, new[] { keys[3] }, size);
+            return false;
+        }
 
         for (int i = 0; i < 30; i++)
         {
@@ -58,9 +66,10 @@ internal static class SystemSearchPanel
         name is "SearchHost" or "SearchApp" or "SearchUI";
 
     private static bool KeysHeld() =>
-        ((GetAsyncKeyState(0x10) | GetAsyncKeyState(0x11) | GetAsyncKeyState(0x12) |
-          GetAsyncKeyState(0x5B) | GetAsyncKeyState(0x5C) | GetAsyncKeyState(0x53) |
-          GetAsyncKeyState(0x0D) | GetAsyncKeyState(0x20)) & 0x8000) != 0;
+        Down(0x10) || Down(0x11) || Down(0x12) || Down(0x5B) || Down(0x5C) ||
+        Down(0x53) || Down(0x0D) || Down(0x20);
+
+    private static bool Down(int key) => GetAsyncKeyState(key) < 0;
 
     private static Input Stroke(ushort code, uint flags) =>
         new() { Type = 1, Keyboard = new Key { Code = code, Flags = flags } };

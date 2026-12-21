@@ -5,6 +5,8 @@ using DeckZ.Classes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using Tab = Microsoft.UI.Xaml.Controls.TabViewItem;
@@ -16,7 +18,7 @@ public sealed partial class MainWindow
     const double MaxTabWidth = 256;
     bool rowsQueued;
     bool rowsDirty = true;
-    int renderedRowCount;
+    double renderedAvailable;
     readonly List<(Tab Page, double Width)> measuredTabs = new();
     bool MultiRow => ProfileStore.Options.MultiRow;
 
@@ -41,31 +43,66 @@ public sealed partial class MainWindow
         string tip = LocalizationManager.GetString(wrap ? "TabSingle" : "TabRows");
         ToolTipService.SetToolTip(LayoutButton, tip);
         AutomationProperties.SetName(LayoutButton, tip);
-        LayoutIcon.Glyph = wrap ? "\uE921" : "\uE8FD";
-        MainTabView.Visibility = wrap ? Visibility.Collapsed : Visibility.Visible;
-        RowViewport.Visibility = wrap ? Visibility.Visible : Visibility.Collapsed;
-        AddRowTab.Visibility = wrap && !Editing ? Visibility.Visible : Visibility.Collapsed;
+        LayoutIcon.Data = wrap
+            ? MakeLayoutIcon(false)
+            : MakeLayoutIcon(true);
+        RowViewport.HorizontalScrollMode = wrap ? ScrollMode.Disabled : ScrollMode.Enabled;
+        RowViewport.VerticalScrollMode = wrap ? ScrollMode.Enabled : ScrollMode.Disabled;
+        RowViewport.ChangeView(0, 0, null, true);
+        AddRowTab.IsEnabled = !Editing;
         var add = LocalizationManager.GetString("TabPlus");
         ToolTipService.SetToolTip(AddRowTab, add);
         AutomationProperties.SetName(AddRowTab, add);
-        if (!wrap)
-        {
-            TabRows.Children.Clear();
-            measuredTabs.Clear();
-            renderedRowCount = 0;
-        }
         QueueRows();
+    }
+
+    private static Geometry MakeLayoutIcon(bool wrap)
+    {
+        var geometry = new PathGeometry();
+        void Line(double x, double y, double x2, double y2)
+        {
+            var figure = new PathFigure { StartPoint = new Point(x, y) };
+            figure.Segments.Add(new LineSegment { Point = new Point(x2, y2) });
+            geometry.Figures.Add(figure);
+        }
+        if (wrap)
+        {
+            foreach (double y in new[] { 3.0, 8.0, 13.0 })
+            {
+                Line(1, y, 6, y);
+                Line(10, y, 15, y);
+            }
+        }
+        else
+        {
+            Line(1, 8, 15, 8);
+            Line(1, 8, 4, 5);
+            Line(1, 8, 4, 11);
+            Line(15, 8, 12, 5);
+            Line(15, 8, 12, 11);
+        }
+        return geometry;
+    }
+
+    private void ScrollTabsWithWheel(object sender, PointerRoutedEventArgs args)
+    {
+        if (MultiRow || RowViewport.ScrollableWidth <= 0) return;
+        var pointer = args.GetCurrentPoint(RowViewport).Properties;
+        if (pointer.IsHorizontalMouseWheel) return;
+        RowViewport.ChangeView(Math.Clamp(RowViewport.HorizontalOffset - pointer.MouseWheelDelta,
+            0, RowViewport.ScrollableWidth), null, null, true);
+        args.Handled = true;
     }
 
     void QueueRows(bool resizeOnly = false)
     {
         if (!resizeOnly) rowsDirty = true;
-        if (!MultiRow || rowsQueued || RowViewport == null) return;
+        if (rowsQueued || RowViewport == null) return;
         rowsQueued = true;
         DispatcherQueue.TryEnqueue(() =>
         {
             rowsQueued = false;
-            if (MultiRow && !quitting) ArrangeRows();
+            if (!quitting) ArrangeRows();
         });
     }
 
@@ -73,9 +110,10 @@ public sealed partial class MainWindow
     // Move the active row to the bottom visually, never in the saved list.
     void ArrangeRows()
     {
-        double available = Math.Floor(RowViewport.ActualWidth) - 12;
+        double available = Math.Floor(RowViewport.ActualWidth) - 8;
         if (available < 60 || CurrentPage == null) return;
         RowViewport.MaxHeight = Math.Max(88, Math.Floor(Container.ActualHeight * .44));
+        if (!rowsDirty && available == renderedAvailable) return;
         if (rowsDirty)
         {
             measuredTabs.Clear();
@@ -96,17 +134,15 @@ public sealed partial class MainWindow
         double used = 0;
         foreach (var entry in measuredTabs)
         {
-            double width = Math.Min(entry.Width, available);
-            if (used + width > available)
+            if (MultiRow && used + entry.Width > available && used > 0)
             {
                 rowCount++;
                 used = 0;
             }
-            used += width;
+            used += Math.Min(entry.Width, available);
         }
-        if (!rowsDirty && rowCount == renderedRowCount) return;
         rowsDirty = false;
-        renderedRowCount = rowCount;
+        renderedAvailable = available;
         int perRow = measuredTabs.Count / rowCount;
         int remainder = measuredTabs.Count % rowCount;
         int columnCount = perRow + (remainder > 0 ? 1 : 0);
@@ -118,19 +154,22 @@ public sealed partial class MainWindow
             offset += length;
         }
 
+        bool scrolls = !MultiRow && used > available;
+        double alignedWidth = Math.Clamp(available / columnCount, 60, MaxTabWidth);
+        bool restoreKeyboardFocus = FocusManager.GetFocusedElement(Container.XamlRoot) is Button oldButton &&
+            oldButton.Tag is Tab && oldButton.FocusState == FocusState.Keyboard;
         var colors = ColorsNow;
         TabRows.Children.Clear();
         foreach (var line in lines.OrderBy(l => l.Any(entry => entry.Page == CurrentPage)))
         {
-            var row = new Grid();
+            var row = new Grid { Height = 34 };
             TabRows.Children.Add(row);
             // Reserve the same columns even when this row has fewer tabs.
             for (int column = 0; column < columnCount; column++)
             {
                 row.ColumnDefinitions.Add(new ColumnDefinition
                 {
-                    MinWidth = 60, MaxWidth = MaxTabWidth,
-                    Width = new GridLength(1, GridUnitType.Star)
+                    Width = new GridLength(scrolls ? measuredTabs[column].Width : alignedWidth)
                 });
             }
             for (int column = 0; column < line.Count; column++)
@@ -140,8 +179,15 @@ public sealed partial class MainWindow
                 Grid.SetColumn(cell, column);
                 row.Children.Add(cell);
                 if (page == CurrentPage)
-                    cell.Loaded += (_, _) => cell.StartBringIntoView(
-                        new BringIntoViewOptions { AnimationDesired = false, VerticalAlignmentRatio = 1 });
+                    cell.Loaded += (_, _) =>
+                    {
+                        if (restoreKeyboardFocus && cell.Children[0] is Button select)
+                            select.Focus(FocusState.Keyboard);
+                        cell.StartBringIntoView(new BringIntoViewOptions
+                        {
+                            AnimationDesired = false, VerticalAlignmentRatio = 1
+                        });
+                    };
             }
         }
     }
@@ -186,7 +232,24 @@ public sealed partial class MainWindow
             return button;
         }
         var select = ButtonFor(label, name);
+        select.Tag = page;
         select.Click += (_, _) => MainTabView.SelectedItem = page;
+        select.KeyDown += (_, args) =>
+        {
+            var pages = Pages;
+            int index = Array.IndexOf(pages, page);
+            int destination = args.Key switch
+            {
+                VirtualKey.Left => Math.Max(0, index - 1),
+                VirtualKey.Right => Math.Min(pages.Length - 1, index + 1),
+                VirtualKey.Home => 0,
+                VirtualKey.End => pages.Length - 1,
+                _ => -1
+            };
+            if (destination < 0) return;
+            MainTabView.SelectedItem = pages[destination];
+            args.Handled = true;
+        };
         cell.Children.Add(select);
         if (Locked(page))
         {

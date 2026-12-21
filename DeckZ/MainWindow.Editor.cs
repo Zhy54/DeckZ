@@ -51,8 +51,8 @@ public sealed partial class MainWindow
         };
         LayoutButton.Click += (_,_) => SetTabLayout(!MultiRow);
         InitializePaging();
-        MainTabView.TabDragCompleted += (_, _) => SaveAllTabs();
         AddRowTab.Click += (_,_) => MainTabView_AddTabButtonClick(MainTabView,null);
+        TabRows.PointerWheelChanged += ScrollTabsWithWheel;
         RowViewport.SizeChanged += (_,_) => QueueRows(resizeOnly: true);
         Container.SizeChanged += (_,_) => QueueRows(resizeOnly: true);
         ApplyTabLock();
@@ -87,7 +87,6 @@ public sealed partial class MainWindow
         bool allow=!Editing;
         AddFileBtn.IsEnabled=AddFolderBtn.IsEnabled=AddWebsiteBtn.IsEnabled=allow;
         ApplyTabLock();
-        MainTabView.IsAddTabButtonVisible=allow;
         UpdateTabLayout();
         foreach(var tab in Pages) tab.IsClosable=allow && !Locked(tab);
     }

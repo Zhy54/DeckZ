@@ -200,32 +200,25 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <!--  TabView for organizing items  -->
-                    <Grid ColumnDefinitions="*,Auto,Auto">
-                        <ScrollViewer x:Name="RowViewport" Visibility="Collapsed" MaxHeight="180"
-                            HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
-                            VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
-                            <StackPanel x:Name="TabRows" Spacing="1" Margin="3,3,9,0" />
+                    <Grid x:Name="TabStrip" ColumnDefinitions="*,Auto,Auto" MinHeight="36">
+                        <ScrollViewer x:Name="RowViewport" MaxHeight="180"
+                            HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
+                            HorizontalContentAlignment="Stretch">
+                            <StackPanel x:Name="TabRows" Spacing="1" Margin="4,1" HorizontalAlignment="Left" />
                         </ScrollViewer>
-                        <Button x:Name="AddRowTab" Grid.Column="1" Visibility="Collapsed"
+                        <Button x:Name="AddRowTab" Grid.Column="1"
                             VerticalAlignment="Bottom" Width="32" Height="32" Padding="0" Margin="0,2">
-                            <FontIcon Glyph="&#xE710;" FontSize="14" />
+                            <SymbolIcon Symbol="Add" />
                         </Button>
                         <Button x:Name="LayoutButton" Grid.Column="2" Width="32" Height="32"
                             VerticalAlignment="Bottom" Padding="0" Margin="3,2,4,2">
-                            <FontIcon x:Name="LayoutIcon" FontSize="15" />
+                            <Path x:Name="LayoutIcon" Width="16" Height="16" Stretch="Uniform"
+                                Stroke="{Binding Foreground, ElementName=LayoutButton}" StrokeThickness="1.4"
+                                StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                         </Button>
-                        <muxc:TabView
-               x:Name="MainTabView"
-  Grid.Row="0"
-           Margin="0,0,0,0"
-              VerticalAlignment="Top"
-   AddTabButtonClick="MainTabView_AddTabButtonClick"
-               IsAddTabButtonVisible="True"
-                CanDragTabs="True"
-                SelectionChanged="MainTabView_SelectionChanged"
- TabCloseRequested="MainTabView_TabCloseRequested"
-            TabWidthMode="SizeToContent" />
+                        <!-- Shared tab and item state. Both modes render the same tab controls above. -->
+                        <muxc:TabView x:Name="MainTabView" Visibility="Collapsed"
+                            IsAddTabButtonVisible="False" SelectionChanged="MainTabView_SelectionChanged" />
                     </Grid>
 
                     <!--  Buttons  -->

@@ -103,6 +103,8 @@ public sealed partial class SettingsWindow
         AppearanceCard.Header=LocalizationManager.GetString("Editor_Appearance");
         BatchAction.Content=SectionText("Open");
         AppearanceAction.Content=SectionText("Theme");
+        AccountDisplayCard.Header = AccountText("Account");
+        AccountDisplayAction.Content = AccountText("Customize");
         ScheduleCard.Header=SectionText("Schedule");
         SnapCard.Header=SectionText("Snap");
         SnapCard.Description=SectionText("SnapHint");

@@ -1189,4 +1189,31 @@
   <data name="SectionReleaseHint" xml:space="preserve"><value>Release after moving this far, at least 5 percentage points beyond snap distance.</value></data>
   <data name="SectionResetSnap" xml:space="preserve"><value>Restore defaults (15% / 30%)</value></data>
   <data name="SectionEmptyHistory" xml:space="preserve"><value>No backups yet. Back up now to save your current settings.</value></data>
+  <data name="EdgeAccount" xml:space="preserve"><value>Account</value></data>
+  <data name="EdgeSettings" xml:space="preserve"><value>Windows settings</value></data>
+  <data name="EdgePower" xml:space="preserve"><value>Power</value></data>
+  <data name="EdgeActions" xml:space="preserve"><value>Windows shortcuts</value></data>
+  <data name="EdgeYourInfo" xml:space="preserve"><value>Your info in Windows</value></data>
+  <data name="EdgeSignIn" xml:space="preserve"><value>Windows sign-in options</value></data>
+  <data name="EdgeWebsite" xml:space="preserve"><value>Microsoft account website</value></data>
+  <data name="EdgeLock" xml:space="preserve"><value>Lock</value></data>
+  <data name="EdgeSignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="EdgeSleep" xml:space="preserve"><value>Sleep</value></data>
+  <data name="EdgeHibernate" xml:space="preserve"><value>Hibernate</value></data>
+  <data name="EdgeShutDown" xml:space="preserve"><value>Shut down</value></data>
+  <data name="EdgeRestart" xml:space="preserve"><value>Restart</value></data>
+  <data name="EdgeUnavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="EdgeOpenFailed" xml:space="preserve"><value>Windows could not open this link</value></data>
+  <data name="EdgeConfirm" xml:space="preserve"><value>Save your work before continuing.</value></data>
+  <data name="EdgeSimulateConfirm" xml:space="preserve"><value>Confirm this simulated action.</value></data>
+  <data name="EdgeSimulated" xml:space="preserve"><value>Simulation complete. Windows received no power command.</value></data>
+  <data name="EdgeCustomize" xml:space="preserve"><value>Customize DeckZ account display</value></data>
+  <data name="EdgeName" xml:space="preserve"><value>Display name</value></data>
+  <data name="EdgeResetName" xml:space="preserve"><value>Restore system name</value></data>
+  <data name="EdgeChoosePicture" xml:space="preserve"><value>Choose picture</value></data>
+  <data name="EdgeResetPicture" xml:space="preserve"><value>Restore system picture</value></data>
+  <data name="EdgeApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="EdgeImageFiles" xml:space="preserve"><value>Image files</value></data>
+  <data name="EdgeInvalidPicture" xml:space="preserve"><value>Choose a readable image under 20 MB.</value></data>
+  <data name="EdgeSaveFailed" xml:space="preserve"><value>DeckZ could not save this account display.</value></data>
 </root>

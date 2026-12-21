@@ -15,6 +15,17 @@ namespace DeckZ
         // Track if settings window is already open
         private SettingsWindow preferences;
         private FontIcon _iconScaleIcon;
+        private DeckZ.Controls.WindowEdgeActions edgeActions;
+
+        private void InitializeEdgeActions()
+        {
+            edgeActions = new DeckZ.Controls.WindowEdgeActions();
+            EdgeActionsHost.Content = edgeActions;
+            SearchHeader.SizeChanged += (_, args) => edgeActions.Resize(args.NewSize.Width);
+            EdgeActionsHost.Loaded += async (_, _) => await RefreshEdgeAccountAsync();
+        }
+
+        internal System.Threading.Tasks.Task RefreshEdgeAccountAsync() => edgeActions.RefreshAsync();
 
         internal void UpdateWindowTitle()
         {
@@ -36,6 +47,7 @@ namespace DeckZ
       System.Diagnostics.Debug.WriteLine("[MainWindow.UI] Initializing localized UI...");
  
             UpdateWindowTitle();
+            edgeActions.Localize();
             UpdatePinButton();
    
    // Set SearchBox placeholder

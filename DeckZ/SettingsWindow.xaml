@@ -194,6 +194,10 @@
                     <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE790;" /></wct:SettingsCard.HeaderIcon>
                     <Button x:Name="AppearanceAction" Click="Appearance_Click" />
                 </wct:SettingsCard>
+                <wct:SettingsCard x:Name="AccountDisplayCard" Margin="0,5,0,0">
+                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE77B;" /></wct:SettingsCard.HeaderIcon>
+                    <Button x:Name="AccountDisplayAction" Click="EditAccount_Click" />
+                </wct:SettingsCard>
                 <wct:SettingsCard x:Name="WindowTitleSuffixCard" Margin="0,5,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBox x:Name="WindowTitleSuffixBox" Width="140" MaxLength="80" />

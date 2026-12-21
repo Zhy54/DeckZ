@@ -1173,4 +1173,31 @@
   <data name="SectionReleaseHint" xml:space="preserve"><value>吸着距離より 5 ポイント以上大きく設定します。</value></data>
   <data name="SectionResetSnap" xml:space="preserve"><value>既定値に戻す（15% / 30%）</value></data>
   <data name="SectionEmptyHistory" xml:space="preserve"><value>バックアップはありません。今すぐ作成して設定を保存できます。</value></data>
+  <data name="EdgeAccount" xml:space="preserve"><value>アカウント</value></data>
+  <data name="EdgeSettings" xml:space="preserve"><value>Windows の設定</value></data>
+  <data name="EdgePower" xml:space="preserve"><value>電源</value></data>
+  <data name="EdgeActions" xml:space="preserve"><value>Windows ショートカット</value></data>
+  <data name="EdgeYourInfo" xml:space="preserve"><value>Windows のユーザー情報</value></data>
+  <data name="EdgeSignIn" xml:space="preserve"><value>Windows のサインイン オプション</value></data>
+  <data name="EdgeWebsite" xml:space="preserve"><value>Microsoft アカウント サイト</value></data>
+  <data name="EdgeLock" xml:space="preserve"><value>ロック</value></data>
+  <data name="EdgeSignOut" xml:space="preserve"><value>サインアウト</value></data>
+  <data name="EdgeSleep" xml:space="preserve"><value>スリープ</value></data>
+  <data name="EdgeHibernate" xml:space="preserve"><value>休止状態</value></data>
+  <data name="EdgeShutDown" xml:space="preserve"><value>シャットダウン</value></data>
+  <data name="EdgeRestart" xml:space="preserve"><value>再起動</value></data>
+  <data name="EdgeUnavailable" xml:space="preserve"><value>利用できません</value></data>
+  <data name="EdgeOpenFailed" xml:space="preserve"><value>Windows はこのリンクを開けませんでした</value></data>
+  <data name="EdgeConfirm" xml:space="preserve"><value>続行する前に作業内容を保存してください。</value></data>
+  <data name="EdgeSimulateConfirm" xml:space="preserve"><value>この操作のシミュレーションを確認してください。</value></data>
+  <data name="EdgeSimulated" xml:space="preserve"><value>シミュレーションが完了しました。Windows に電源コマンドは送信されていません。</value></data>
+  <data name="EdgeCustomize" xml:space="preserve"><value>DeckZ のアカウント表示をカスタマイズ</value></data>
+  <data name="EdgeName" xml:space="preserve"><value>表示名</value></data>
+  <data name="EdgeResetName" xml:space="preserve"><value>システムの名前に戻す</value></data>
+  <data name="EdgeChoosePicture" xml:space="preserve"><value>画像を選択</value></data>
+  <data name="EdgeResetPicture" xml:space="preserve"><value>システムの画像に戻す</value></data>
+  <data name="EdgeApply" xml:space="preserve"><value>適用</value></data>
+  <data name="EdgeImageFiles" xml:space="preserve"><value>画像ファイル</value></data>
+  <data name="EdgeInvalidPicture" xml:space="preserve"><value>読み取り可能な 20 MB 以下の画像を選択してください。</value></data>
+  <data name="EdgeSaveFailed" xml:space="preserve"><value>DeckZ はアカウント表示を保存できませんでした。</value></data>
 </root>

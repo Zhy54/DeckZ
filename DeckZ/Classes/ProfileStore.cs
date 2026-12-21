@@ -7,7 +7,7 @@ using U = DeckZ.Classes.UserSettingsClass;
 
 namespace DeckZ.Classes;
 
-internal record EditorOptions(bool Batch = false, bool Weekly = true, int Keep = 5, int Days = 7, int[] ColumnWidths = null, bool MultiRow = false, string WindowTitleSuffix = "");
+internal record EditorOptions(bool Batch = false, bool Weekly = true, int Keep = 5, int Days = 7, int[] ColumnWidths = null, bool MultiRow = false, string WindowTitleSuffix = "", string AccountName = null, string AccountPicture = null);
 internal static class ProfileStore
 {
     internal static string Root => ProfileLocation.Current.Root;

@@ -129,7 +129,14 @@
                         QueryIcon="Find"
                         QuerySubmitted="SearchBox_QuerySubmitted"
                         SuggestionChosen="SearchBox_SuggestionChosen"
-                        TextChanged="SearchBox_TextChanged" />
+                        TextChanged="SearchBox_TextChanged">
+                        <AutoSuggestBox.TextBoxStyle>
+                            <Style TargetType="TextBox">
+                                <Setter Property="MinHeight" Value="35" />
+                                <Setter Property="Height" Value="35" />
+                            </Style>
+                        </AutoSuggestBox.TextBoxStyle>
+                    </AutoSuggestBox>
 
                     <ContentControl x:Name="EdgeActionsHost" Grid.Column="1" VerticalAlignment="Top" />
 

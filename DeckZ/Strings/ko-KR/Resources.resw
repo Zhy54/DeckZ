@@ -1211,4 +1211,6 @@
   <data name="EdgeInheritGlobal" xml:space="preserve"><value>전역 설정 상속</value></data>
   <data name="EdgeAlwaysHide" xml:space="preserve"><value>DeckZ 숨기기</value></data>
   <data name="EdgeKeepVisible" xml:space="preserve"><value>DeckZ 계속 표시</value></data>
+  <data name="SectionTabViews" xml:space="preserve"><value>탭 보기</value></data>
+  <data name="SectionPerTabOptions" xml:space="preserve"><value>탭별 설정 허용</value></data>
 </root>

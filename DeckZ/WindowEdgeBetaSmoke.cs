@@ -1,4 +1,5 @@
 #if WINDOW_EDGE_BETA
+using CommunityToolkit.WinUI;
 using DeckZ.Classes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -37,7 +38,7 @@ public sealed partial class MainWindow
             {
                 var items = Pages.SelectMany(Members).OfType<GridViewTile>().ToArray();
                 string[] savedIds = File.ReadAllLines(Path.Combine(location.Root, "fixture-item-ids.txt"));
-                if (options.ShowAccount != false || !options.HideAfterAccount ||
+                if (options.ShowAccount != false || options.ShowPower != false || !options.PerTabSettingsEnabled || !options.HideAfterAccount ||
                     options.ShowSystemSearch != true || options.HideAfterSystemSearch ||
                     PageLaunchBehavior(Pages[0]) != false ||
                     !items.Any(i => i.ItemId == savedIds[0] && i.HideAfterLaunch == true && i.DisplayText == "DeckZ smoke renamed") ||
@@ -48,6 +49,29 @@ public sealed partial class MainWindow
                 Application.Current.Exit();
                 return;
             }
+            if (!SystemSearchPanel.IsSearchHost("searchhost") || SystemSearchPanel.IsSearchHost("Explorer"))
+                throw new InvalidOperationException("Unexpected search-host recognition.");
+            SearchHeader.UpdateLayout();
+            var searchInput = SearchBox.FindDescendant<TextBox>();
+            if (searchInput == null || Math.Abs(searchInput.ActualHeight - SettingsButton.ActualHeight) > 0.5 ||
+                Math.Abs(searchInput.TransformToVisual(SearchHeader).TransformPoint(default).Y -
+                    SettingsButton.TransformToVisual(SearchHeader).TransformPoint(default).Y) > 0.5)
+                throw new InvalidOperationException($"Search row geometry: input={searchInput?.ActualHeight}, button={SettingsButton.ActualHeight}.");
+
+            var allDisabled = options with
+            { ShowAccount = false, ShowWindowsSettings = false, ShowSystemSearch = false, ShowPower = false };
+            ProfileStore.Change(allDisabled);
+            edgeActions.Resize(600);
+            if (edgeActions.Visibility != Visibility.Collapsed)
+                throw new InvalidOperationException("The compact edge host is visible with all entries disabled.");
+            ProfileStore.Change(allDisabled with { ShowPower = true });
+            edgeActions.Resize(600);
+            if (edgeActions.Visibility != Visibility.Visible ||
+                edgeActions.Children.OfType<Button>().Count(x => x.Visibility == Visibility.Visible) != 1)
+                throw new InvalidOperationException("A single compact entry is missing.");
+            ProfileStore.Change(options);
+            RefreshEdgeVisibility();
+
             var legacy = UserSettingsClass.LoadTabs();
             if (legacy == null || legacy.Tabs.Count != Pages.Length || legacy.Tabs.Any(t => t.HideAfterLaunch.HasValue)
                 || options.ShowAccount.HasValue || options.ShowWindowsSettings.HasValue || options.ShowSystemSearch.HasValue)
@@ -90,9 +114,26 @@ public sealed partial class MainWindow
             ProfileStore.Change(options with
             {
                 AccountName = "DeckZ smoke fixture", AccountPicture = image,
-                ShowAccount = false, HideAfterAccount = true, ShowSystemSearch = true, HideAfterSystemSearch = false
+                ShowAccount = false, HideAfterAccount = true, ShowSystemSearch = true, HideAfterSystemSearch = false,
+                ShowPower = false, PerTabSettingsEnabled = true
             });
             await RefreshEdgeAccountAsync();
+            var settings = new SettingsWindow();
+            settings.Activate();
+            await Task.Delay(300);
+            bool settingsLoaded = settings.Content is FrameworkElement;
+            var accountGroup = (settings.Content as FrameworkElement)?.FindName("AccountDisplayCard") as Expander;
+            var launchGroup = (settings.Content as FrameworkElement)?.FindName("LaunchOptionsCard") as Expander;
+            if (accountGroup == null || launchGroup == null)
+                throw new InvalidOperationException("The account and launch options are not inline expanders.");
+            accountGroup.IsExpanded = true;
+            launchGroup.IsExpanded = true;
+            for (int i = 0; i < 60 && (accountGroup.Content as StackPanel)?.Children.Count == 0; i++)
+                await Task.Delay(50);
+            if ((accountGroup.Content as StackPanel)?.Children.Count is not > 0 ||
+                (launchGroup.Content as StackPanel)?.Children.Count is not > 0)
+                throw new InvalidOperationException("The inline settings did not build their controls.");
+            settings.Close();
             UserSettingsClass.WriteSettingsFile();
             string archive = Path.Combine(location.Root, "fixture.slauncherbackup");
             UserSettingsClass.ExportSettings(archive);
@@ -117,9 +158,6 @@ public sealed partial class MainWindow
                 WindowsPower.Execute(action);
             }
 
-            var settings = new SettingsWindow();
-            bool settingsLoaded = settings.Content is FrameworkElement;
-            settings.Close();
             File.WriteAllText(report, JsonSerializer.Serialize(new
             {
                 passed = true,
@@ -130,6 +168,9 @@ public sealed partial class MainWindow
                 windowTitle = Title,
                 mainLoaded = SearchHeader.IsLoaded && EdgeActionsHost.Content is Controls.WindowEdgeActions,
                 settingsLoaded,
+                inlineSettingsExpanded = true,
+                allEdgeEntriesCanBeHidden = true,
+                searchInputAligned = true,
                 startupRegistered = StartupManager.IsRegistered(),
                 hotkeyInitialized = hotkeyManager != null,
                 beta2ConfigLoaded = true,

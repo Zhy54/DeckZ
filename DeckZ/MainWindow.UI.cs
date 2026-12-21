@@ -36,9 +36,11 @@ namespace DeckZ
             }
         }
 
+        internal void RefreshEdgeVisibility() => edgeActions.Resize(SearchHeader.ActualWidth);
+
         internal System.Threading.Tasks.Task RefreshEdgeAccountAsync()
         {
-            edgeActions.Resize(SearchHeader.ActualWidth);
+            RefreshEdgeVisibility();
             return edgeActions.RefreshAsync();
         }
 
@@ -48,7 +50,7 @@ namespace DeckZ
             var suffix = ProfileStore.Options.WindowTitleSuffix?.Trim();
             if (!string.IsNullOrEmpty(suffix)) title += " - " + suffix;
 #if WINDOW_EDGE_BETA
-            title += " 1.0.2.2 Beta 5";
+            title += " 1.0.2.2 Beta 7";
 #endif
             if (ProfileLocation.Current.IsTest) title += " [TEST]";
             Title = title;
@@ -484,8 +486,21 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
  Container_PointerWheelChanged(sender, e);
         }
 
-    private void SettingsButton_Click(object sender, RoutedEventArgs e)
-      {
+    private void SettingsButton_Click(object sender, RoutedEventArgs e) => OpenSettings();
+
+    internal void OpenSettings(bool pageView = false)
+    {
+        if (pageView)
+        {
+            SetUpSettingsWindow();
+            preferences?.ShowPageViewSettings();
+            return;
+        }
+        SetUpSettingsWindow();
+    }
+
+    private void SetUpSettingsWindow()
+    {
         if (preferences != null) { preferences.Activate(); return; }
         preferences = new SettingsWindow();
         preferences.Closed += (_, _) => { preferences = null; if (!quitting) { UpdateUIFromSettings(); PaintTabs(); } };

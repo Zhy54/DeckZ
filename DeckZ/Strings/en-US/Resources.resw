@@ -1227,4 +1227,6 @@
   <data name="EdgeInheritGlobal" xml:space="preserve"><value>Inherit global setting</value></data>
   <data name="EdgeAlwaysHide" xml:space="preserve"><value>Hide DeckZ</value></data>
   <data name="EdgeKeepVisible" xml:space="preserve"><value>Keep DeckZ visible</value></data>
+  <data name="SectionTabViews" xml:space="preserve"><value>Tab views</value></data>
+  <data name="SectionPerTabOptions" xml:space="preserve"><value>Allow separate settings for each tab</value></data>
 </root>

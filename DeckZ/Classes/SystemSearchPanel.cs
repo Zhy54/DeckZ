@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 
 namespace DeckZ.Classes;
 
+internal enum SearchDispatch { Rejected, Sent, Confirmed }
+
 internal static class SystemSearchPanel
 {
     [StructLayout(LayoutKind.Sequential)]
@@ -29,12 +31,12 @@ internal static class SystemSearchPanel
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out int pid);
 
-    internal static async Task<bool> OpenAsync()
+    internal static async Task<SearchDispatch> OpenAsync(bool confirmForeground)
     {
         // Wait briefly for the key that activated a focused button or menu to be released.
         for (int i = 0; i < 12 && KeysHeld(); i++) await Task.Delay(25);
         GetWindowThreadProcessId(GetForegroundWindow(), out int activeProcess);
-        if (KeysHeld() || activeProcess != Environment.ProcessId) return false;
+        if (KeysHeld() || activeProcess != Environment.ProcessId) return SearchDispatch.Rejected;
 
         var keys = new[] { Stroke(0x5B, 1), Stroke(0x53, 0), Stroke(0x53, 2), Stroke(0x5B, 3) };
         int size = Marshal.SizeOf<Input>();
@@ -43,8 +45,10 @@ internal static class SystemSearchPanel
         {
             if (sent == 2) SendInput(2, new[] { keys[2], keys[3] }, size);
             else if (sent is 1 or 3) SendInput(1, new[] { keys[3] }, size);
-            return false;
+            // After S went down, Windows may already have opened the panel.
+            return sent >= 2 ? SearchDispatch.Sent : SearchDispatch.Rejected;
         }
+        if (!confirmForeground) return SearchDispatch.Sent;
 
         for (int i = 0; i < 30; i++)
         {
@@ -54,16 +58,18 @@ internal static class SystemSearchPanel
             try
             {
                 using var foreground = Process.GetProcessById(pid);
-                if (IsSearchHost(foreground.ProcessName)) return true;
+                if (IsSearchHost(foreground.ProcessName)) return SearchDispatch.Confirmed;
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException
                 or System.ComponentModel.Win32Exception) { }
         }
-        return false;
+        return SearchDispatch.Sent;
     }
 
     internal static bool IsSearchHost(string name) =>
-        name is "SearchHost" or "SearchApp" or "SearchUI";
+        string.Equals(name, "SearchHost", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "SearchApp", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "SearchUI", StringComparison.OrdinalIgnoreCase);
 
     private static bool KeysHeld() =>
         Down(0x10) || Down(0x11) || Down(0x12) || Down(0x5B) || Down(0x5C) ||

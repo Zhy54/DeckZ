@@ -6,10 +6,10 @@ using System.Windows.Forms;
 
 [assembly: AssemblyVersion("1.0.2.2")]
 [assembly: AssemblyFileVersion("1.0.2.2")]
-[assembly: AssemblyInformationalVersion("1.0.2.2-beta.5")]
+[assembly: AssemblyInformationalVersion("1.0.2.2-beta.7")]
 [assembly: AssemblyCompany("Zhy54")]
 [assembly: AssemblyTitle("DeckZ")]
-[assembly: AssemblyProduct("DeckZ 1.0.2.2 Beta 5")]
+[assembly: AssemblyProduct("DeckZ 1.0.2.2 Beta 7")]
 
 internal static class PortableEntry
 {

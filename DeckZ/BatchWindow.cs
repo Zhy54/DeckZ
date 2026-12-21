@@ -32,7 +32,7 @@ internal static class EditorUi
 
 internal sealed partial class BatchWindow : WinUIEx.WindowEx
 {
-    record Draft(Tab Page,GridViewTileGroup Group,DraftSeed Data);
+    record Draft(Tab Page,GridViewTileGroup Group,DraftSeed Data, bool? HideAfterLaunch);
     class Row
     {
         internal GridViewTile Tile;
@@ -53,6 +53,8 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
     readonly Stack<Edit[]> undo=new(),redo=new();
     readonly HashSet<Tab> selected=new();
     readonly TextBlock status=Label(""),detail=Label(""),warning=Label("");
+    readonly ComboBox itemLaunchBehavior = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+    bool readingLaunchBehavior;
     readonly Image preview=new(){Width=148,Height=148,Stretch=Stretch.Uniform};
     readonly TextBox search=new(){PlaceholderText=LocalizationManager.GetString("Editor_Search"),Width=205};
     readonly TextBox[] filters=new TextBox[4];
@@ -86,6 +88,7 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         tools.Children.Add(Btn(LocalizationManager.GetString("Editor_Undo"),()=>History(false)));
         tools.Children.Add(Btn(LocalizationManager.GetString("Editor_Redo"),()=>History(true)));
         tools.Children.Add(Btn(LocalizationManager.GetString("Editor_Paste"),PasteColumn));
+        tools.Children.Add(Btn(LocalizationManager.GetString("SectionTabViews"), () => owner.OpenSettings(pageView: true)));
         var middle=new Grid{ColumnSpacing=16};
         middle.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
         middle.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto,MinWidth=172});
@@ -117,6 +120,16 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         side.Children.Add(Label(LocalizationManager.GetString("Editor_Preview")));
         side.Children.Add(preview);
         side.Children.Add(detail);
+        itemLaunchBehavior.Header = LocalizationManager.GetString("EdgeLaunchBehavior");
+        itemLaunchBehavior.ItemsSource = new[] { "InheritPage", "AlwaysHide", "KeepVisible" }
+            .Select(key => LocalizationManager.GetString("Edge" + key)).ToArray();
+        itemLaunchBehavior.SelectionChanged += (_, _) =>
+        {
+            if (readingLaunchBehavior || current == null || itemLaunchBehavior.SelectedIndex < 0) return;
+            bool? hide = itemLaunchBehavior.SelectedIndex switch { 1 => true, 2 => false, _ => null };
+            Change(current, current.Value with { HideAfterLaunch = hide });
+        };
+        side.Children.Add(itemLaunchBehavior);
         var shortcuts=new Grid{ColumnSpacing=10,RowSpacing=4};
         shortcuts.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
         shortcuts.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
@@ -180,7 +193,7 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
     {
         var data=new DraftSeed(tile.DisplayText??"",string.IsNullOrWhiteSpace(tile.Link)?tile.ExecutingPath:tile.Link,
             tile.ExecutingArguments??"",tile.Description??"",tile.CustomImagePath??"",tile.ImageSource);
-        var row=new Row{Tile=tile,Saved=new(tab,group,data)};
+        var row=new Row{Tile=tile,Saved=new(tab,group,data,tile.HideAfterLaunch)};
         row.Value=row.Saved; rows.Add(row);
         var panel=row.Panel; body.Children.Add(panel);
         row.TabBox=Choice(tabs.Select(t=>t.Header.ToString()).ToArray(),Array.IndexOf(tabs,tab),142);
@@ -261,6 +274,10 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
             current=row;merge=false;
             if(row!=null)row.Panel.Background=new SolidColorBrush(Windows.UI.Color.FromArgb(42,50,146,245));
         }
+        readingLaunchBehavior = true;
+        itemLaunchBehavior.IsEnabled = row != null;
+        itemLaunchBehavior.SelectedIndex = row?.Value.HideAfterLaunch switch { true => 1, false => 2, _ => 0 };
+        readingLaunchBehavior = false;
         preview.Source=row?.Value.Data.Image;
         detail.Text=row==null?LocalizationManager.GetString("Editor_Select"):row.Value.Data.Name+"\n"+(string.IsNullOrEmpty(row.Value.Data.Path)?LocalizationManager.GetString("Editor_DefaultIcon"):LocalizationManager.GetString("Editor_CustomIcon"));
         Count();
@@ -408,6 +425,7 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
                     if(v.Data.Link!=old.Data.Link && !string.IsNullOrWhiteSpace(v.Data.Link))
                         r.Tile.ExecutingPath=v.Data.Link.Trim();
                     Assign(r.Tile,v.Data with{Link=v.Data.Link==old.Data.Link?originals[r].Link:v.Data.Link});
+                    r.Tile.HideAfterLaunch = v.HideAfterLaunch;
                     if(old.Page==v.Page&&old.Group==v.Group)continue;
                     if(old.Group!=null){old.Group.Items.Remove(r.Tile);r.Tile.UnassociateGroup();}
                     else MainWindow.Members(old.Page).Remove(r.Tile);
@@ -419,7 +437,7 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
                 owner.SaveAllTabs(true);
             }catch{
                 foreach(var entry in pages)entry.Key.Tag=entry.Value;
-                foreach(var r in pending){r.Tile.ExecutingPath=paths[r];Assign(r.Tile,originals[r]);r.Tile.UnassociateGroup();}
+                foreach(var r in pending){r.Tile.ExecutingPath=paths[r];Assign(r.Tile,originals[r]); r.Tile.HideAfterLaunch = r.Saved.HideAfterLaunch;r.Tile.UnassociateGroup();}
                 foreach(var (g,items) in groups){
                     g.Items.Clear();
                     foreach(var t in items){g.Items.Add(t);t.AssociateGroup(g);}
@@ -440,7 +458,7 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         try{
             var pending=rows.Where(r=>r.Dirty).ToList();
             int fields=pending.Sum(r=>Texts(r.Saved.Data).Zip(Texts(r.Value.Data)).Count(p=>p.First!=p.Second)
-                +(r.Saved.Page!=r.Value.Page?1:0)+(r.Saved.Group!=r.Value.Group?1:0)
+                +(r.Saved.Page!=r.Value.Page?1:0)+(r.Saved.Group!=r.Value.Group?1:0)+(r.Saved.HideAfterLaunch!=r.Value.HideAfterLaunch?1:0)
                 +(r.Saved.Data.Image!=r.Value.Data.Image||r.Saved.Data.Path!=r.Value.Data.Path?1:0));
             var d=new ContentDialog{Title=LocalizationManager.GetString("Editor_Unsaved",pending.Count),Content=LocalizationManager.GetString("Editor_Summary",fields,pending.Count(r=>r.Panel.Visibility==Visibility.Collapsed)),
                 XamlRoot=root.XamlRoot,PrimaryButtonText=LocalizationManager.GetString("Editor_SaveExit"),SecondaryButtonText=LocalizationManager.GetString("Editor_Discard"),CloseButtonText=LocalizationManager.GetString("Editor_Return")};

@@ -1227,4 +1227,6 @@
   <data name="EdgeInheritGlobal" xml:space="preserve"><value>继承全局</value></data>
   <data name="EdgeAlwaysHide" xml:space="preserve"><value>隐藏 DeckZ</value></data>
   <data name="EdgeKeepVisible" xml:space="preserve"><value>保持显示</value></data>
+  <data name="SectionTabViews" xml:space="preserve"><value>标签页视图</value></data>
+  <data name="SectionPerTabOptions" xml:space="preserve"><value>允许各标签页使用独立设置</value></data>
 </root>

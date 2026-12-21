@@ -64,7 +64,10 @@ internal sealed class WindowEdgeActions : StackPanel
     internal void Resize(double width)
     {
         var options = ProfileStore.Options;
-        bool showAccount = options.ShowAccount ?? true;
+        bool showAccount = options.ShowAccount != false;
+        bool showSettings = options.ShowWindowsSettings != false;
+        bool showSearch = options.ShowSystemSearch != false;
+        bool showPower = options.ShowPower != false;
         bool showName = showAccount && width >= 785;
         compact = width < 620;
         name.Visibility = showName ? Visibility.Visible : Visibility.Collapsed;
@@ -76,13 +79,15 @@ internal sealed class WindowEdgeActions : StackPanel
             if (account.Content is not FontIcon) account.Content = new FontIcon { Glyph = "\uE712", FontSize = 16 };
         }
         else if (!ReferenceEquals(account.Content, identity)) account.Content = identity;
-        account.Visibility = showAccount || compact ? Visibility.Visible : Visibility.Collapsed;
+        Visibility = showAccount || showSettings || showSearch || showPower ? Visibility.Visible : Visibility.Collapsed;
+        account.Visibility = showAccount || (compact && (showSettings || showSearch || showPower))
+            ? Visibility.Visible : Visibility.Collapsed;
         if (compact && (settings.FocusState != FocusState.Unfocused || power.FocusState != FocusState.Unfocused
             || search.FocusState != FocusState.Unfocused))
             account.Focus(FocusState.Programmatic);
-        settings.Visibility = !compact && options.ShowWindowsSettings != false ? Visibility.Visible : Visibility.Collapsed;
-        search.Visibility = !compact && options.ShowSystemSearch != false ? Visibility.Visible : Visibility.Collapsed;
-        power.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        settings.Visibility = !compact && showSettings ? Visibility.Visible : Visibility.Collapsed;
+        search.Visibility = !compact && showSearch ? Visibility.Visible : Visibility.Collapsed;
+        power.Visibility = !compact && showPower ? Visibility.Visible : Visibility.Collapsed;
         SetLabel(account, T(compact ? "Actions" : "Account"), showAccount ? name.Text : null);
     }
 
@@ -122,15 +127,19 @@ internal sealed class WindowEdgeActions : StackPanel
             AddLink("YourInfo", "ms-settings:yourinfo");
             AddLink("SignIn", "ms-settings:signinoptions");
             AddLink("Website", "https://account.microsoft.com/");
-            if (compact) menu.Items.Add(new MenuFlyoutSeparator());
+            if (compact && (options.ShowWindowsSettings != false || options.ShowSystemSearch != false || options.ShowPower != false))
+                menu.Items.Add(new MenuFlyoutSeparator());
         }
         if (compact)
         {
             if (options.ShowWindowsSettings != false) AddAction("Settings", OpenSettingsAsync);
             if (options.ShowSystemSearch != false) AddAction("Search", OpenSystemSearchAsync);
-            var submenu = new MenuFlyoutSubItem { Text = T("Power") };
-            AddPowerItems(submenu.Items);
-            menu.Items.Add(submenu);
+            if (options.ShowPower != false)
+            {
+                var submenu = new MenuFlyoutSubItem { Text = T("Power") };
+                AddPowerItems(submenu.Items);
+                menu.Items.Add(submenu);
+            }
         }
         menu.ShowAt(account);
 
@@ -174,7 +183,14 @@ internal sealed class WindowEdgeActions : StackPanel
             T("OpenFailed"), "ms-settings:");
 
     private Task OpenSystemSearchAsync() =>
-        OpenAsync(SystemSearchPanel.OpenAsync, ProfileStore.Options.HideAfterSystemSearch, T("Search"), T("SearchFailed"));
+        OpenAsync(async () =>
+        {
+            bool hide = ProfileStore.Options.HideAfterSystemSearch;
+            var result = await SystemSearchPanel.OpenAsync(hide);
+            if (result == SearchDispatch.Confirmed && hide)
+                App.MainWindow.MinimizeAfterItemLaunch(true);
+            return result != SearchDispatch.Rejected;
+        }, false, T("Search"), T("SearchFailed"));
 
     internal static async Task<bool> ApplyOnSuccessAsync(Func<Task<bool>> launch, bool hide, Action onHide)
     {

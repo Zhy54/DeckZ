@@ -48,10 +48,13 @@ def package(source: Path, target: Path):
         for name in ("LICENSE", "NOTICE.txt"):
             shutil.copy2(PROJECT / name, app / name)
         subprocess.run([str(compiler), "/nologo", "/target:winexe", "/platform:x64",
-                        "/optimize+", "/reference:System.Windows.Forms.dll",
+                        "/optimize+", "/reference:System.Runtime.Serialization.dll",
                         "/win32icon:" + str(app / "Resources/icon.ico"),
                         "/out:" + str(root / "DeckZ.exe"),
-                        str(PROJECT / "Packaging/PortableEntry.cs")], check=True)
+                        str(PROJECT / "Packaging/PortableEntry.cs"),
+                        str(PROJECT / "DeckZ/Classes/WinXAvailability.cs")], check=True)
+        (root / "deckz-show-v1.flag").touch()
+        (root / "deckz-show-v2.flag").touch()
         root.rename(target)
 
 

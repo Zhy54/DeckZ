@@ -15,19 +15,23 @@ namespace DeckZ
     {
         public static MainWindow MainWindow;
 
-        // One UI per profile in each Windows session. A second launch only signals the original instance.
-        private readonly System.Threading.EventWaitHandle _show;
-        private readonly bool _primary;
-        private System.Threading.RegisteredWaitHandle _wait;
+        private readonly int refusal = 5;
+        private readonly ActivationChannel channel;
+        private readonly LaunchRequest request = Activation.Parse(Environment.GetCommandLineArgs());
 
         public App()
         {
             try
             {
                 System.Diagnostics.Debug.WriteLine("[App] Constructor START");
-                _show = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset,
-                    ProfileLocation.Current.Signal, out _primary);
-                if (!_primary) return;
+                if (!Activation.OrdinaryUser()) return;
+                if (request == LaunchRequest.WinXIfEnabled)
+                {
+                    refusal = WinXAvailability.Check(ProfileLocation.Current.Root);
+                    if (refusal != 0) return;
+                }
+                channel = new ActivationChannel(ProfileLocation.Current.Signal);
+                if (!channel.Primary) return;
                 this.InitializeComponent();
          
                 // Initialize settings and localization BEFORE creating main window
@@ -70,10 +74,11 @@ namespace DeckZ
             {
                 System.Diagnostics.Debug.WriteLine($"[App] OnLaunched called");
        
-                if (!_primary)
+                if (channel == null) { Environment.ExitCode = refusal; Exit(); return; }
+                if (!channel.Primary)
                 {
-                    _show.Set();
-                    _show.Dispose();
+                    if (!channel.ForwardAsync(request).GetAwaiter().GetResult()) Environment.ExitCode = 1;
+                    channel.Dispose();
                     Exit();
                     return;
                 }
@@ -83,12 +88,11 @@ namespace DeckZ
                 System.Diagnostics.Debug.WriteLine($"[App] MainWindow created: {MainWindow != null}");
   
                 System.Diagnostics.Debug.WriteLine("[App] Activating MainWindow...");
-                MainWindow.Activate();
                 var queue = MainWindow.DispatcherQueue;
-                _wait = System.Threading.ThreadPool.RegisterWaitForSingleObject(_show,
-                    (_, _) => queue.TryEnqueue(() => MainWindow.ShowLauncher()), null,
-                    System.Threading.Timeout.Infinite, false);
-                MainWindow.Closed += (_, _) => _wait.Unregister(null);
+                if (request != LaunchRequest.Default) MainWindow.RequestShow(request);
+                _ = channel.ListenAsync(command => queue.TryEnqueue(() => MainWindow.RequestShow(command)));
+                MainWindow.Closed += (_, _) => channel.Dispose();
+                MainWindow.Activate();
                 System.Diagnostics.Debug.WriteLine("[App] MainWindow activated successfully");
             }
             catch (Exception ex)

@@ -17,7 +17,7 @@ public sealed partial class MainWindow
     private sealed record PageIdentity(string Id);
     private sealed record RemovedWinXItem(UserControl Item, string Before, string After);
     private static readonly ConditionalWeakTable<Tab, PageIdentity> PageIds = new();
-    private readonly List<Tab> pageOrder = new();
+    private List<Tab> pageOrder => book.Order;
     private readonly List<RemovedWinXItem> removedWinX = new();
     private Tab winXPage;
     private bool projectingPages;
@@ -32,7 +32,7 @@ public sealed partial class MainWindow
 
     internal static bool IsWinXPage(Tab page) => page != null && PageId(page) == WinXPageId;
     internal bool WinXVisible => winXPage != null && Pages.Contains(winXPage);
-    internal bool CanChangeWinX => !Editing && !Locked(winXPage) && LoadingDialog.Visibility != Visibility.Visible;
+    internal bool CanChangeWinX => CanManagePages && (!WinXVisible || !Locked(winXPage));
     internal IReadOnlyList<UserControl> WinXRemoved => removedWinX.Select(x => x.Item).ToArray();
     internal IReadOnlyList<GridViewTile> WinXPresets
     {
@@ -53,19 +53,6 @@ public sealed partial class MainWindow
         _ => Enumerable.Empty<GridViewTile>()
     };
 
-    private void SynchronizePageOrder()
-    {
-        var visible = Pages;
-        int next = 0;
-        for (int i = 0; i < pageOrder.Count; i++)
-        {
-            if (pageOrder[i] == winXPage && !WinXVisible) continue;
-            pageOrder[i] = visible[next++];
-        }
-        for (; next < visible.Length; next++)
-            pageOrder.Add(visible[next]);
-    }
-
     internal List<RemovedItemData> GetRemovedItemData(Tab page, List<UserControl> items) =>
         IsWinXPage(page) && removedWinX.Count != 0
             ? removedWinX.Select(entry => new RemovedItemData
@@ -77,90 +64,29 @@ public sealed partial class MainWindow
     internal void SetWinXVisible(bool visible)
     {
         if (!CanChangeWinX || WinXVisible == visible) return;
-        SaveCurrentTabItems();
-        SynchronizePageOrder();
-        var originalOrder = pageOrder.ToArray();
-        var originalPage = CurrentPage;
-        var originalWinX = winXPage;
-        Tab selected = CurrentPage;
-
-        if (visible && winXPage == null)
+        if (!visible) { ClosePage(winXPage); return; }
+        ChangePages(() =>
         {
-            winXPage = new Tab
+            if (winXPage == null)
             {
-                Header = "Win+X",
-                Tag = WinXCommands.Presets.Select(command => (UserControl)command.CreateTile()).ToList()
-            };
-            SetPageId(winXPage, WinXPageId);
-            tabViews.Add(winXPage, TabViewOptions.Default with { Mode = "list" });
-            AttachTabContextMenu(winXPage);
-            pageOrder.Add(winXPage);
-        }
-        if (visible) selected = winXPage;
-        else if (selected == winXPage)
-        {
-            var index = pageOrder.IndexOf(winXPage);
-            selected = index + 1 < pageOrder.Count ? pageOrder[index + 1] :
-                index > 0 ? pageOrder[index - 1] : null;
-        }
-        if (selected == null)
-        {
-            selected = new Tab
-            {
-                Header = LocalizationManager.GetString("DefaultTabName"),
-                Tag = new List<UserControl>()
-            };
-            AttachTabContextMenu(selected);
-            pageOrder.Add(selected);
-        }
-
-        ProjectPages(visible, selected);
-        try
-        {
-            SaveAllTabs(true);
-            UpdateWinXHotkey();
-        }
-        catch (Exception error)
-        {
-            winXPage = originalWinX;
-            pageOrder.Clear();
-            pageOrder.AddRange(originalOrder);
-            ProjectPages(!visible, originalPage);
-            Notice("Win+X", error.Message);
-        }
-    }
-
-    private void ProjectPages(bool showWinX, Tab selected)
-    {
-        projectingPages = true;
-        try
-        {
-            MainTabView.TabItems.Clear();
-            foreach (var page in pageOrder)
-                if (page != winXPage || showWinX) MainTabView.TabItems.Add(page);
-            MainTabView.SelectedItem = selected;
-            _previousTab = selected;
-        }
-        finally { projectingPages = false; }
-        LoadCurrentTabItems();
-        Guard();
-        PaintTabs();
+                winXPage = new Tab
+                {
+                    Header = "Win+X",
+                    Tag = WinXCommands.Presets.Select(command => (UserControl)command.CreateTile()).ToList()
+                };
+                SetPageId(winXPage, WinXPageId);
+                tabViews.Add(winXPage, TabViewOptions.Default with { Mode = "list" });
+                AttachTabContextMenu(winXPage);
+                pageOrder.Add(winXPage);
+            }
+            book.Restore(winXPage);
+        });
     }
 
     private void MoveWinXPages(Tab source, Tab target)
     {
         if (source == target || Editing || Pages.Any(Locked)) return;
-        SaveCurrentTabItems();
-        SynchronizePageOrder();
-        var visible = Pages.ToList();
-        int index = visible.IndexOf(target);
-        visible.Remove(source);
-        visible.Insert(index, source);
-        int next = 0;
-        for (int i = 0; i < pageOrder.Count; i++)
-            if (pageOrder[i] != winXPage || WinXVisible) pageOrder[i] = visible[next++];
-        ProjectPages(WinXVisible, CurrentPage);
-        SaveAllTabs();
+        ChangePages(() => book.Move(source, target));
     }
 
     private void WireTabReordering(Button source, Grid target, Tab page)

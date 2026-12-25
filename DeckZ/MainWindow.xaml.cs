@@ -133,6 +133,7 @@ namespace DeckZ
    System.Diagnostics.Debug.WriteLine("[MainWindow] Language changed, updating UI...");
       InitializeLocalizedUI();
       UpdateTabLayout();
+      SyncDirectory();
          System.Diagnostics.Debug.WriteLine("[MainWindow] UI updated with new language");
       });
   }
@@ -234,10 +235,13 @@ namespace DeckZ
           LoadingDialog.Visibility = Visibility.Collapsed;
 
       InitializeEditorFeatures();
+      SyncDirectory();
+      Guard();
       InitializeGlobalHotkey();
+      if (launchQueue.Loaded() is { } request) RequestShow(request);
       InitializeSnap();
       // Set focus to SearchBox
-            SearchBox.Focus(FocusState.Programmatic);
+            if (SearchBox.IsEnabled) SearchBox.Focus(FocusState.Programmatic);
       }
 
         // The last event handler - save items when the window is closed

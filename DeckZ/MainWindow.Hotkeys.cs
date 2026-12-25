@@ -14,7 +14,7 @@ namespace DeckZ
         /// Initialize system tray icon
         /// </summary>
         private string TrayTitle => "DeckZ" +
-            (ProfileLocation.Current.IsTest ? " [TEST]" : "");
+            (ProfileLocation.Current.IsTest ? " " + ProfileLocation.TrialVersion : "");
 
         private void ShowTraySettings()
         {
@@ -28,8 +28,8 @@ namespace DeckZ
             try
             {
                 trayIcon = new SystemTrayIcon(WinRT.Interop.WindowNative.GetWindowHandle(this), path, TrayTitle);
-                trayIcon.SetOnLeftClick(() => DispatcherQueue.TryEnqueue(ShowLauncher));
-                trayIcon.SetOnOpenMenu(() => DispatcherQueue.TryEnqueue(ShowLauncher));
+                trayIcon.SetOnLeftClick(() => DispatcherQueue.TryEnqueue(ShowFromTray));
+                trayIcon.SetOnOpenMenu(() => DispatcherQueue.TryEnqueue(ShowFromTray));
                 trayIcon.SetOnSettingsMenu(() => DispatcherQueue.TryEnqueue(ShowTraySettings));
                 trayIcon.SetOnExitMenu(() => DispatcherQueue.TryEnqueue(QuitLauncher));
             }
@@ -62,29 +62,65 @@ namespace DeckZ
 
         private void MinimizeOrHide()
         {
+            trayActivation.Cancel();
             if (UserSettingsClass.KeepInTaskbar)
                 UIFunctionsClass.MinimizeWindow(this);
             else
                 AppWindow.Hide();
         }
 
+        private readonly LaunchQueue launchQueue = new();
+        private readonly TrayActivation trayActivation = new();
+
+        internal void RequestShow(LaunchRequest request)
+        {
+            if (quitting || launchQueue.Receive(request) is not { } next) return;
+            if (next == LaunchRequest.Home) SelectHome();
+            else if (next == LaunchRequest.WinXIfEnabled)
+            {
+                // Recheck on the UI thread. A close between preflight and
+                // delivery must never turn this into the legacy enable command.
+                if (!WinXVisible || UserSettingsClass.RestartPending) return;
+                SelectTab(winXPage);
+            }
+            else if (next == LaunchRequest.WinX)
+            {
+                if (!WinXVisible) SetWinXVisible(true);
+                if (WinXVisible) SelectTab(winXPage);
+            }
+            ShowLauncher();
+        }
+
         internal void ShowLauncher()
         {
-            if (!AppWindow.IsVisible)
-                AppWindow.Show();
+            trayActivation.Cancel();
+            if (quitting) return;
+            if (!AppWindow.IsVisible) AppWindow.Show(false);
+            UIFunctionsClass.RaiseLauncher(this);
+            if (SearchBox.IsEnabled) SearchBox.Focus(FocusState.Programmatic);
+        }
 
-            if (UIFunctionsClass.IsWindowMinimized(this))
-                UIFunctionsClass.BringWindowToFront(this);
-
-            Activate();
-            SearchBox.Focus(FocusState.Programmatic);
+        private async void ShowFromTray()
+        {
+            if (quitting) return;
+            uint input = UIFunctionsClass.LastInput();
+            ShowLauncher();
+            int ticket = trayActivation.Begin();
+            await System.Threading.Tasks.Task.Delay(160);
+            if (quitting || Editing || preferences != null || !UIFunctionsClass.CanActivate(this)) return;
+            switch (trayActivation.Finish(ticket, input, UIFunctionsClass.LastInput(), AppWindow.IsVisible,
+                UIFunctionsClass.IsWindowMinimized(this), UIFunctionsClass.IsForeground(this)))
+            {
+                case TrayFollowup.Reactivate: UIFunctionsClass.RaiseLauncher(this); break;
+                case TrayFollowup.ReorderOnly: UIFunctionsClass.RaiseWithinBand(this); break;
+            }
         }
 
         private const int LauncherHotkeyId = 9000;
         private const int WinXHotkeyId = 9001;
         internal bool WinXHotkeyRegistered { get; private set; }
         internal int WinXHotkeyError { get; private set; }
-        internal bool WinXHotkeyEnabled => LocalOptions.Current.WinXShortcut ?? !ProfileLocation.Current.IsTest;
+        internal bool WinXHotkeyEnabled => !ProfileLocation.Current.IsTest && (LocalOptions.Current.WinXShortcut ?? true);
 
         private void InitializeGlobalHotkey()
         {
@@ -103,7 +139,7 @@ namespace DeckZ
 
         internal bool SetWinXHotkeyEnabled(bool enabled)
         {
-            if (UserSettingsClass.RestartPending) return false;
+            if (ProfileLocation.Current.IsTest || UserSettingsClass.RestartPending) return false;
             if (enabled != WinXHotkeyEnabled &&
                 !(LocalOptions.Current with { WinXShortcut = enabled }).Store()) return false;
             UpdateWinXHotkey();

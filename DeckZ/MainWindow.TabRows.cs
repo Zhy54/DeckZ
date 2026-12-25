@@ -106,61 +106,52 @@ public sealed partial class MainWindow
         });
     }
 
-    // MainTabView remains the only owner of tab order, selection and items.
+    // The custom strip also contains the optional directory, outside the saved item pages.
     // Move the active row to the bottom visually, never in the saved list.
     void ArrangeRows()
     {
         double available = Math.Floor(RowViewport.ActualWidth) - 8;
-        if (available < 60 || CurrentPage == null) return;
+        if (StripPages.Length == 0)
+        {
+            TabRows.Children.Clear();
+            measuredTabs.Clear();
+            return;
+        }
+        if (available < 60) return;
         RowViewport.MaxHeight = Math.Max(88, Math.Floor(Container.ActualHeight * .44));
         if (!rowsDirty && available == renderedAvailable) return;
         if (rowsDirty)
         {
             measuredTabs.Clear();
             var measure = new TextBlock { FontSize = 14 };
-            foreach (var page in Pages)
+            foreach (var page in StripPages)
             {
                 measure.Text = page.Header?.ToString() ?? "";
                 measure.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 measuredTabs.Add((page, Math.Clamp(Math.Ceiling(measure.DesiredSize.Width)
-                    + 50 + (_tabColors.ContainsKey(page) ? 16 : 0), 76, MaxTabWidth)));
+                    + 24 + (Locked(page) ? 24 : 0) + TabBadge.Space(_tabColors.ContainsKey(page), HasBadge(page)), 60, MaxTabWidth)));
             }
         }
         if (measuredTabs.Count == 0) return;
 
-        // Natural widths decide only how many rows we need. For a given
-        // row count, the same tabs stay together throughout a resize.
-        int rowCount = 1;
-        double used = 0;
-        foreach (var entry in measuredTabs)
-        {
-            if (MultiRow && used + entry.Width > available && used > 0)
-            {
-                rowCount++;
-                used = 0;
-            }
-            used += Math.Min(entry.Width, available);
-        }
+        var layout = TabRowLayout.Measure(measuredTabs.Select(entry => entry.Width), available, MultiRow, MaxTabWidth);
         rowsDirty = false;
         renderedAvailable = available;
-        int perRow = measuredTabs.Count / rowCount;
-        int remainder = measuredTabs.Count % rowCount;
-        int columnCount = perRow + (remainder > 0 ? 1 : 0);
-        var lines = new List<List<(Tab Page, double Width)>>(rowCount);
-        for (int i = 0, offset = 0; i < rowCount; i++)
+        int columnCount = layout.Columns;
+        var lines = new List<List<(Tab Page, double Width)>>(layout.Lengths.Length);
+        int offset = 0;
+        foreach (int length in layout.Lengths)
         {
-            int length = perRow + (i < remainder ? 1 : 0);
             lines.Add(measuredTabs.GetRange(offset, length));
             offset += length;
         }
-
-        bool scrolls = !MultiRow && used > available;
-        double alignedWidth = Math.Clamp(available / columnCount, 60, MaxTabWidth);
+        bool scrolls = layout.Scrolls;
+        double alignedWidth = layout.Width;
         bool restoreKeyboardFocus = FocusManager.GetFocusedElement(Container.XamlRoot) is Button oldButton &&
             oldButton.Tag is Tab && oldButton.FocusState == FocusState.Keyboard;
         var colors = ColorsNow;
         TabRows.Children.Clear();
-        foreach (var line in lines.OrderBy(l => l.Any(entry => entry.Page == CurrentPage)))
+        foreach (var line in lines.OrderBy(l => l.Any(entry => entry.Page == SelectedStripPage)))
         {
             var row = new Grid { Height = 34 };
             TabRows.Children.Add(row);
@@ -178,7 +169,7 @@ public sealed partial class MainWindow
                 var cell = TabCell(page, colors);
                 Grid.SetColumn(cell, column);
                 row.Children.Add(cell);
-                if (page == CurrentPage)
+                if (page == SelectedStripPage)
                     cell.Loaded += (_, _) =>
                     {
                         if (restoreKeyboardFocus && cell.Children[0] is Button select)
@@ -194,7 +185,7 @@ public sealed partial class MainWindow
 
     Grid TabCell(Tab page, string[] colors)
     {
-        bool selected = page == CurrentPage;
+        bool selected = page == SelectedStripPage;
         bool colored = _tabColors.TryGetValue(page, out var color);
         string name = page.Header?.ToString() ?? "";
         var ink = Palette.Brush(colors[selected ? 7 : 5]);
@@ -209,12 +200,23 @@ public sealed partial class MainWindow
         };
         cell.ColumnDefinitions.Add(new ColumnDefinition());
         cell.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var label = new Grid { ColumnSpacing = 5 };
+        var label = new Grid();
         label.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         label.ColumnDefinitions.Add(new ColumnDefinition());
+        var marks = new StackPanel { Orientation = Orientation.Horizontal };
         if (colored)
-            label.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse
-                { Width = 10, Height = 10, Fill = new SolidColorBrush(color) });
+            marks.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse
+            {
+                Width = 10, Height = 10, Fill = new SolidColorBrush(color),
+                VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 5, 0)
+            });
+        if (BadgeVisual(page, ink) is { } art)
+        {
+            art.Margin = new Thickness(0, 0, 5, 0);
+            art.VerticalAlignment = VerticalAlignment.Center;
+            marks.Children.Add(art);
+        }
+        if (marks.Children.Count > 0) label.Children.Add(marks);
         var title = new TextBlock
         {
             Text = name, Foreground = ink, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis,
@@ -236,7 +238,7 @@ public sealed partial class MainWindow
         select.Click += (_, _) => SelectTab(page);
         select.KeyDown += (_, args) =>
         {
-            var pages = Pages;
+            var pages = StripPages;
             int index = Array.IndexOf(pages, page);
             int destination = args.Key switch
             {
@@ -257,17 +259,11 @@ public sealed partial class MainWindow
             Grid.SetColumn(indicator, 1);
             cell.Children.Add(indicator);
         }
-        else if (!Editing)
+        if (page != directory)
         {
-            var close = ButtonFor(new FontIcon { Glyph = "\uE711", FontSize = 10 },
-                LocalizationManager.GetString(IsWinXPage(page) ? "WinXHide" : "TabDelete") + " · " + name);
-            close.Width = 24;
-            close.Click += (_, _) => DeleteTab_Click(page);
-            Grid.SetColumn(close, 1);
-            cell.Children.Add(close);
+            WireDropTarget(cell, page);
+            WireTabReordering(select, cell, page);
         }
-        WireDropTarget(cell, page);
-        WireTabReordering(select, cell, page);
         return cell;
     }
 }

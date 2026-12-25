@@ -4,9 +4,19 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.2/DeckZ-1.0.2.2-x64.zip) · [リリースノート](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.2) · [バージョン履歴](changelog/README.md)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [リリースノート](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [バージョン履歴](changelog/README.md)
 
-DeckZ は Windows 用のデスクトップランチャーです。アプリ、ファイル、フォルダー、Web サイトを色分けしたタブやグループにまとめ、グリッド、リスト、検索から開けます。
+DeckZ は Windows 用のデスクトップランチャーです。アプリ、ファイル、フォルダー、Web サイトを色分けしたタブやグループにまとめ、グリッド、リスト、自由配置、検索から開けます。
+
+[Window Shelf 1.1.3](https://github.com/Zhy54/window-shelf) と組み合わせると、サイドバーのスタートボタンを左クリックしてホームを、右クリックして有効な Win+X タブを開けるのでおすすめです。
+
+通常の権限で起動してください。外側の `DeckZ.exe` と同じ場所に 2 つの `.flag` ファイルと `app` フォルダーを残し、Window Shelf の **Settings → Desktop** でこの実行ファイルと左右の操作を指定します。
+
+## タブとホーム、自由配置
+
+- タブを右クリックして閉じても内容は残ります。目次から各タブに移動したり、閉じたタブを復元したりできます。目次を隠した場合は設定から戻せます。
+- 通常のタブを右クリックして「ホームに設定」を選びます。未指定の場合は表示中の最初の通常タブが開きます。バッジには付属のアイコンや自分の画像を使えます。
+- 「自由配置」ではアイコンやグループを余白にドラッグすると位置が保存されます。余白を右クリックするとそのタブだけを並べ直せます。
 
 ## 使い方
 

@@ -269,6 +269,13 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
         internal void ApplyGridAlignment()
         {
+            if (CurrentView.IsFree)
+            {
+                LeaveListLayout();
+                EnableBoard();
+                return;
+            }
+            LeaveBoard();
             if (CurrentView.IsList)
             {
                 ApplyListLayout();
@@ -306,13 +313,14 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
         private void FixedColumnsPanel_Loaded(object sender, RoutedEventArgs e)
         {
-            if (CurrentView.IsList) return;
+            if (CurrentView.IsList || CurrentView.IsFree) return;
             _fixedColumnsPanel = (ItemsWrapGrid)sender;
             SizeFixedColumns(_fixedColumnsPanel);
         }
 
         private void GridViewBackground_SizeChanged(object sender, SizeChangedEventArgs e)
         {
+            if (CurrentView.IsFree) { ItemsGridView.ItemsPanelRoot?.InvalidateMeasure(); return; }
             if (CurrentView.IsList)
                 ApplyListLayout();
             else if (UserSettingsClass.GridPosition == "FixedColumns" && _fixedColumnsPanel != null)

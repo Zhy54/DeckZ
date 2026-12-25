@@ -10,11 +10,12 @@ public sealed partial class MainWindow
 {
     static readonly ConditionalWeakTable<TabViewItem, object> lockedTabs = new();
     internal static bool Locked(TabViewItem tab) => tab != null && lockedTabs.TryGetValue(tab, out _);
-    internal bool CanMoveItems => !Editing && !Locked(CurrentPage);
+    internal bool CanMoveItems => ShowingItems && !Editing && !Locked(CurrentPage);
 
     void ApplyTabLock()
     {
-        ItemsGridView.CanReorderItems = ItemsGridView.CanDragItems = CanMoveItems;
+        ItemsGridView.CanReorderItems = ItemsGridView.CanDragItems = CanMoveItems && !CurrentView.IsFree;
+        foreach (var item in ItemsGridView.Items.OfType<UserControl>()) BindFreeDrag(item);
         // Reordering a neighbour would also shift the locked tab's position.
         MainTabView.CanReorderTabs = !Editing && !Pages.Any(Locked);
     }

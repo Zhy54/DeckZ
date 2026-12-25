@@ -422,7 +422,7 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         try{
             int version=++row.Revision;
             var path=string.IsNullOrWhiteSpace(row.Value.Data.Link)?row.Tile.ExecutingPath:row.Value.Data.Link;
-            var img=path.StartsWith("http")?IconHelpers.GetWebsiteIcon(path):Directory.Exists(path)?
+            var img=row.Tile.PresetId != null ? WinXCommands.Artwork(row.Tile.PresetId) : path.StartsWith("http")?IconHelpers.GetWebsiteIcon(path):Directory.Exists(path)?
                 await IconHelpers.GetFolderIcon(path):await IconHelpers.GetFileIcon(path);
             if(version==row.Revision&&img!=null)Change(row,row.Value with{Data=row.Value.Data with{Path="",Image=img}});
         }catch(Exception ex){warning.Text=ex.Message;}

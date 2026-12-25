@@ -1,0 +1,15 @@
+// Headless argument receiver used only in a new scratch package. Not distributed.
+using System;
+using System.IO;
+using System.Text;
+using System.Security.Principal;
+internal static class ForwardSink
+{
+    private static void Main(string[] args)
+    {
+        using (var who = WindowsIdentity.GetCurrent())
+            if (new WindowsPrincipal(who).IsInRole(WindowsBuiltInRole.Administrator)) return;
+        File.WriteAllText("result.tmp",String.Join("\n",args),new UTF8Encoding(false));
+        File.Move("result.tmp","result.txt");
+    }
+}

@@ -208,6 +208,14 @@
                 <Border Margin="0,5,0,0" Padding="14" CornerRadius="6" BorderThickness="1"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                    <StackPanel Spacing="10">
+                        <TextBlock x:Name="RecoveryTitle" FontWeight="SemiBold" />
+                        <StackPanel x:Name="RecoveryRows" Spacing="6" />
+                    </StackPanel>
+                </Border>
+                <Border Margin="0,5,0,0" Padding="14" CornerRadius="6" BorderThickness="1"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
                     <StackPanel Spacing="12">
                         <Grid x:Name="TabViewFields" ColumnSpacing="16" RowSpacing="12" SizeChanged="TabViewFields_SizeChanged">
                             <Grid.ColumnDefinitions>
@@ -226,6 +234,7 @@
                                        Minimum="12" Maximum="48" SpinButtonPlacementMode="Inline" />
                             <ContentControl x:Name="PageLaunchField" HorizontalContentAlignment="Stretch" Visibility="Collapsed" />
                         </Grid>
+                        <TextBlock x:Name="FreeHint" TextWrapping="Wrap" Visibility="Collapsed" />
                         <StackPanel x:Name="PageLaunchOptions" Spacing="8" />
                         <TextBlock x:Name="TabViewSaveError" TextWrapping="Wrap" Visibility="Collapsed" />
                     </StackPanel>

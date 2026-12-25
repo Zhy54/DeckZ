@@ -4,9 +4,19 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.2/DeckZ-1.0.2.2-x64.zip) · [릴리스 노트](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.2) · [버전 기록](changelog/README.md)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [릴리스 노트](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [버전 기록](changelog/README.md)
 
-DeckZ는 Windows 데스크톱 런처입니다. 앱, 파일, 폴더, 웹사이트를 색상으로 구분한 탭과 그룹에 정리하고, 아이콘 그리드나 목록, 검색으로 열 수 있습니다.
+DeckZ는 Windows 데스크톱 런처입니다. 앱, 파일, 폴더, 웹사이트를 색상으로 구분한 탭과 그룹에 정리하고, 아이콘 그리드, 목록, 자유 배치, 검색으로 열 수 있습니다.
+
+[Window Shelf 1.1.3](https://github.com/Zhy54/window-shelf)와 함께 사용하면 사이드바의 시작 버튼을 왼쪽 클릭해 홈을 열고 오른쪽 클릭해 활성화된 Win+X 탭을 열 수 있어 두 앱을 함께 사용하는 것을 권장합니다.
+
+일반 권한으로 실행하세요. 바깥쪽 `DeckZ.exe` 옆에 두 `.flag` 파일과 `app` 폴더를 그대로 두고 Window Shelf의 **Settings → Desktop**에서 이 실행 파일과 양쪽 버튼 동작을 지정하세요.
+
+## 탭과 홈, 자유 배치
+
+- 탭을 오른쪽 클릭해 닫아도 내용은 유지됩니다. 목차에서 탭으로 이동하거나 닫은 탭을 복원하세요. 숨긴 목차는 설정에서 다시 표시할 수 있습니다.
+- 일반 탭을 오른쪽 클릭해 ‘홈으로 설정’을 선택하세요. 지정하지 않으면 표시된 첫 번째 일반 탭이 열립니다. 기본 배지나 직접 가져온 이미지를 사용할 수 있습니다.
+- ‘자유 배치’에서 아이콘과 그룹을 빈 곳으로 끌면 위치가 저장됩니다. 빈 곳을 오른쪽 클릭해 현재 탭만 다시 정렬할 수 있습니다.
 
 ## 시작하기
 

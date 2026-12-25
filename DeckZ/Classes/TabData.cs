@@ -14,6 +14,10 @@ namespace DeckZ.Classes
         [JsonPropertyName("id")]
         public string Id { get; set; } = string.Empty;
 
+        [JsonPropertyName("badge")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public TabBadge Badge { get; set; }
+
         [JsonPropertyName("hidden")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public bool Hidden { get; set; }
@@ -24,6 +28,10 @@ namespace DeckZ.Classes
         [JsonPropertyName("hideAfterLaunch")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool? HideAfterLaunch { get; set; }
+        [JsonPropertyName("positions")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Dictionary<string, FreePoint> Positions { get; set; }
+
         [JsonPropertyName("view")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public TabViewOptions View { get; set; }
@@ -84,6 +92,22 @@ namespace DeckZ.Classes
         /// <summary>
         /// Index of the currently selected tab
         /// </summary>
+        [JsonPropertyName("homeTabId")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string HomeTabId { get; set; }
+
+        [JsonPropertyName("directoryBadgeHidden")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool DirectoryBadgeHidden { get; set; }
+
+        [JsonPropertyName("directoryHidden")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool DirectoryHidden { get; set; }
+
+        [JsonPropertyName("directorySelected")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool DirectorySelected { get; set; }
+
         [JsonPropertyName("selectedTabId")]
         public string SelectedTabId { get; set; }
 

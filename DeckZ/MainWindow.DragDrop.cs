@@ -55,6 +55,7 @@ namespace DeckZ
         
         private void GridViewTile_DragEnter(object sender, DragEventArgs e)
         {
+            if (showingBoard) return;
  if (e.Data != null && e.Data.Properties["DraggedControl"] != null && e.Data.Properties["DraggedControl"] is GridViewTile)
  {
        GridViewTile DraggedTile = e.Data.Properties["DraggedControl"] as GridViewTile;
@@ -70,6 +71,7 @@ namespace DeckZ
 
         private void GridViewTile_DragLeave(object sender, DragEventArgs e)
         {
+            if (showingBoard) return;
             if (e.Data != null && e.Data.Properties["DraggedControl"] != null && e.Data.Properties["DraggedControl"] is GridViewTile)
         {
       GridViewTile DraggedTile = e.Data.Properties["DraggedControl"] as GridViewTile;
@@ -85,6 +87,7 @@ namespace DeckZ
 
         private void GridViewTile_Drop(object sender, DragEventArgs e)
         {
+            if (showingBoard) return;
      if (!CanMoveItems) return;
      if (e.Data != null && e.Data.Properties["DraggedControl"] != null && e.Data.Properties["DraggedControl"] is GridViewTile)
      {
@@ -126,6 +129,7 @@ namespace DeckZ
         
         private void GridViewTileGroup_DragEnter(object sender, DragEventArgs e)
         {
+            if (showingBoard) return;
   if (e.Data != null && e.Data.Properties["DraggedControl"] != null && e.Data.Properties["DraggedControl"] is GridViewTile)
      {
       GridViewTileGroup DraggedOverTileGroup = sender as GridViewTileGroup;
@@ -137,6 +141,7 @@ namespace DeckZ
 
         private void GridViewTileGroup_DragLeave(object sender, DragEventArgs e)
         {
+            if (showingBoard) return;
      if (e.Data != null && e.Data.Properties["DraggedControl"] != null && e.Data.Properties["DraggedControl"] is GridViewTile)
          {
 GridViewTileGroup DraggedOverTileGroup = sender as GridViewTileGroup;
@@ -148,6 +153,7 @@ GridViewTileGroup DraggedOverTileGroup = sender as GridViewTileGroup;
 
         private void GridViewTileGroup_Drop(object sender, DragEventArgs e)
    {
+            if (showingBoard) return;
      if (!CanMoveItems) return;
      if (e.Data != null && e.Data.Properties["DraggedControl"] != null && e.Data.Properties["DraggedControl"] is GridViewTile)
             {

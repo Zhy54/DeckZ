@@ -53,7 +53,7 @@ public sealed partial class MainWindow
     // saving, reordering and group creation all rely on its complete order.
     void UpdatePaging()
     {
-        if (quitting || ItemsGridView.ItemsPanelRoot is not Panel panel) return;
+        if (quitting || showingBoard || ItemsGridView.ItemsPanelRoot is not Panel panel) return;
         if (itemScroll == null || itemScroll.Content == null || itemScroll.XamlRoot == null)
         {
             itemScroll = PagingAncestor<ScrollViewer>(panel);

@@ -138,6 +138,38 @@ namespace DeckZ.Classes
             ShowWindow(WinRT.Interop.WindowNative.GetWindowHandle(window), SW_MINIMIZE);
         }
 
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct LastInputInfo { internal uint Size, Time; }
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool GetLastInputInfo(ref LastInputInfo input);
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool IsWindowEnabled(IntPtr handle);
+        internal static bool CanActivate(Window window) => IsWindowEnabled(WinRT.Interop.WindowNative.GetWindowHandle(window));
+
+        internal static uint LastInput()
+        {
+            var input = new LastInputInfo { Size = (uint)System.Runtime.InteropServices.Marshal.SizeOf<LastInputInfo>() };
+            return GetLastInputInfo(ref input) ? input.Time : 0;
+        }
+
+        internal static void RaiseLauncher(Window window)
+        {
+            var handle = WinRT.Interop.WindowNative.GetWindowHandle(window);
+            if (!IsWindowEnabled(handle)) return;
+            if (IsIconic(handle)) ShowWindow(handle, SW_RESTORE);
+            window.Activate();
+            RaiseWithinBand(window);
+            if (GetForegroundWindow() != handle) SetForegroundWindow(handle);
+        }
+
+        internal static void RaiseWithinBand(Window window)
+        {
+            var handle = WinRT.Interop.WindowNative.GetWindowHandle(window);
+            // HWND_TOP only reorders within the existing band. Keep the user's pin state.
+            const uint noSizeOrMove = 3, noActivate = 0x10, noOwnerOrder = 0x200;
+            SetWindowPos(handle, IntPtr.Zero, 0, 0, 0, 0, noSizeOrMove | noActivate | noOwnerOrder);
+        }
+
         public static void BringWindowToFront(Window window)
         {
             IntPtr hWnd = WinRT.Interop.WindowNative.GetWindowHandle(window);

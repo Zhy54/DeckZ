@@ -1290,4 +1290,36 @@
   <data name="SectionGlobalView" xml:space="preserve"><value>Global view</value></data>
   <data name="SectionInheritView" xml:space="preserve"><value>Inherit global view</value></data>
   <data name="WinXPresets" xml:space="preserve"><value>Preset tools</value></data>
+  <data name="PagesManage" xml:space="preserve"><value>Show and restore tabs</value></data>
+  <data name="PagesClose" xml:space="preserve"><value>Close</value></data>
+  <data name="PagesDirectory" xml:space="preserve"><value>Directory</value></data>
+  <data name="PagesHide" xml:space="preserve"><value>Hide directory</value></data>
+  <data name="PagesRestoreDirectory" xml:space="preserve"><value>Restore directory</value></data>
+  <data name="PagesNone" xml:space="preserve"><value>No closed tabs.</value></data>
+  <data name="PagesClosed" xml:space="preserve"><value>Closed</value></data>
+  <data name="PagesVisible" xml:space="preserve"><value>Visible</value></data>
+  <data name="PagesOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="PagesRestore" xml:space="preserve"><value>Restore</value></data>
+  <data name="PagesEmpty" xml:space="preserve"><value>All tabs are hidden</value></data>
+  <data name="PagesLast" xml:space="preserve"><value>Keep at least one regular tab. You can close it and restore it later.</value></data>
+  <data name="TabViewFree" xml:space="preserve"><value>Free placement</value></data>
+  <data name="TabViewRepack" xml:space="preserve"><value>Repack icons on this tab</value></data>
+  <data name="TabViewFreeHint" xml:space="preserve"><value>Drag icons to empty space to save their positions. Icons avoid overlap. Right-click empty space to repack this tab.</value></data>
+  <data name="TabViewRepackPrompt" xml:space="preserve"><value>Clear the saved positions on this tab? All items will be kept.</value></data>
+  <data name="PagesNoHotkeys" xml:space="preserve"><value>Global shortcuts are disabled in this trial.</value></data>
+  <data name="PagesShowBadge" xml:space="preserve"><value>Show badge</value></data>
+  <data name="PagesSetHome" xml:space="preserve"><value>Set as home</value></data>
+  <data name="PagesBadge" xml:space="preserve"><value>Tab badge</value></data>
+  <data name="PagesChooseBadge" xml:space="preserve"><value>Choose image…</value></data>
+  <data name="PagesClearBadge" xml:space="preserve"><value>Remove badge</value></data>
+  <data name="PagesArtHome" xml:space="preserve"><value>House</value></data>
+  <data name="PagesArtFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="PagesArtStar" xml:space="preserve"><value>Star</value></data>
+  <data name="PagesArtGames" xml:space="preserve"><value>Games</value></data>
+  <data name="PagesArtEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="PagesArtWork" xml:space="preserve"><value>Work</value></data>
+  <data name="PagesHome" xml:space="preserve"><value>Home tab</value></data>
+  <data name="PagesAutomatic" xml:space="preserve"><value>Automatic · First visible regular tab</value></data>
+  <data name="PagesHomeHint" xml:space="preserve"><value>While your home tab is closed, the first visible regular tab is used. Restore your home tab to use it again.</value></data>
+  <data name="PagesNoHome" xml:space="preserve"><value>All regular tabs are closed</value></data>
 </root>

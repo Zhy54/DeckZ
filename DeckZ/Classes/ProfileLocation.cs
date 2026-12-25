@@ -8,11 +8,9 @@ namespace DeckZ.Classes;
 // An optional binding is local to the user and never travels with profile exports.
 internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, bool IsDefault)
 {
-    internal bool LauncherHotkeyAllowed => !IsTest ||
-        (File.Exists(Path.Combine(AppContext.BaseDirectory, "deckz-test-profile")) &&
-         File.Exists(Path.Combine(AppContext.BaseDirectory, "enable-test-launcher-hotkey")));
+    internal bool LauncherHotkeyAllowed => !IsTest;
     internal string Settings => Path.Combine(Root, "UserCache");
-    internal const string TrialVersion = "1.0.2.2";
+    internal const string TrialVersion = "1.0.2.3";
     internal static ProfileLocation Current { get; } = Resolve(
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeckZ"),
         AppContext.BaseDirectory);
@@ -21,6 +19,10 @@ internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, 
     {
         const string signal = @"Local\Zhy54.DeckZ.Show";
         string location = Path.TrimEndingDirectorySeparator(Path.GetFullPath(app));
+#if DECKZ_TRIAL
+        // A copied inner app or missing marker must never open a personal profile.
+        return new(Path.Combine(location, "TrialProfile"), signal + ".Beta1023.2." + TestId(location), true, false);
+#else
         if (File.Exists(Path.Combine(location, "deckz-test-profile")))
         {
             string trialId = TestId(location);
@@ -44,6 +46,7 @@ internal sealed record ProfileLocation(string Root, string Signal, bool IsTest, 
         // On machines with a binding, keep other installation directories isolated.
         string id = TestId(location);
         return new(Path.Combine(local, "Tests", id), signal + ".Test." + id, true, false);
+#endif
     }
 
     private static string TestId(string location) =>

@@ -32,7 +32,7 @@ public sealed partial class SettingsWindow
     {
         const int alreadyRegistered = 1409;
         string Label(string key) => LocalizationManager.GetString(key);
-        var shortcut = WinXToggle(Label("WinXUseAltX"), !UserSettingsClass.RestartPending, main.WinXHotkeyEnabled);
+        var shortcut = WinXToggle(Label("WinXUseAltX"), !ProfileLocation.Current.IsTest && !UserSettingsClass.RestartPending, main.WinXHotkeyEnabled);
         var retry = new Button { Content = Label("WinXTryAltX") };
         var actions = new FlowLine();
         actions.Children.Add(retry);
@@ -53,7 +53,7 @@ public sealed partial class SettingsWindow
                 int error when error != 0 => $"{Label("WinXHotkeyFailed")} ({error})",
                 _ when main.WinXHotkeyRegistered => Label("WinXAltXRegistered"),
                 _ when main.WinXHotkeyEnabled => Label("WinXAltXHidden"),
-                _ when ProfileLocation.Current.IsTest && LocalOptions.Current.WinXShortcut == null => Label("WinXAltXTrialOff"),
+                _ when ProfileLocation.Current.IsTest => Label("PagesNoHotkeys"),
                 _ => Label("WinXAltXOff")
             };
             card.Description = state;
@@ -113,13 +113,21 @@ public sealed partial class SettingsWindow
         commands.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0) });
         foreach (var command in WinXCommands.Presets)
         {
+            var label = new Grid { ColumnSpacing = 8 };
+            label.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            label.ColumnDefinitions.Add(new ColumnDefinition());
+            label.Children.Add(new Image { Source = WinXCommands.Artwork(command.Id), Width = 20, Height = 20 });
+            var text = new TextBlock { Text = command.Label, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(text, 1);
+            label.Children.Add(text);
             var box = new CheckBox
             {
-                Content = new TextBlock { Text = command.Label, TextWrapping = TextWrapping.Wrap },
+                Content = label,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 IsChecked = active.Contains(command.Id),
                 IsEnabled = main.CanChangeWinX
             };
+            AutomationProperties.SetName(box, command.Label);
             box.Click += (_, _) =>
             {
                 main.SetWinXCommand(command, box.IsChecked == true);

@@ -1274,4 +1274,36 @@
   <data name="SectionGlobalView" xml:space="preserve"><value>전체 보기 설정</value></data>
   <data name="SectionInheritView" xml:space="preserve"><value>전체 보기 설정 따르기</value></data>
   <data name="WinXPresets" xml:space="preserve"><value>기본 제공 도구</value></data>
+  <data name="PagesManage" xml:space="preserve"><value>탭 표시 및 복원</value></data>
+  <data name="PagesClose" xml:space="preserve"><value>닫기</value></data>
+  <data name="PagesDirectory" xml:space="preserve"><value>목차</value></data>
+  <data name="PagesHide" xml:space="preserve"><value>목차 숨기기</value></data>
+  <data name="PagesRestoreDirectory" xml:space="preserve"><value>목차 복원</value></data>
+  <data name="PagesNone" xml:space="preserve"><value>닫힌 탭이 없습니다.</value></data>
+  <data name="PagesClosed" xml:space="preserve"><value>닫힘</value></data>
+  <data name="PagesVisible" xml:space="preserve"><value>표시 중</value></data>
+  <data name="PagesOpen" xml:space="preserve"><value>열기</value></data>
+  <data name="PagesRestore" xml:space="preserve"><value>복원</value></data>
+  <data name="PagesEmpty" xml:space="preserve"><value>모든 탭이 숨겨져 있습니다</value></data>
+  <data name="PagesLast" xml:space="preserve"><value>일반 탭을 하나 이상 남겨 두세요. 닫았다가 나중에 복원할 수 있습니다.</value></data>
+  <data name="TabViewFree" xml:space="preserve"><value>자유 배치</value></data>
+  <data name="TabViewRepack" xml:space="preserve"><value>이 탭의 아이콘 다시 정렬</value></data>
+  <data name="TabViewFreeHint" xml:space="preserve"><value>빈 곳으로 끌면 위치가 저장됩니다. 아이콘은 겹치지 않습니다. 빈 곳을 우클릭해 다시 정렬할 수 있습니다.</value></data>
+  <data name="TabViewRepackPrompt" xml:space="preserve"><value>이 탭의 위치를 초기화할까요? 모든 항목은 유지됩니다.</value></data>
+  <data name="PagesNoHotkeys" xml:space="preserve"><value>시험판에서는 전역 단축키가 비활성화됩니다.</value></data>
+  <data name="PagesShowBadge" xml:space="preserve"><value>배지 표시</value></data>
+  <data name="PagesSetHome" xml:space="preserve"><value>홈으로 설정</value></data>
+  <data name="PagesBadge" xml:space="preserve"><value>탭 배지</value></data>
+  <data name="PagesChooseBadge" xml:space="preserve"><value>이미지 선택…</value></data>
+  <data name="PagesClearBadge" xml:space="preserve"><value>배지 제거</value></data>
+  <data name="PagesArtHome" xml:space="preserve"><value>집</value></data>
+  <data name="PagesArtFolder" xml:space="preserve"><value>폴더</value></data>
+  <data name="PagesArtStar" xml:space="preserve"><value>별</value></data>
+  <data name="PagesArtGames" xml:space="preserve"><value>게임</value></data>
+  <data name="PagesArtEdit" xml:space="preserve"><value>편집</value></data>
+  <data name="PagesArtWork" xml:space="preserve"><value>업무</value></data>
+  <data name="PagesHome" xml:space="preserve"><value>홈 탭</value></data>
+  <data name="PagesAutomatic" xml:space="preserve"><value>자동 · 표시된 첫 번째 일반 탭</value></data>
+  <data name="PagesHomeHint" xml:space="preserve"><value>지정한 홈 탭이 닫혀 있으면 표시된 첫 번째 일반 탭을 사용합니다. 복원하면 지정한 홈 탭을 다시 사용합니다.</value></data>
+  <data name="PagesNoHome" xml:space="preserve"><value>모든 일반 탭이 닫혀 있습니다</value></data>
 </root>

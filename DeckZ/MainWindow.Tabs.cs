@@ -22,69 +22,47 @@ namespace DeckZ
   /// Initialize tabs - create default tab if none exist
   /// </summary>
         private void InitializeTabs()
-  {
-            // Create default tab
-      var defaultTab = new Microsoft.UI.Xaml.Controls.TabViewItem();
-        defaultTab.Header = LocalizationManager.GetString("DefaultTabName");
-
-      // Initialize Tag with empty list
-defaultTab.Tag = new List<UserControl>();
-      
-   // Add context menu to tab
-  AttachTabContextMenu(defaultTab);
-   
-   MainTabView.TabItems.Add(defaultTab);
-  MainTabView.SelectedItem = defaultTab;
-        
- // Set as previous tab
-  _previousTab = defaultTab;
+        {
+            var first = new TabViewItem { Header = LocalizationManager.GetString("DefaultTabName"), Tag = new List<UserControl>() };
+            AttachTabContextMenu(first);
+            book = new();
+            pageOrder.Add(first);
+            book.Select(first);
+            ProjectPages();
         }
 
-/// <summary>
-        /// Handle adding a new tab
-  /// </summary>
-private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView sender, object args)
-      {
-            if (Editing) return;
-     // Save current tab items before creating new tab
-   SaveCurrentTabItems();
-  
-    // Create new tab
- var newTab = new Microsoft.UI.Xaml.Controls.TabViewItem();
- newTab.Header = LocalizationManager.GetString("NewTabName", MainTabView.TabItems.Count + 1);
+        private void MainTabView_AddTabButtonClick(TabView sender, object args)
+        {
+            ChangePages(() =>
+            {
+                var tab = new TabViewItem { Header = LocalizationManager.GetString("NewTabName", pageOrder.Count + 1),
+                    Tag = new List<UserControl>() };
+                AttachTabContextMenu(tab);
+                pageOrder.Add(tab);
+                book.Select(tab);
+            });
+        }
 
-  // Initialize Tag with empty list
-  newTab.Tag = new List<UserControl>();
-
-// Add context menu to tab
-  AttachTabContextMenu(newTab);
-   
-    // Add to TabView
-   MainTabView.TabItems.Add(newTab);
-   SelectTab(newTab);
-
-        // Clear items for new tab (already empty, but for consistency)
-   ItemsGridView.Items.Clear();
-
-        // Persist the new tab list immediately - previously tabs were only written to disk on
-        // a clean app exit, so a crash, force-kill, or minimize-to-tray-then-relaunch (a second
-        // instance reading the stale tabs.json) would make newly created tabs appear to vanish.
-        SaveAllTabs();
-     }
-
-        /// <summary>
-        /// Attach context menu to a tab
-        /// </summary>
         private void AttachTabContextMenu(Microsoft.UI.Xaml.Controls.TabViewItem tab)
         {
             WireTab(tab);
             tab.ContextFlyout = CreateTabMenu(tab);
-            tab.IsClosable = !Editing && !Locked(tab);
+            tab.IsClosable = false;
         }
 
         MenuFlyout CreateTabMenu(TabViewItem tab)
         {
             var contextMenu = new MenuFlyout();
+            var closeItem = new MenuFlyoutItem { Text = PageText("Close"), Icon = new FontIcon { Glyph = "\uE738" } };
+            closeItem.Click += (_, _) => ClosePage(tab);
+            if (tab == directory)
+            {
+                AddPageCommands(contextMenu, tab);
+                closeItem.Text = PageText("Hide");
+                contextMenu.Items.Add(closeItem);
+                contextMenu.Opening += (_, _) => closeItem.IsEnabled = CanManagePages;
+                return contextMenu;
+            }
             
  // Rename menu item
      var renameItem = new MenuFlyoutItem
@@ -94,6 +72,7 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
   };
    renameItem.Click += (s, e) => RenameTab_Click(tab);
   contextMenu.Items.Add(renameItem);
+  AddPageCommands(contextMenu, tab);
       
    // Color submenu
   var colorItem = new MenuFlyoutSubItem
@@ -134,21 +113,27 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
             contextMenu.Items.Add(toggle);
             contextMenu.Items.Add(new MenuFlyoutSeparator());
             
- // Delete menu item
-   var deleteItem = new MenuFlyoutItem
-     {
-           Text = LocalizationManager.GetString(IsWinXPage(tab) ? "WinXHide" : "TabDelete"),
-       Icon = new SymbolIcon(Symbol.Delete)
-       };
-     deleteItem.Click += (s, e) => DeleteTab_Click(tab);
-         contextMenu.Items.Add(deleteItem);
-     
+            contextMenu.Items.Add(closeItem);
+            var deleteItem = new MenuFlyoutItem
+            {
+                Text = LocalizationManager.GetString("TabDelete"),
+                Icon = new SymbolIcon(Symbol.Delete)
+            };
+            if (!IsWinXPage(tab))
+            {
+                deleteItem.Click += (_, _) => DeleteTab_Click(tab);
+                contextMenu.Items.Add(deleteItem);
+            }
+
             void Refresh()
             {
                 toggle.Text = LocalizationManager.GetString(Locked(tab) ? "TabUnlock" : "TabLock");
                 toggle.Icon = new FontIcon { Glyph = Locked(tab) ? "\uE785" : "\uE72E" };
                 renameItem.IsEnabled = colorItem.IsEnabled = toggle.IsEnabled = !Editing;
-                deleteItem.IsEnabled = !Editing && !Locked(tab);
+                closeItem.IsEnabled = deleteItem.IsEnabled = CanManagePages && !Locked(tab);
+                bool dark = Container.ActualTheme == ElementTheme.Dark;
+                closeItem.Foreground = new SolidColorBrush(dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
+                deleteItem.Foreground = new SolidColorBrush(dark ? Color.FromArgb(255, 255, 134, 134) : Color.FromArgb(255, 190, 24, 38));
             }
             Refresh();
             contextMenu.Opening += (_, _) => Refresh();
@@ -160,6 +145,14 @@ private void MainTabView_AddTabButtonClick(Microsoft.UI.Xaml.Controls.TabView se
      /// </summary>
         private void ChangeTabColor_Click(Microsoft.UI.Xaml.Controls.TabViewItem tab, Color color)
  {
+      if (color.A == 0)
+      {
+          _tabColors.Remove(tab);
+          tab.IconSource = null;
+          PaintTabs();
+          SaveAllTabs();
+          return;
+      }
       // Store the color in the dictionary
       _tabColors[tab] = color;
 
@@ -213,6 +206,8 @@ XamlRoot = this.Content.XamlRoot
     if (result == ContentDialogResult.Primary && !string.IsNullOrWhiteSpace(textBox.Text))
        {
  tab.Header = textBox.Text;
+ if (book.DirectorySelected) SyncDirectory();
+ preferences?.QueuePageRefresh();
  PaintTabs();
 
             // Persist immediately - see the comment in MainTabView_AddTabButtonClick
@@ -223,98 +218,32 @@ XamlRoot = this.Content.XamlRoot
         /// <summary>
         /// Handle tab delete
         /// </summary>
-      private async void DeleteTab_Click(Microsoft.UI.Xaml.Controls.TabViewItem tab)
-     {
-            if (IsWinXPage(tab) && !Editing && !Locked(tab)) { SetWinXVisible(false); return; }
-            if (Editing || Locked(tab)) return;
-     // Don't allow deleting the last tab
-    if (MainTabView.TabItems.Count <= 1)
-  {
- var errorDialog = new ContentDialog
- {
-      Title = LocalizationManager.GetString("TabCannotDeleteTitle"),
-       Content = LocalizationManager.GetString("TabCannotDeleteMessage"),
-            CloseButtonText = LocalizationManager.GetString("ButtonOK"),
-       XamlRoot = this.Content.XamlRoot
-          };
-    await errorDialog.ShowAsync();
-        return;
-    }
-    
-      // Count items in the tab
- int itemCount = 0;
-        if (tab.Tag is List<UserControl> items)
- {
-     itemCount = items.Count;
-   }
-    else if (ReferenceEquals(tab, MainTabView.SelectedItem))
-{
-    // If this is the current tab, count from ItemsGridView
-  itemCount = ItemsGridView.Items.Count;
-    }
-    
-   // Show confirmation dialog
-      string message = itemCount > 0
-         ? LocalizationManager.GetString("TabDeleteWithItemsMessage", itemCount)
-       : LocalizationManager.GetString("TabDeleteMessage");
-     
-    var confirmDialog = new ContentDialog
-      {
-  Title = LocalizationManager.GetString("TabDeleteTitle"),
-     Content = message,
-  PrimaryButtonText = LocalizationManager.GetString("ButtonDelete"),
-        CloseButtonText = LocalizationManager.GetString("ButtonCancel"),
- DefaultButton = ContentDialogButton.Close,
-       XamlRoot = this.Content.XamlRoot
-  };
-     
-  var result = await confirmDialog.ShowAsync();
-   
-      if (result == ContentDialogResult.Primary)
-    {
-// If deleting current tab, save it first
-    if (ReferenceEquals(tab, MainTabView.SelectedItem))
-      {
-  SaveCurrentTabItems();
- }
-    
-      // Remove tab color from dictionary
-if (_tabColors.ContainsKey(tab))
-     {
-     _tabColors.Remove(tab);
-      }
-   
-           // Remove the tab
-   pageOrder.Remove(tab);
-   MainTabView.TabItems.Remove(tab);
-            QueueRows();
-      
-      if (MainTabView.TabItems.Count == 0)
- {
-     InitializeTabs();
-     pageOrder.Add(Pages[0]);
- }
- projectingPages = false;
- // Update previous tab reference
-   if (MainTabView.SelectedItem is Microsoft.UI.Xaml.Controls.TabViewItem selectedTab)
-   {
-    _previousTab = selectedTab;
-   
-   // Restore selected tab's color
-           if (_tabColors.ContainsKey(selectedTab))
-{
-          UpdateTabColorSeparator(selectedTab, _tabColors[selectedTab]);
-       }
-     }
+        private async void DeleteTab_Click(TabViewItem tab)
+        {
+            if (!CanManagePages || Locked(tab) || IsWinXPage(tab) || !Pages.Contains(tab)) return;
+            if (!book.CanDelete(tab, winXPage))
+            {
+                Notice(LocalizationManager.GetString("TabCannotDeleteTitle"), PageText("Last"));
+                return;
+            }
+            SaveCurrentTabItems();
+            int count = Members(tab).Count;
+            var dialog = new ContentDialog
+            {
+                Title = LocalizationManager.GetString("TabDeleteTitle") + " · " + tab.Header,
+                Content = count == 0 ? LocalizationManager.GetString("TabDeleteMessage") :
+                    LocalizationManager.GetString("TabDeleteWithItemsMessage", count),
+                PrimaryButtonText = LocalizationManager.GetString("ButtonDelete"),
+                CloseButtonText = LocalizationManager.GetString("ButtonCancel"),
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = Container.XamlRoot
+            };
+            var result = await dialog.ShowAsync();
+            if (result != ContentDialogResult.Primary || Locked(tab) || !book.CanDelete(tab, winXPage)) return;
+            ChangePages(() => book.Remove(tab, winXPage, true, result == ContentDialogResult.Primary, Locked(tab)));
+            if (!pageOrder.Contains(tab)) _tabColors.Remove(tab);
+        }
 
-            // Persist immediately - see the comment in MainTabView_AddTabButtonClick
-            SaveAllTabs();
-       }
-   }
-
-        /// <summary>
-        /// Handle tab selection changed
-        /// </summary>
         private void MainTabView_SelectionChanged(object sender, Microsoft.UI.Xaml.Controls.SelectionChangedEventArgs e)
       {
           HandleSelectedTab();
@@ -322,134 +251,33 @@ if (_tabColors.ContainsKey(tab))
 
         private void SelectTab(Microsoft.UI.Xaml.Controls.TabViewItem page)
         {
+            if (quitting || LoadingDialog.Visibility == Visibility.Visible) return;
+            if (page == directory)
+            {
+                if (!book.DirectoryVisible || Editing) return;
+                SaveCurrentTabItems();
+                book.Select(CurrentPage, true);
+                SyncDirectory();
+                Guard();
+                return;
+            }
+            if (!Pages.Contains(page)) return;
+            book.Select(page);
             MainTabView.SelectedItem = page;
             HandleSelectedTab();
+            SyncDirectory();
+            Guard();
         }
 
         private void HandleSelectedTab()
         {
-      if (projectingPages || CurrentPage == null || CurrentPage == _previousTab) return;
-      // Save items from the PREVIOUS tab (before selection changed)
- if (_previousTab != null)
-    {
-  var items = new List<UserControl>();
-  foreach (var item in ItemsGridView.Items)
-   {
-      if (item is UserControl control)
-      {
-     items.Add(control);
-    }
-}
-       _previousTab.Tag = items;
-     
-      // Restore previous tab's color if it had one
-if (_tabColors.ContainsKey(_previousTab))
-      {
-     UpdateTabColorSeparator(_previousTab, _tabColors[_previousTab]);
-       }
-    }
- 
-     // Update previous tab reference
-     if (MainTabView.SelectedItem is Microsoft.UI.Xaml.Controls.TabViewItem newTab)
-          {
-     _previousTab = newTab;
-  
-       // Restore newly selected tab's color if it has one (full brightness)
-      if (_tabColors.ContainsKey(newTab))
-       {
-        UpdateTabColorSeparator(newTab, _tabColors[newTab]);
-    }
-      }
-      
- PaintTabs();
- ApplyTabLock();
- // Load items for newly selected tab
-        LoadCurrentTabItems();
-        }
-        /// <summary>
-        /// Handle tab close request
-        /// </summary>
-     private async void MainTabView_TabCloseRequested(Microsoft.UI.Xaml.Controls.TabView sender, Microsoft.UI.Xaml.Controls.TabViewTabCloseRequestedEventArgs args)
-     {
-            if (IsWinXPage(args.Tab) && !Editing && !Locked(args.Tab)) { SetWinXVisible(false); return; }
-            if (Editing || Locked(args.Tab)) return;
-   // Don't allow closing the last tab
- if (MainTabView.TabItems.Count <= 1)
-    {
-     var errorDialog = new ContentDialog
-  {
- Title = LocalizationManager.GetString("TabCannotDeleteTitle"),
-       Content = LocalizationManager.GetString("TabCannotDeleteMessage"),
-      CloseButtonText = LocalizationManager.GetString("ButtonOK"),
-       XamlRoot = this.Content.XamlRoot
-  };
-   await errorDialog.ShowAsync();
-  return;
-     }
-    
-       // Count items in the tab
- int itemCount = 0;
-        if (args.Tab.Tag is List<UserControl> items)
-            {
-     itemCount = items.Count;
-   }
-    else if (ReferenceEquals(args.Tab, MainTabView.SelectedItem))
-{
-    // If this is the current tab, count from ItemsGridView
-  itemCount = ItemsGridView.Items.Count;
-    }
- 
-      // Show confirmation dialog
-  string message = itemCount > 0
-  ? LocalizationManager.GetString("TabDeleteWithItemsMessage", itemCount)
-       : LocalizationManager.GetString("TabDeleteMessage");
-    
-          var confirmDialog = new ContentDialog
-         {
-  Title = LocalizationManager.GetString("TabDeleteTitle"),
-     Content = message,
-  PrimaryButtonText = LocalizationManager.GetString("ButtonDelete"),
-        CloseButtonText = LocalizationManager.GetString("ButtonCancel"),
- DefaultButton = ContentDialogButton.Close,
-  XamlRoot = this.Content.XamlRoot
-  };
-      
-     var result = await confirmDialog.ShowAsync();
-   
-  if (result != ContentDialogResult.Primary)
-         {
-   // User cancelled
-     return;
-   }
-  
-         // Save current tab before closing
-          SaveCurrentTabItems();
-
-         // Remove tab color from dictionary
-    if (_tabColors.ContainsKey(args.Tab))
-       {
-     _tabColors.Remove(args.Tab);
-          }
-
-         // Remove the tab
-            pageOrder.Remove(args.Tab);
-            MainTabView.TabItems.Remove(args.Tab);
-            QueueRows();
-
- // Update previous tab reference
-  if (MainTabView.SelectedItem is Microsoft.UI.Xaml.Controls.TabViewItem selectedTab)
-          {
-    _previousTab = selectedTab;
-        
-// Restore selected tab's color
- if (_tabColors.ContainsKey(selectedTab))
-    {
-    UpdateTabColorSeparator(selectedTab, _tabColors[selectedTab]);
-      }
-  }
-
-            // Persist immediately - see the comment in MainTabView_AddTabButtonClick
-            SaveAllTabs();
+            if (projectingPages || CurrentPage == null || CurrentPage == _previousTab) return;
+            if (_previousTab != null) _previousTab.Tag = ItemsGridView.Items.OfType<UserControl>().ToList();
+            _previousTab = CurrentPage;
+            book.Select(CurrentPage);
+            LoadCurrentTabItems();
+            ApplyTabLock();
+            PaintTabs();
         }
 
         /// <summary>
@@ -488,7 +316,12 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
     private void LoadCurrentTabItems()
    {
        ItemsGridView.Items.Clear();
-       if (showingList || CurrentView.IsList) ApplyGridAlignment();
+       if (showingList || CurrentView.IsList || showingBoard || CurrentView.IsFree) ApplyGridAlignment();
+       if (showingBoard) DispatcherQueue.TryEnqueue(() =>
+       {
+           if (ItemsGridView.ItemsPanelRoot is DeckZ.Controls.FreeBoard panel)
+               PagingAncestor<ScrollViewer>(panel)?.ChangeView(0, 0, null, true);
+       });
             
     if (MainTabView.SelectedItem is Microsoft.UI.Xaml.Controls.TabViewItem currentTab)
             {
@@ -542,7 +375,6 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
             return;
         }
         SaveCurrentTabItems();
-        SynchronizePageOrder();
         var items = pageOrder.SelectMany(Members).Concat(removedWinX.Select(entry => entry.Item))
             .Distinct().ToList();
         int selectedIndex = CurrentPage == null ? -1 : pageOrder.IndexOf(CurrentPage);
@@ -575,7 +407,7 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
 
           // Clear existing tabs
   projectingPages = true;
-  pageOrder.Clear();
+  book = new() { DirectoryVisible = !tabsData.DirectoryHidden, DirectoryBadgeHidden = tabsData.DirectoryBadgeHidden };
   removedWinX.Clear();
   winXPage = null;
   MainTabView.TabItems.Clear();
@@ -599,6 +431,8 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
     var tabData = tabsData.Tabs[i];
      var tab = new Microsoft.UI.Xaml.Controls.TabViewItem();
      SetPageId(tab, tabData.Id);
+     if (tabData.Id == tabsData.HomeTabId && !IsWinXPage(tab)) book.Home = tab;
+     book.SetBadge(tab, tabData.Badge, IsWinXPage(tab));
      if (IsWinXPage(tab))
      {
          winXPage = tab;
@@ -607,6 +441,7 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
                  removedWinX.Add(new(allItems[removed.Index], removed.Before, removed.After));
      }
      SetPageLaunchBehavior(tab, tabData.HideAfterLaunch);
+     if (tabData.Positions != null) boards.GetValue(tab, _ => new()).Load(tabData.Positions);
      if (tabData.View != null) tabViews.Add(tab, tabData.View.Normalize());
         
   // Set tab header
@@ -651,24 +486,13 @@ var color = Color.FromArgb(a, r, g, b);
 
       // Add tab to TabView
  pageOrder.Add(tab);
- if (!IsWinXPage(tab) || !tabData.Hidden) MainTabView.TabItems.Add(tab);
-    }
-
- // Saved indices refer to the complete order, including a hidden Win+X.
-   var preferred = Pages.FirstOrDefault(tab => PageId(tab) == tabsData.SelectedTabId);
-   if (preferred == null && tabsData.SelectedTabIndex >= 0 && tabsData.SelectedTabIndex < pageOrder.Count)
-   {
-       var indexed = pageOrder[tabsData.SelectedTabIndex];
-       if (Pages.Contains(indexed)) preferred = indexed;
+ if (tabData.Hidden) book.Hidden.Add(tab);
    }
-   if (Pages.Length == 0) InitializeTabs();
-   MainTabView.SelectedItem = preferred ?? Pages.FirstOrDefault();
-
- // Update previous tab reference
-     _previousTab = MainTabView.SelectedItem as Microsoft.UI.Xaml.Controls.TabViewItem;
-
-    // Load items for selected tab
-    LoadCurrentTabItems();
+   var preferred = pageOrder.FirstOrDefault(tab => PageId(tab) == tabsData.SelectedTabId);
+   if (preferred == null && tabsData.SelectedTabIndex >= 0 && tabsData.SelectedTabIndex < pageOrder.Count)
+       preferred = pageOrder[tabsData.SelectedTabIndex];
+   book.Select(preferred, tabsData.DirectorySelected);
+   ProjectPages();
 
      System.Diagnostics.Debug.WriteLine($"Loaded {tabsData.Tabs.Count} tabs");
        }

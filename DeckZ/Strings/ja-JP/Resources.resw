@@ -1274,4 +1274,36 @@
   <data name="SectionGlobalView" xml:space="preserve"><value>共通表示</value></data>
   <data name="SectionInheritView" xml:space="preserve"><value>共通の表示設定を使う</value></data>
   <data name="WinXPresets" xml:space="preserve"><value>プリセットのツール</value></data>
+  <data name="PagesManage" xml:space="preserve"><value>タブの表示と復元</value></data>
+  <data name="PagesClose" xml:space="preserve"><value>閉じる</value></data>
+  <data name="PagesDirectory" xml:space="preserve"><value>目次</value></data>
+  <data name="PagesHide" xml:space="preserve"><value>目次を非表示</value></data>
+  <data name="PagesRestoreDirectory" xml:space="preserve"><value>目次を復元</value></data>
+  <data name="PagesNone" xml:space="preserve"><value>閉じたタブはありません。</value></data>
+  <data name="PagesClosed" xml:space="preserve"><value>非表示</value></data>
+  <data name="PagesVisible" xml:space="preserve"><value>表示中</value></data>
+  <data name="PagesOpen" xml:space="preserve"><value>開く</value></data>
+  <data name="PagesRestore" xml:space="preserve"><value>復元</value></data>
+  <data name="PagesEmpty" xml:space="preserve"><value>すべてのタブが非表示です</value></data>
+  <data name="PagesLast" xml:space="preserve"><value>通常のタブを 1 つ以上残してください。閉じたタブは後で復元できます。</value></data>
+  <data name="TabViewFree" xml:space="preserve"><value>自由配置</value></data>
+  <data name="TabViewRepack" xml:space="preserve"><value>このタブのアイコンを並べ直す</value></data>
+  <data name="TabViewFreeHint" xml:space="preserve"><value>空いている場所へドラッグすると位置を保存します。重なりを避けて配置します。余白の右クリックで並べ直せます。</value></data>
+  <data name="TabViewRepackPrompt" xml:space="preserve"><value>このタブの配置をリセットしますか？項目は保持されます。</value></data>
+  <data name="PagesNoHotkeys" xml:space="preserve"><value>試用版ではグローバルショートカットは無効です。</value></data>
+  <data name="PagesShowBadge" xml:space="preserve"><value>バッジを表示</value></data>
+  <data name="PagesSetHome" xml:space="preserve"><value>ホームに設定</value></data>
+  <data name="PagesBadge" xml:space="preserve"><value>タブのバッジ</value></data>
+  <data name="PagesChooseBadge" xml:space="preserve"><value>画像を選択…</value></data>
+  <data name="PagesClearBadge" xml:space="preserve"><value>バッジを削除</value></data>
+  <data name="PagesArtHome" xml:space="preserve"><value>家</value></data>
+  <data name="PagesArtFolder" xml:space="preserve"><value>フォルダー</value></data>
+  <data name="PagesArtStar" xml:space="preserve"><value>星</value></data>
+  <data name="PagesArtGames" xml:space="preserve"><value>ゲーム</value></data>
+  <data name="PagesArtEdit" xml:space="preserve"><value>編集</value></data>
+  <data name="PagesArtWork" xml:space="preserve"><value>仕事</value></data>
+  <data name="PagesHome" xml:space="preserve"><value>ホームタブ</value></data>
+  <data name="PagesAutomatic" xml:space="preserve"><value>自動 · 表示中の最初の通常タブ</value></data>
+  <data name="PagesHomeHint" xml:space="preserve"><value>ホームタブを閉じている間は、表示中の最初の通常タブを使用します。復元すると元のホームタブに戻ります。</value></data>
+  <data name="PagesNoHome" xml:space="preserve"><value>すべての通常タブが閉じています</value></data>
 </root>

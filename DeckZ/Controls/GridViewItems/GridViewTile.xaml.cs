@@ -751,8 +751,9 @@ private void SaveBtn_Click(object sender, RoutedEventArgs e)
 
         private async void EditItemWindow_ResetIconBtn_Click(object sender, RoutedEventArgs e)
         {
-            // Depending on the executable path, reset the icon in different ways
-            if (this.ExecutingPath.StartsWith("http"))
+            if (PresetId != null)
+                editItemWindow.EditDialogImage.Source = WinXCommands.Artwork(PresetId);
+            else if (this.ExecutingPath.StartsWith("http"))
             {
                 // Website
                 // Get the icon of the website

@@ -46,6 +46,7 @@ internal sealed class IconCacheLocation
         original = Path.Combine(settings, "FaviconCache");
         preference = Path.Combine(Path.GetDirectoryName(settings), "icon-cache-path.txt");
         DirectoryPath = original;
+        if (ProfileLocation.Current.IsTest) return;
         try
         {
             var saved = File.ReadAllText(preference);

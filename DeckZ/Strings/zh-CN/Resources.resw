@@ -1290,4 +1290,36 @@
   <data name="SectionGlobalView" xml:space="preserve"><value>全局视图</value></data>
   <data name="SectionInheritView" xml:space="preserve"><value>恢复继承全局视图</value></data>
   <data name="WinXPresets" xml:space="preserve"><value>预置工具</value></data>
+  <data name="PagesManage" xml:space="preserve"><value>标签页显示与恢复</value></data>
+  <data name="PagesClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="PagesDirectory" xml:space="preserve"><value>目录</value></data>
+  <data name="PagesHide" xml:space="preserve"><value>隐藏目录</value></data>
+  <data name="PagesRestoreDirectory" xml:space="preserve"><value>恢复目录</value></data>
+  <data name="PagesNone" xml:space="preserve"><value>没有已关闭的标签页。</value></data>
+  <data name="PagesClosed" xml:space="preserve"><value>已关闭</value></data>
+  <data name="PagesVisible" xml:space="preserve"><value>显示中</value></data>
+  <data name="PagesOpen" xml:space="preserve"><value>打开</value></data>
+  <data name="PagesRestore" xml:space="preserve"><value>恢复</value></data>
+  <data name="PagesEmpty" xml:space="preserve"><value>所有标签页均已隐藏</value></data>
+  <data name="PagesLast" xml:space="preserve"><value>请保留至少一个普通标签页。可以关闭它，稍后再恢复。</value></data>
+  <data name="TabViewFree" xml:space="preserve"><value>自由放置</value></data>
+  <data name="TabViewRepack" xml:space="preserve"><value>重新排列本页图标</value></data>
+  <data name="TabViewFreeHint" xml:space="preserve"><value>把图标拖到空白处即可保存位置。拖到其他图标上会避开重叠。右键单击空白处可重新排列。</value></data>
+  <data name="TabViewRepackPrompt" xml:space="preserve"><value>重新排列将清除本页保存的位置，保留所有项目。</value></data>
+  <data name="PagesNoHotkeys" xml:space="preserve"><value>试用版不注册全局快捷键。</value></data>
+  <data name="PagesShowBadge" xml:space="preserve"><value>显示徽标</value></data>
+  <data name="PagesSetHome" xml:space="preserve"><value>设为主页</value></data>
+  <data name="PagesBadge" xml:space="preserve"><value>标签徽标</value></data>
+  <data name="PagesChooseBadge" xml:space="preserve"><value>选择图片…</value></data>
+  <data name="PagesClearBadge" xml:space="preserve"><value>清除徽标</value></data>
+  <data name="PagesArtHome" xml:space="preserve"><value>房屋</value></data>
+  <data name="PagesArtFolder" xml:space="preserve"><value>文件夹</value></data>
+  <data name="PagesArtStar" xml:space="preserve"><value>星星</value></data>
+  <data name="PagesArtGames" xml:space="preserve"><value>游戏</value></data>
+  <data name="PagesArtEdit" xml:space="preserve"><value>编辑</value></data>
+  <data name="PagesArtWork" xml:space="preserve"><value>工作</value></data>
+  <data name="PagesHome" xml:space="preserve"><value>主页</value></data>
+  <data name="PagesAutomatic" xml:space="preserve"><value>自动 · 首个可见的普通标签页</value></data>
+  <data name="PagesHomeHint" xml:space="preserve"><value>指定的主页关闭时，暂用首个可见的普通标签页。恢复后继续使用指定主页。</value></data>
+  <data name="PagesNoHome" xml:space="preserve"><value>普通标签页均已关闭</value></data>
 </root>

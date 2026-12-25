@@ -42,6 +42,7 @@ public sealed partial class SettingsWindow
         BoundsSwitch.OffContent = LocalizationManager.GetString("ToggleSwitchOff");
         BoundsSwitch.IsOn = o.Bounds;
         HideDev.Content = LocalizationManager.GetString("DevHide");
+        ChangeCache.IsEnabled = !ProfileLocation.Current.IsTest;
         ChangeCache.Content = LocalizationManager.GetString("CacheChoose");
         DefaultCache.Content = LocalizationManager.GetString("CacheDefault");
         DefaultCache.IsEnabled = IconHelpers.Cache.Custom;

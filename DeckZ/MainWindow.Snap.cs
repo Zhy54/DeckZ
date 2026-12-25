@@ -112,7 +112,7 @@ public sealed partial class MainWindow
 
     bool SnapEdges(int edge, ref ResizeRect rect)
     {
-        if (!LocalOptions.Current.SnapGrid || LocalOptions.Current.SizeLocked ||
+        if (!ShowingItems || CurrentView.IsFree || !LocalOptions.Current.SnapGrid || LocalOptions.Current.SizeLocked ||
             AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Restored } ||
             GridViewBackground.XamlRoot == null || GridViewBackground.ActualWidth <= 0) { ResetSnap(); return false; }
         bool listMode = CurrentView.IsList;

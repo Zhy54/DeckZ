@@ -4,9 +4,19 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.2/DeckZ-1.0.2.2-x64.zip) · [Release notes](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.2) · [Version history](changelog/README.md)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [Release notes](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [Version history](changelog/README.md)
 
-DeckZ is a Windows launcher for apps, files, folders, and websites. Organise shortcuts in colour-coded tabs and groups, or find them with search. Use an icon grid or an adaptive multi-column list.
+DeckZ is a Windows launcher for apps, files, folders, and websites. Organise shortcuts in colour-coded tabs and groups, or find them with search. Use an icon grid, an adaptive multi-column list or free placement.
+
+We recommend pairing DeckZ with [Window Shelf 1.1.3](https://github.com/Zhy54/window-shelf) so a left-click on the shelf’s Start button opens Home and a right-click opens the enabled Win+X tab.
+
+Run as a standard user. Keep both `.flag` files and the `app` folder next to the outer `DeckZ.exe`. Select that launcher under **Settings → Desktop** in Window Shelf and choose each button action separately.
+
+## Tabs, Home and free placement
+
+- Right-click a tab to close it without losing its contents. Use Directory to jump to a tab or reopen it. Restore a hidden Directory in Settings. Deleting a regular tab requires confirmation.
+- Choose **Set as home** on a regular tab. Home defaults to the first visible regular tab, then Directory or the recovery controls. Pick a built-in badge or import an image. Hiding the badge preserves your choice.
+- Select **Free placement** and drag icons or groups into empty space. Positions survive view changes. Right-click the background to repack this tab. Switch to grid or list to group items by dragging.
 
 ## Get started
 

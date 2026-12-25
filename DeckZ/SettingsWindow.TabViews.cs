@@ -117,12 +117,13 @@ public sealed partial class SettingsWindow
         TabViewFont.Header = TabViewText("Font");
         TabViewFontSize.Header = TabViewText("FontSize");
         TabViewIconSize.Header = TabViewText("IconSize");
+        FreeHint.Text = TabViewText("FreeHint");
         TabViewSaveError.Text = LocalizationManager.GetString("Editor_SaveError");
 
         readingTabView = true;
         try
         {
-            TabViewMode.ItemsSource = new[] { TabViewText("Grid"), TabViewText("List") };
+            TabViewMode.ItemsSource = new[] { TabViewText("Grid"), TabViewText("List"), TabViewText("Free") };
             TabViewAlign.ItemsSource = new[] { "Left", "Center", "Right", "Fill" }.Select(TabViewText).ToArray();
             if (TabViewFont.Items.Count == 0)
             {
@@ -143,6 +144,7 @@ public sealed partial class SettingsWindow
 
     private void RefreshTabViewChoices()
     {
+        RefreshRecovery();
         var launcher = App.MainWindow;
         bool globalSelected = TabViewTarget.SelectedIndex >= 0 && TabForViewSettings == null;
         var selected = globalSelected ? null : TabForViewSettings ?? launcher.CurrentPage;
@@ -179,7 +181,8 @@ public sealed partial class SettingsWindow
             TabViewsHeading.Text = SectionText(perTab ? "TabViews" : "GlobalView");
             TabViewMode.IsEnabled = TabViewAlign.IsEnabled = TabViewFont.IsEnabled =
                 TabViewWidth.IsEnabled = TabViewFontSize.IsEnabled = TabViewIconSize.IsEnabled = enabled;
-            TabViewMode.SelectedIndex = view.IsList ? 1 : 0;
+            TabViewMode.SelectedIndex = view.IsFree ? 2 : view.IsList ? 1 : 0;
+            FreeHint.Visibility = view.IsFree ? Visibility.Visible : Visibility.Collapsed;
             TabViewAlign.SelectedIndex = Array.IndexOf(tabViewAlignments, view.ListAlignment);
             TabViewWidth.Value = view.ListColumnWidth;
             TabViewFontSize.Value = view.ListFontSize;
@@ -205,13 +208,14 @@ public sealed partial class SettingsWindow
         {
             var view = new TabViewOptions
             {
-                Mode = TabViewMode.SelectedIndex == 1 ? "list" : "grid",
+                Mode = TabViewMode.SelectedIndex switch { 2 => "free", 1 => "list", _ => "grid" },
                 ListAlignment = tabViewAlignments[TabViewAlign.SelectedIndex],
                 ListFontFamily = TabViewFont.SelectedIndex == 0 ? "" : (string)TabViewFont.SelectedItem,
                 ListColumnWidth = TabViewWidth.Value,
                 ListFontSize = TabViewFontSize.Value,
                 ListIconSize = TabViewIconSize.Value
             };
+            FreeHint.Visibility = view.IsFree ? Visibility.Visible : Visibility.Collapsed;
             if (perTab && tab != null) App.MainWindow.SetTabView(tab, view);
             else App.MainWindow.SetGlobalView(view);
             BuildPageLaunchOptions(perTab ? tab : null);

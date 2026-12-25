@@ -631,6 +631,10 @@ System.Diagnostics.Debug.WriteLine($"  Saved group {globalFilename}: {gridViewTi
      System.Diagnostics.Debug.WriteLine("DEBUG SaveTabsWithItemList START");
         var tabsData = new TabsData
   {
+            HomeTabId = DeckZ.App.MainWindow.HomeId,
+            DirectoryBadgeHidden = DeckZ.App.MainWindow.DirectoryBadgeHidden,
+            DirectoryHidden = !DeckZ.App.MainWindow.DirectoryVisible,
+            DirectorySelected = DeckZ.App.MainWindow.DirectorySelected,
             SelectedTabIndex = selectedTabIndex,
             SelectedTabId = selectedTabIndex >= 0 && selectedTabIndex < tabs.Count
                 ? DeckZ.MainWindow.PageId(tabs[selectedTabIndex]) : null,
@@ -647,12 +651,14 @@ System.Diagnostics.Debug.WriteLine($"  Saved group {globalFilename}: {gridViewTi
   var tabData = new TabData
   {
  Id = DeckZ.MainWindow.PageId(tab),
-      Hidden = !DeckZ.App.MainWindow.Pages.Contains(tab),
+      Badge = DeckZ.App.MainWindow.BadgeFor(tab),
+      Hidden = DeckZ.App.MainWindow.IsPageHidden(tab),
       Removed = DeckZ.App.MainWindow.GetRemovedItemData(tab, allItems),
       Name = tab.Header?.ToString() ?? $"Tab {tabIndex + 1}",
 Locked = DeckZ.MainWindow.Locked(tab),
 HideAfterLaunch = DeckZ.MainWindow.PageLaunchBehavior(tab),
       View = DeckZ.MainWindow.SavedView(tab),
+      Positions = DeckZ.MainWindow.SaveBoard(tab),
 IsSelected = tabIndex == selectedTabIndex
    };
 
@@ -824,6 +830,10 @@ string cleanIndexStr = indexStr.TrimEnd('/');
       gridViewTile.CustomImagePath = gridViewTileJson.customImagePath;
           gridViewTile.ImageSource = image;
      }
+     else if (gridViewTile.PresetId != null)
+     {
+         WinXCommands.UseDefaultImage(gridViewTile);
+     }
       // Manually retrieve the icon depending on if its a website, folder, or file
     else if (gridViewTileJson.executingPath.StartsWith("https://") || gridViewTileJson.executingPath.StartsWith("http://"))
      {
@@ -852,7 +862,10 @@ string cleanIndexStr = indexStr.TrimEnd('/');
        }
   // Not a website, not part of a linked folder, and path doesn't exist
        ErrorPaths.Add(gridViewTileJson.executingPath);
- return null;
+       // A temporarily missing external target must not erase the shortcut and
+       // its saved position when another page is closed or the app exits.
+       WinXCommands.UseDefaultImage(gridViewTile);
+       return gridViewTile;
             }
 
   return gridViewTile;

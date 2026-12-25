@@ -23,12 +23,13 @@ public sealed record TabViewOptions
     [JsonPropertyName("listIconSize")]
     public double ListIconSize { get; init; } = 20;
 
+    internal bool IsFree => Mode == "free";
     internal bool IsList => Mode == "list";
     internal static TabViewOptions Default { get; } = new();
 
     internal TabViewOptions Normalize() => this with
     {
-        Mode = IsList ? "list" : "grid",
+        Mode = IsFree ? "free" : IsList ? "list" : "grid",
         ListAlignment = ListAlignment is "center" or "right" or "fill" ? ListAlignment : "left",
         ListColumnWidth = Valid(ListColumnWidth, 140, 1200, 280),
         ListFontSize = Valid(ListFontSize, 10, 32, 12),

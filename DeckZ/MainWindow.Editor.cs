@@ -41,16 +41,18 @@ public sealed partial class MainWindow
                 menu.Items.Add(item);
             }
             Entry(LocalizationManager.GetString("Editor_Mode")+"     Ctrl+Shift+E",()=>OpenBatch());
+            if (CurrentView.IsFree) Entry(ViewText("Repack"), RepackBoard, CanMoveItems);
             if (undoMove!=null) Entry(LocalizationManager.GetString("Editor_UndoMove"),UndoTransfer,!Editing);
             menu.Items.Add(new MenuFlyoutSeparator());
-            Entry(AddFileBtn.Content.ToString(),()=>AddFileBtn_Click(null,null),!Editing);
-            Entry(AddFolderBtn.Content.ToString(),()=>AddFolderBtn_Click(null,null),!Editing);
-            Entry(AddWebsiteBtn.Content.ToString(),()=>AddWebsiteBtn_Click(null,null),!Editing);
+            Entry(AddFileBtn.Content.ToString(),()=>AddFileBtn_Click(null,null),ShowingItems && !Editing);
+            Entry(AddFolderBtn.Content.ToString(),()=>AddFolderBtn_Click(null,null),ShowingItems && !Editing);
+            Entry(AddWebsiteBtn.Content.ToString(),()=>AddWebsiteBtn_Click(null,null),ShowingItems && !Editing);
             Entry(LocalizationManager.GetString("Editor_Settings"),()=>SettingsButton_Click(null,null));
             menu.ShowAt(GridViewBackground,e.GetPosition(GridViewBackground));
         };
         LayoutButton.Click += (_,_) => SetTabLayout(!MultiRow);
         InitializePaging();
+        InitializeBoard();
         AddRowTab.Click += (_,_) => MainTabView_AddTabButtonClick(MainTabView,null);
         TabRows.PointerWheelChanged += ScrollTabsWithWheel;
         RowViewport.SizeChanged += (_,_) => QueueRows(resizeOnly: true);
@@ -66,7 +68,7 @@ public sealed partial class MainWindow
         }
         weekly.Tick+=(_,_)=>Check();
         weekly.Start();
-        if(Pages.Any(t=>Members(t).Count!=0)) Check();
+        if(pageOrder.Any(t=>Members(t).Count!=0)) Check();
     }
 
     internal async void Notice(string title,string text)
@@ -84,16 +86,17 @@ public sealed partial class MainWindow
 
     void Guard()
     {
-        bool allow=!Editing;
+        bool allow=ShowingItems && !Editing;
         AddFileBtn.IsEnabled=AddFolderBtn.IsEnabled=AddWebsiteBtn.IsEnabled=allow;
         ApplyTabLock();
         UpdateTabLayout();
-        foreach(var tab in Pages) tab.IsClosable=allow && !Locked(tab);
+        foreach(var tab in Pages) tab.IsClosable = false;
     }
 
     internal void OpenBatch(GridViewTile tile=null,DraftSeed seed=null)
     {
         if(UserSettingsClass.RestartPending){ Notice(LocalizationManager.GetString("Editor_Restart"),LocalizationManager.GetString("Editor_Restored"));return; }
+        if(!ShowingItems) return;
         if(singleEditor!=null){singleEditor.Activate();return;}
         if(LoadingDialog.Visibility==Visibility.Visible)return;
         if(batch==null)

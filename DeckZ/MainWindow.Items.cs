@@ -107,6 +107,7 @@ gridViewTile.Drop += GridViewTile_Drop;
                 @event.CollectionChange == Windows.Foundation.Collections.CollectionChange.ItemChanged)
             {
                 var item = sender[(int)@event.Index];
+                if (item is UserControl control) BindFreeDrag(control);
                 LimitTile(item);
                 RefreshItem(item);
             }

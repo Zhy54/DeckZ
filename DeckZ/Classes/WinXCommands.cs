@@ -78,8 +78,16 @@ internal static class WinXCommands
         new("Update", "ms-settings:windowsupdate"),
     ];
 
+    internal static BitmapImage Artwork(string id)
+    {
+        // Persisted preset names are data, never arbitrary relative paths.
+        var path = id == "WinX" || Array.Exists(Presets, command => command.Id == id)
+            ? "WinX/" + id : "icon";
+        return new BitmapImage(new Uri($"ms-appx:///Resources/{path}.png"));
+    }
+
     internal static void UseDefaultImage(GridViewTile tile) =>
-        tile.ImageSource = new BitmapImage(new Uri("ms-appx:///Resources/icon.png"));
+        tile.ImageSource = Artwork(tile.PresetId);
 
     internal static bool TryInvoke(string action)
     {

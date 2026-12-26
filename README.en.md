@@ -8,6 +8,10 @@
 
 DeckZ is a Windows launcher for apps, files, folders, and websites. Organise shortcuts in colour-coded tabs and groups, or find them with search. Use an icon grid, an adaptive multi-column list or free placement.
 
+![DeckZ Home with a search box, colour-coded tabs and a grid of apps, files, folders and websites](docs/images/home-en-US.png)
+
+This sample Home tab keeps the Projects folder, a weekly plan and GitHub alongside the apps you use every day.
+
 We recommend pairing DeckZ with [Window Shelf 1.1.3](https://github.com/Zhy54/window-shelf) so a left-click on the shelf’s Start button opens Home and a right-click opens the enabled Win+X tab.
 
 Run as a standard user. Keep both `.flag` files and the `app` folder next to the outer `DeckZ.exe`. Select that launcher under **Settings → Desktop** in Window Shelf and choose each button action separately.
@@ -30,6 +34,8 @@ Extract the entire Windows x64 ZIP and run the outer `DeckZ.exe`. Keep the adjac
 - **Batch editing** — Press **Ctrl+Shift+E** or open the editor from Settings. Filter entries and edit icons, paths, arguments, and descriptions. **Ctrl+S** saves all drafts, including filtered items.
 
 ## Windows shortcuts
+
+![The Win+X tab shows Windows tools including Task Manager, Terminal and Device Manager in three columns](docs/images/winx-en-US.png)
 
 Enable the **Win+X** tab in Settings for built-in links to Task Scheduler, Device Manager, Disk Management, Terminal, and other Windows tools. The tab can be reordered, edited, or hidden, and **Alt+X** can open it when enabled. Recover removed entries in Settings. Resetting the preset list restores its default order and keeps entries you added at the end.
 

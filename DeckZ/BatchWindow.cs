@@ -10,7 +10,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.System;
 using DeckZ.Classes;
 using DeckZ.Controls.GridViewItems;
-using Tab = Microsoft.UI.Xaml.Controls.TabViewItem;
+using Tab = DeckZ.ManagedPage;
 using static DeckZ.EditorUi;
 
 namespace DeckZ;
@@ -32,22 +32,25 @@ internal static class EditorUi
 
 internal sealed partial class BatchWindow : WinUIEx.WindowEx
 {
-    record Draft(Tab Page,GridViewTileGroup Group,DraftSeed Data, bool? HideAfterLaunch);
+    record Draft(Tab Page,GroupInfo Group,DraftSeed Data, bool? HideAfterLaunch);
     class Row
     {
-        internal GridViewTile Tile;
+        internal BatchItem Tile;
         internal Draft Saved,Value;
         internal StackPanel Panel=Line(6);
         internal TextBox[] Fields=new TextBox[4];
         internal TextBlock Mark=Label("");
         internal ComboBox TabBox,GroupBox;
-        internal GridViewTileGroup[] Groups;
+        internal GroupInfo[] Groups;
         internal Image Icon=new(){Width=28,Height=28};
+        internal BitmapImage PreviewIcon;
+        internal BitmapImage Picture => Value.Data.Image ?? PreviewIcon;
         internal bool Dirty=>Saved!=Value;
         internal int Revision;
     }
     record Edit(Row Row,Draft Before,Draft After,int Field);
-    readonly MainWindow owner;
+    readonly ManagementClient owner;
+    readonly BatchData snapshot;
     readonly Tab[] tabs;
     readonly List<Row> rows=new();
     readonly Stack<Edit[]> undo=new(),redo=new();
@@ -64,13 +67,13 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
     readonly ComboBox icons=Choice(new[]{LocalizationManager.GetString("Editor_Icons"),LocalizationManager.GetString("Editor_DefaultIcon"),LocalizationManager.GetString("Editor_CustomIcon")},0,Defaults[IconColumn]);
     readonly TextBox groupSearch=new(){PlaceholderText=LocalizationManager.GetString("Editor_Group"),Width=140};
     Button tabButton;
-    bool syncing,backed,closing,exit,prompt,merge;
+    bool syncing,closing,exit,prompt,merge;
     Row current;
     internal bool Dirty=>rows.Any(r=>r.Dirty);
 
-    internal BatchWindow(MainWindow main)
+    internal BatchWindow(ManagementClient main, BatchData snapshot)
     {
-        owner=main; tabs=owner.Pages;
+        owner=main; this.snapshot=snapshot; tabs=owner.Pages;
         selected.Add(owner.CurrentPage);
         Title="DeckZ   /   " + LocalizationManager.GetString("Editor_Batch") + (ProfileLocation.Current.IsTest ? " [TEST]" : "");
         Width=1450; Height=780; MinWidth=890; MinHeight=480;
@@ -93,7 +96,8 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         void RefreshViewSettings() => viewSettings.Visibility =
             ProfileStore.Options.PerTabSettingsEnabled ? Visibility.Visible : Visibility.Collapsed;
         RefreshViewSettings();
-        Activated += (_, _) => RefreshViewSettings();
+        void RefreshOnActivation(object sender, WindowActivatedEventArgs e) => RefreshViewSettings();
+        Activated += RefreshOnActivation;
         tools.Children.Add(viewSettings);
         var middle=new Grid{ColumnSpacing=16};
         middle.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
@@ -174,10 +178,8 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         all.Style=Application.Current.Resources["AccentButtonStyle"] as Style;
         footer.Children.Add(all);
         footer.Children.Add(Btn(LocalizationManager.GetString("Editor_Close"),()=>Close()));
-        foreach(var tab in tabs)
-            foreach(var item in MainWindow.Members(tab))
-                if(item is GridViewTile tile) Add(tile,tab,null);
-                else if(item is GridViewTileGroup group) foreach(var child in group.Items)Add(child,tab,group);
+        foreach (var item in snapshot.Items)
+            Add(item, tabs.Single(t => t.Id == item.Page), snapshot.Groups.SingleOrDefault(g => g.Id == item.Group));
         InitWidths();
         search.TextChanged+=(_,_)=>Filter();
         groupSearch.TextChanged+=(_,_)=>Filter();
@@ -192,14 +194,26 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         Key(VirtualKey.S,()=>Save(true));Key(VirtualKey.Enter,()=>Save(false));
         Key(VirtualKey.F,()=>search.Focus(FocusState.Keyboard));
         Key(VirtualKey.Z,()=>History(false));Key(VirtualKey.Y,()=>History(true));
-        AppWindow.Closing+=(_,e)=>{if(Dirty&&!closing){e.Cancel=true;Ask();}};
+        var appWindow = AppWindow;
+        void ClosingBatch(Microsoft.UI.Windowing.AppWindow sender, Microsoft.UI.Windowing.AppWindowClosingEventArgs e)
+        {
+            if (Dirty && !closing) { e.Cancel = true; Ask(); }
+        }
+        void ReleaseEvents(object sender, WindowEventArgs args)
+        {
+            Activated -= RefreshOnActivation;
+            appWindow.Closing -= ClosingBatch;
+            Closed -= ReleaseEvents;
+        }
+        appWindow.Closing += ClosingBatch;
+        Closed += ReleaseEvents;
     }
     static string[] Texts(DraftSeed d)=>new[]{d.Name,d.Link,d.Args,d.Note};
     static DraftSeed Set(DraftSeed d,int col,string text)=>col switch{
         0=>d with{Name=text},1=>d with{Link=text},2=>d with{Args=text},_=>d with{Note=text}};
     void FitToOwnerDisplay()
     {
-        var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(owner.AppWindow.Id,
+        var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(new Microsoft.UI.WindowId { Value = owner.State.WindowId },
             Microsoft.UI.Windowing.DisplayAreaFallback.Nearest);
         if (area == null) return;
         var work = area.WorkArea;
@@ -213,10 +227,9 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
             work.X + (work.Width - width) / 2, work.Y + (work.Height - height) / 2, width, height));
     }
 
-    void Add(GridViewTile tile,Tab tab,GridViewTileGroup group)
+    void Add(BatchItem tile,Tab tab,GroupInfo group)
     {
-        var data=new DraftSeed(tile.DisplayText??"",string.IsNullOrWhiteSpace(tile.Link)?tile.ExecutingPath:tile.Link,
-            tile.ExecutingArguments??"",tile.Description??"",tile.CustomImagePath??"",tile.ImageSource);
+        var data = Seed(tile.Data);
         var row=new Row{Tile=tile,Saved=new(tab,group,data,tile.HideAfterLaunch)};
         row.Value=row.Saved; rows.Add(row);
         var panel=row.Panel; body.Children.Add(panel);
@@ -224,6 +237,23 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         var iconLine=new Grid{ColumnSpacing=4,Width=Defaults[IconColumn]};
         foreach(int w in new[]{28,52,52})iconLine.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(w)});
         iconLine.Children.Add(row.Icon);
+        if (data.Image == null)
+            row.Icon.Loaded += async (_, _) =>
+            {
+                if (row.PreviewIcon != null) return;
+                try
+                {
+                    var path = tile.ExecutingPath;
+                    var image = tile.PresetId != null ? WinXCommands.Artwork(tile.PresetId) :
+                        path.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? IconHelpers.GetWebsiteIcon(path) :
+                        Directory.Exists(path) ? await IconHelpers.GetFolderIcon(path) : await IconHelpers.GetFileIcon(path);
+                    if (!row.Icon.IsLoaded) return;
+                    row.PreviewIcon = image;
+                    row.Icon.Source = row.Picture;
+                    if (current == row) preview.Source = row.Picture;
+                }
+                catch (Exception error) { System.Diagnostics.Debug.WriteLine(error); }
+            };
         void IconAction(string key,Action action)
         {
             var button=Btn(LocalizationManager.GetString(key),action);
@@ -240,17 +270,25 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
             int col=i;
             var b=row.Fields[i]=new TextBox{Width=Defaults[i+2],IsEnabled=i!=2 || (!Directory.Exists(tile.ExecutingPath) &&
                 !tile.ExecutingPath.StartsWith("http",StringComparison.OrdinalIgnoreCase))};
+            if (i == 0)
+            {
+                b.AcceptsReturn = true;
+                b.TextWrapping = TextWrapping.Wrap;
+                b.MaxHeight = 82;
+                ToolTipService.SetToolTip(b, LocalizationManager.GetString("BatchBreakHint"));
+            }
             b.GotFocus+=(_,_)=>{Select(row);lastColumn=col;merge=false;};
             b.TextChanged+=(_,_)=>{
                 if(syncing)return;
                 Change(row,row.Value with{Data=Set(row.Value.Data,col,b.Text)},col);
             };
-            b.KeyDown+=(_,e)=>{
+            b.PreviewKeyDown+=(_,e)=>{
                 if(e.Key==VirtualKey.Escape){b.Text=Texts(row.Saved.Data)[col];e.Handled=true;return;}
                 if(e.Key!=VirtualKey.Enter)return;
                 if((Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)&Windows.UI.Core.CoreVirtualKeyStates.Down)!=0)
                 {e.Handled=true;Save(false);return;}
                 bool shift=(Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)&Windows.UI.Core.CoreVirtualKeyStates.Down)!=0;
+                if (col == 0 && shift) return;
                 var visible=VisibleRows().Where(x=>x.Fields[col].IsEnabled).ToList();
                 int at=visible.IndexOf(row)+(shift?-1:1);
                 if(at>=0&&at<visible.Count)visible[at].Fields[col].Focus(FocusState.Keyboard);
@@ -258,12 +296,12 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
             };
         }
         row.GroupBox=new ComboBox{Width=140};
-        row.TabBox.IsEnabled = row.GroupBox.IsEnabled = !MainWindow.Locked(tab);
-        if (!MainWindow.Locked(tab) && tabs.Any(MainWindow.Locked))
+        row.TabBox.IsEnabled = row.GroupBox.IsEnabled = !tab.Info.Locked;
+        if (!tab.Info.Locked && tabs.Any(t => t.Info.Locked))
         {
             row.TabBox.ItemsSource = null;
             foreach (var target in tabs)
-                row.TabBox.Items.Add(new ComboBoxItem { Content = target.Header.ToString(), IsEnabled = !MainWindow.Locked(target) });
+                row.TabBox.Items.Add(new ComboBoxItem { Content = target.Header.ToString(), IsEnabled = !target.Info.Locked });
             row.TabBox.SelectedIndex = Array.IndexOf(tabs,tab);
         }
         BuildBand(panel,row.Mark,new FrameworkElement[]{row.TabBox,iconLine,row.Fields[0],row.Fields[1],row.Fields[2],row.Fields[3],row.GroupBox},false);
@@ -282,12 +320,12 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         syncing=true;
         try{
             r.TabBox.SelectedIndex=Array.IndexOf(tabs,r.Value.Page);
-            r.Groups=MainWindow.Members(r.Value.Page).OfType<GridViewTileGroup>().Prepend(null).ToArray();
+            r.Groups=snapshot.Groups.Where(g => g.Page == r.Value.Page.Id).Prepend(null).ToArray();
             r.GroupBox.ItemsSource=r.Groups.Select(g=>g?.DisplayText??LocalizationManager.GetString("Editor_Ungrouped")).ToArray();
             r.GroupBox.SelectedIndex=Array.IndexOf(r.Groups,r.Value.Group);
             var fields=Texts(r.Value.Data);
             for(int i=0;i<4;i++)if(r.Fields[i].Text!=fields[i])r.Fields[i].Text=fields[i];
-            r.Icon.Source=r.Value.Data.Image;
+            r.Icon.Source=r.Picture;
         }finally{syncing=false;}
     }
     void Select(Row row)
@@ -302,7 +340,7 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         itemLaunchBehavior.IsEnabled = row != null;
         itemLaunchBehavior.SelectedIndex = row?.Value.HideAfterLaunch switch { true => 1, false => 2, _ => 0 };
         readingLaunchBehavior = false;
-        preview.Source=row?.Value.Data.Image;
+        preview.Source=row?.Picture;
         detail.Text=row==null?LocalizationManager.GetString("Editor_Select"):row.Value.Data.Name+"\n"+(string.IsNullOrEmpty(row.Value.Data.Path)?LocalizationManager.GetString("Editor_DefaultIcon"):LocalizationManager.GetString("Editor_CustomIcon"));
         Count();
     }
@@ -320,11 +358,13 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         {
             var d=r.Value; var strings=Texts(d.Data);
             bool Has(string a,string b)=>(a??"").Contains(b,StringComparison.OrdinalIgnoreCase);
-            bool show=selected.Contains(d.Page)&&(changed.IsChecked!=true||r.Dirty)&&(recent.IsChecked!=true||owner.Recent.Contains(r.Tile))
+            bool show=selected.Contains(d.Page)&&(changed.IsChecked!=true||r.Dirty)&&(recent.IsChecked!=true||r.Tile.Recent)
                 &&(icons.SelectedIndex==0||(icons.SelectedIndex==1)==string.IsNullOrEmpty(d.Data.Path))
-                && Has(d.Group?.DisplayText,groupSearch.Text)
-                &&strings.Append(d.Page.Header.ToString()).Append(d.Group?.DisplayText).Any(s=>Has(s,search.Text))
-                &&Enumerable.Range(0,4).All(i=>Has(strings[i],filters[i].Text));
+                && ItemCaption.Matches(d.Group?.DisplayText,groupSearch.Text)
+                && (ItemCaption.Matches(d.Data.Name,search.Text) || ItemCaption.Matches(d.Group?.DisplayText,search.Text)
+                    || strings.Skip(1).Append(d.Page.Header.ToString()).Any(s=>Has(s,search.Text)))
+                && ItemCaption.Matches(d.Data.Name,filters[0].Text)
+                && Enumerable.Range(1,3).All(i=>Has(strings[i],filters[i].Text));
             r.Panel.Visibility=show?Visibility.Visible:Visibility.Collapsed;
         }
         Select(current?.Panel.Visibility==Visibility.Visible?current:VisibleRows().FirstOrDefault());
@@ -357,9 +397,19 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         }));
         fly.ShowAt(tabButton);
     }
-    internal void Locate(GridViewTile tile,DraftSeed seed)
+    static DraftSeed Seed(ItemFields data)
     {
-        var row=rows.FirstOrDefault(r=>r.Tile==tile);
+        BitmapImage picture = null;
+        if (!string.IsNullOrEmpty(data.Path) && File.Exists(data.Path)) picture = new BitmapImage(new Uri(data.Path));
+        return new DraftSeed(data.Name, data.Link, data.Args, data.Note, data.Path, picture);
+    }
+
+    internal void LocateKey(int key, ItemFields fields)
+    {
+        var row=rows.FirstOrDefault(r=>r.Tile.Key==key);
+        var seed = fields == null ? null : Seed(fields);
+        if (row != null && seed?.Path == row.Value.Data.Path && seed != null)
+            seed = seed with { Image = row.Value.Data.Image };
         if(row==null)return;
         if(seed!=null)Change(row,row.Value with{Data=seed with{Args=row.Fields[2].IsEnabled?seed.Args:row.Value.Data.Args}});
         if(row.Panel.Visibility!=Visibility.Visible)ClearFilters();
@@ -413,7 +463,7 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
         if(d.ShowDialog()!=System.Windows.Forms.DialogResult.OK)return;
         try{
             row.Revision++;
-            string file=ProfileStore.KeepIcon(d.FileName);
+            string file=owner.Call(new("icon", Text:d.FileName)).Id;
             Change(row,row.Value with{Data=row.Value.Data with{Path=file,Image=new BitmapImage(new Uri(file))}});
         }catch(Exception ex){warning.Text=ex.Message;}
     }
@@ -427,60 +477,30 @@ internal sealed partial class BatchWindow : WinUIEx.WindowEx
             if(version==row.Revision&&img!=null)Change(row,row.Value with{Data=row.Value.Data with{Path="",Image=img}});
         }catch(Exception ex){warning.Text=ex.Message;}
     }
-    static void Assign(GridViewTile t,DraftSeed d)
-    {
-        t.DisplayText=d.Name;t.Link=d.Link;t.Description=d.Note;t.ExecutingArguments=d.Args;
-        t.CustomImagePath=d.Path;t.ImageSource=d.Image;
-    }
     bool Save(bool all)
     {
         var pending=rows.Where(r=>r.Dirty&&(all||r==current)).ToArray();
         if(pending.Length==0)return true;
         try{
-            if(!backed){owner.SaveAllTabs(true);ProfileStore.Backup("BeforeEdit");backed=true;}
-            var pages=tabs.ToDictionary(t=>t,t=>MainWindow.Members(t).ToList());
-            var groups=pages.Values.SelectMany(x=>x).OfType<GridViewTileGroup>().Distinct().ToDictionary(g=>g,g=>g.Items.ToList());
-            int removalCount = owner.WinXRemovalCount;
-            var copies = new Dictionary<Row, GridViewTile>();
-            var paths=pending.ToDictionary(r=>r,r=>r.Tile.ExecutingPath);
-            var originals=pending.ToDictionary(r=>r,r=>r.Saved.Data with{Link=r.Tile.Link});
-            try{
-                foreach(var r in pending)
+            var edits = pending.Select(row => {
+                var draft = row.Value;
+                var data = draft.Data;
+                return new BatchChange(row.Tile.Key, draft.Page.Id, draft.Group?.Id,
+                    new(data.Name, data.Link, data.Args, data.Note, data.Path), draft.HideAfterLaunch);
+            }).ToArray();
+            owner.Call(new("save", Changes:edits));
+            foreach (var row in pending)
+            {
+                var data = row.Value.Data;
+                var before = row.Saved;
+                row.Tile = row.Tile with
                 {
-                    var v=r.Value;var old=r.Saved;
-                    if(v.Data.Link!=old.Data.Link && !string.IsNullOrWhiteSpace(v.Data.Link))
-                        r.Tile.ExecutingPath=v.Data.Link.Trim();
-                    Assign(r.Tile,v.Data with{Link=v.Data.Link==old.Data.Link?originals[r].Link:v.Data.Link});
-                    r.Tile.HideAfterLaunch = v.HideAfterLaunch;
-                    if(old.Page==v.Page&&old.Group==v.Group)continue;
-                    var destination = r.Tile;
-                    if (MainWindow.IsWinXPage(old.Page) && old.Page != v.Page && r.Tile.PresetId != null)
-                    {
-                        owner.NoteBatchWinXTransfer(old.Page, r.Tile, old.Group);
-                        destination = MainWindow.CopyWinXPreset(r.Tile);
-                        copies.Add(r, destination);
-                    }
-                    if(old.Group!=null){old.Group.Items.Remove(r.Tile);r.Tile.UnassociateGroup();}
-                    else MainWindow.Members(old.Page).Remove(r.Tile);
-                    if(v.Group!=null){v.Group.Items.Add(destination);destination.AssociateGroup(v.Group);}
-                    else MainWindow.Members(v.Page).Add(destination);
-                }
-                foreach(var group in groups.Keys)group.UpdatePreview();
-                owner.RefreshBatch();
-                owner.SaveAllTabs(true);
-            }catch{
-                owner.RollBackWinXTransfers(removalCount);
-                foreach(var entry in pages)entry.Key.Tag=entry.Value;
-                foreach(var r in pending){r.Tile.ExecutingPath=paths[r];Assign(r.Tile,originals[r]); r.Tile.HideAfterLaunch = r.Saved.HideAfterLaunch;r.Tile.UnassociateGroup();}
-                foreach(var (g,items) in groups){
-                    g.Items.Clear();
-                    foreach(var t in items){g.Items.Add(t);t.AssociateGroup(g);}
-                    g.UpdatePreview();
-                }
-                owner.RefreshBatch();throw;
+                    ExecutingPath = data.Link != before.Data.Link && !string.IsNullOrWhiteSpace(data.Link)
+                        ? data.Link.Trim() : row.Tile.ExecutingPath,
+                    PresetId = before.Page.Info.IsWinX && before.Page != row.Value.Page ? null : row.Tile.PresetId
+                };
+                row.Saved = row.Value;
             }
-            foreach (var (row, copy) in copies) row.Tile = copy;
-            foreach(var r in pending)r.Saved=r.Value;
             merge=false;Filter();warning.Text=LocalizationManager.GetString("Editor_Saved",pending.Length);
             return true;
         }catch(Exception ex){warning.Text=LocalizationManager.GetString("Editor_SaveError")+ex.Message;return false;}

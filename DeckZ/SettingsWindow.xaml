@@ -8,21 +8,8 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:wct="using:CommunityToolkit.WinUI.Controls"
     xmlns:winex="using:WinUIEx"
-    Title="DeckZ Settings"
-    Width="876"
-    Height="640"
-    IsAlwaysOnTop="False"
-    IsMaximizable="False"
-    IsMinimizable="False"
-    MinWidth="630"
-    MinHeight="490"
-    IsResizable="True"
-    mc:Ignorable="d">
-
-    <Grid
-        x:Name="Container"
-        VerticalAlignment="Stretch"
-        Loaded="Container_Loaded">
+    Title="Settings-Deck" Width="1056" Height="770" MinWidth="500" MinHeight="400" mc:Ignorable="d">
+    <Grid x:Name="Container" Loaded="Container_Loaded" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
         <Grid.Resources>
             <Style x:Key="SettingsGroupCardStyle" TargetType="Border">
                 <Setter Property="Padding" Value="14" />
@@ -31,410 +18,404 @@
                 <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
             </Style>
+            <!-- These lists use two-state CheckBoxes. They keep native focus, keyboard and
+                 automation support, with one static tick in place of a player per row. -->
+            <ControlTemplate x:Key="SettingsCheck" TargetType="CheckBox">
+                <Grid Background="Transparent" ColumnDefinitions="Auto,*">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroup x:Name="CombinedStates">
+                            <VisualState x:Name="UncheckedNormal"/>
+                            <VisualState x:Name="UncheckedPointerOver">
+                                <VisualState.Setters>
+                                    <Setter Target="Well.Background" Value="{ThemeResource CheckBoxCheckBackgroundFillUncheckedPointerOver}"/>
+                                    <Setter Target="Well.BorderBrush" Value="{ThemeResource CheckBoxCheckBackgroundStrokeUncheckedPointerOver}"/>
+                                    <Setter Target="Caption.Foreground" Value="{ThemeResource CheckBoxForegroundUncheckedPointerOver}"/>
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="UncheckedPressed">
+                                <VisualState.Setters>
+                                    <Setter Target="Well.Background" Value="{ThemeResource CheckBoxCheckBackgroundFillUncheckedPressed}"/>
+                                    <Setter Target="Well.BorderBrush" Value="{ThemeResource CheckBoxCheckBackgroundStrokeUncheckedPressed}"/>
+                                    <Setter Target="Caption.Foreground" Value="{ThemeResource CheckBoxForegroundUncheckedPressed}"/>
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="UncheckedDisabled">
+                                <VisualState.Setters>
+                                    <Setter Target="Well.Background" Value="{ThemeResource CheckBoxCheckBackgroundFillUncheckedDisabled}"/>
+                                    <Setter Target="Well.BorderBrush" Value="{ThemeResource CheckBoxCheckBackgroundStrokeUncheckedDisabled}"/>
+                                    <Setter Target="Caption.Foreground" Value="{ThemeResource CheckBoxForegroundUncheckedDisabled}"/>
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="CheckedNormal">
+                                <VisualState.Setters>
+                                    <Setter Target="Well.Background" Value="{ThemeResource CheckBoxCheckBackgroundFillChecked}"/>
+                                    <Setter Target="Well.BorderBrush" Value="{ThemeResource CheckBoxCheckBackgroundStrokeChecked}"/>
+                                    <Setter Target="Caption.Foreground" Value="{ThemeResource CheckBoxForegroundChecked}"/>
+                                    <Setter Target="Tick.Opacity" Value="1"/>
+                                    <Setter Target="Tick.Foreground" Value="{ThemeResource CheckBoxCheckGlyphForegroundChecked}"/>
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="CheckedPointerOver">
+                                <VisualState.Setters>
+                                    <Setter Target="Well.Background" Value="{ThemeResource CheckBoxCheckBackgroundFillCheckedPointerOver}"/>
+                                    <Setter Target="Well.BorderBrush" Value="{ThemeResource CheckBoxCheckBackgroundStrokeCheckedPointerOver}"/>
+                                    <Setter Target="Caption.Foreground" Value="{ThemeResource CheckBoxForegroundCheckedPointerOver}"/>
+                                    <Setter Target="Tick.Opacity" Value="1"/>
+                                    <Setter Target="Tick.Foreground" Value="{ThemeResource CheckBoxCheckGlyphForegroundCheckedPointerOver}"/>
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="CheckedPressed">
+                                <VisualState.Setters>
+                                    <Setter Target="Well.Background" Value="{ThemeResource CheckBoxCheckBackgroundFillCheckedPressed}"/>
+                                    <Setter Target="Well.BorderBrush" Value="{ThemeResource CheckBoxCheckBackgroundStrokeCheckedPressed}"/>
+                                    <Setter Target="Caption.Foreground" Value="{ThemeResource CheckBoxForegroundCheckedPressed}"/>
+                                    <Setter Target="Tick.Opacity" Value="1"/>
+                                    <Setter Target="Tick.Foreground" Value="{ThemeResource CheckBoxCheckGlyphForegroundCheckedPressed}"/>
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="CheckedDisabled">
+                                <VisualState.Setters>
+                                    <Setter Target="Well.Background" Value="{ThemeResource CheckBoxCheckBackgroundFillCheckedDisabled}"/>
+                                    <Setter Target="Well.BorderBrush" Value="{ThemeResource CheckBoxCheckBackgroundStrokeCheckedDisabled}"/>
+                                    <Setter Target="Caption.Foreground" Value="{ThemeResource CheckBoxForegroundCheckedDisabled}"/>
+                                    <Setter Target="Tick.Opacity" Value="1"/>
+                                    <Setter Target="Tick.Foreground" Value="{ThemeResource CheckBoxCheckGlyphForegroundCheckedDisabled}"/>
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateManager.VisualStateGroups>
+                    <Border x:Name="Well" Width="20" Height="20" VerticalAlignment="Center" CornerRadius="{TemplateBinding CornerRadius}"
+                            BorderThickness="1" Background="{ThemeResource CheckBoxCheckBackgroundFillUnchecked}"
+                            BorderBrush="{ThemeResource CheckBoxCheckBackgroundStrokeUnchecked}">
+                        <FontIcon x:Name="Tick" FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE73E;" FontSize="12"
+                                  IsTextScaleFactorEnabled="False" Opacity="0" AutomationProperties.AccessibilityView="Raw"/>
+                    </Border>
+                    <ContentPresenter x:Name="Caption" Grid.Column="1" Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" Margin="{TemplateBinding Padding}"
+                                      Foreground="{TemplateBinding Foreground}" TextWrapping="Wrap"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}" AutomationProperties.AccessibilityView="Raw"/>
+                </Grid>
+            </ControlTemplate>
+            <DataTemplate x:Key="GeneralTemplate">
+                <ScrollViewer Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto" VerticalScrollMode="Enabled"
+                              HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                    <StackPanel MaxWidth="1024" HorizontalAlignment="Stretch">
+                        <TextBlock Style="{ThemeResource TitleTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6" Visibility="Collapsed" />
+                        <wct:SettingsCard x:Name="FullscreenSettingsCard" Margin="0,10,0,0" Description="Use DeckZ in fullscreen mode." Header="Enable fullscreen">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="FullscreenToggleSwitch" OffContent="No" OnContent="Yes"/>
+                        </wct:SettingsCard>
+                        <wct:SettingsCard x:Name="KeepInTaskbarSettingsCard" Margin="0,5,0,0" Description="Closing or hiding the window minimizes it to the Windows taskbar. To quit, choose Exit from the tray icon." Header="Keep DeckZ in the taskbar">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="KeepInTaskbarToggleSwitch" AutomationProperties.Name="Keep DeckZ in the taskbar" OffContent="No" OnContent="Yes"/>
+                        </wct:SettingsCard>
+                        <wct:SettingsCard x:Name="AlwaysOnTopSettingsCard" Margin="0,5,0,0" Description="Keep the main window above other windows while it is open." Header="Always on top">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="AlwaysOnTopToggleSwitch" AutomationProperties.Name="Always on top" OffContent="No" OnContent="Yes"/>
+                        </wct:SettingsCard>
+                        <wct:SettingsCard x:Name="StartupSettingsCard" Margin="0,5,0,0" Description="Launch DeckZ automatically when Windows starts." Header="Start with Windows">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="StartWithWindowsToggleSwitch" OffContent="No" OnContent="Yes"/>
+                        </wct:SettingsCard>
+                        <wct:SettingsCard x:Name="HotkeySettingsCard" Margin="0,5,0,0" Description="Configure shortcuts for DeckZ, Win+X and Windows Search." Header="Global Hotkey">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <Button x:Name="HotkeyButton" Content="Manage shortcuts" ToolTipService.ToolTip="Click to change hotkey"/>
+                        </wct:SettingsCard>
+                        <wct:SettingsCard x:Name="LanguageSettingsCard" Margin="0,5,0,0" Description="Select your preferred language. Requires restart to apply." Header="Language">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <ComboBox x:Name="LanguageComboBox" Width="150">
+                                <ComboBoxItem Content="English" Tag="en-US"/>
+                                <ComboBoxItem Content="한국어" Tag="ko-KR"/>
+                                <ComboBoxItem Content="日本語" Tag="ja-JP"/>
+                                <ComboBoxItem Content="简体中文" Tag="zh-CN"/>
+                            </ComboBox>
+                        </wct:SettingsCard>
+                        <wct:SettingsCard x:Name="KeepOpenOnLaunchSettingsCard" Margin="0,5,0,0" Description="Keep the DeckZ window open after starting an app or opening a file, folder, or website." Header="Keep window open after launching an item">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="KeepOpenOnLaunchToggleSwitch" AutomationProperties.Name="Keep window open after launching an item" OffContent="No" OnContent="Yes"/>
+                        </wct:SettingsCard>
+                    </StackPanel>
+                </ScrollViewer>
+            </DataTemplate>
+            <DataTemplate x:Key="TabViewsTemplate">
+                <ScrollViewer Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto" VerticalScrollMode="Enabled"
+                              HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                    <StackPanel MaxWidth="1024" HorizontalAlignment="Stretch">
+                        <TextBlock Style="{ThemeResource TitleTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6" Visibility="Collapsed" />
+                        <wct:SettingsCard x:Name="PerTabViewCard" Margin="0,5,0,0">
+                            <ToggleSwitch x:Name="PerTabViewSwitch"/>
+                        </wct:SettingsCard>
+                        <Border Margin="0,5,0,0" Padding="14" CornerRadius="6" BorderThickness="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                            <StackPanel Spacing="12">
+                                <TextBlock x:Name="ViewScopeHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <Grid x:Name="TabViewFields" ColumnSpacing="16" RowSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="TabViewTarget" HorizontalAlignment="Stretch" Visibility="Collapsed"/>
+                                    <ComboBox x:Name="TabViewMode" HorizontalAlignment="Stretch"/>
+                                    <NumberBox x:Name="TabViewWidth" HorizontalAlignment="Stretch" Minimum="140" Maximum="1200" SpinButtonPlacementMode="Inline"/>
+                                    <ComboBox x:Name="TabViewAlign" HorizontalAlignment="Stretch"/>
+                                    <ComboBox x:Name="TabViewFont" IsTextSearchEnabled="True" HorizontalAlignment="Stretch"/>
+                                    <NumberBox x:Name="TabViewFontSize" HorizontalAlignment="Stretch" Minimum="10" Maximum="32" SpinButtonPlacementMode="Inline"/>
+                                    <NumberBox x:Name="TabViewIconSize" HorizontalAlignment="Stretch" Minimum="12" Maximum="48" SpinButtonPlacementMode="Inline"/>
+                                    <ComboBox x:Name="IconLines" HorizontalAlignment="Stretch"/>
+                                    <ComboBox x:Name="GridAlignComboBox" HorizontalAlignment="Stretch"/>
+                                    <NumberBox x:Name="TileWidthBox" HorizontalAlignment="Stretch" Minimum="80" Maximum="300" SpinButtonPlacementMode="Inline"/>
+                                    <NumberBox x:Name="GapXBox" HorizontalAlignment="Stretch" Minimum="0" Maximum="96" SpinButtonPlacementMode="Inline"/>
+                                    <NumberBox x:Name="GapYBox" HorizontalAlignment="Stretch" Minimum="0" Maximum="96" SpinButtonPlacementMode="Inline"/>
+                                    <ContentControl x:Name="PageLaunchField" HorizontalContentAlignment="Stretch" Visibility="Collapsed"/>
+                                </Grid>
+                                <TextBlock x:Name="MultiLineHint" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Name="FreeHint" TextWrapping="Wrap" Visibility="Collapsed"/>
+                                <StackPanel x:Name="PageLaunchOptions" Spacing="8"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </DataTemplate>
+            <DataTemplate x:Key="TabBarTemplate">
+                <ScrollViewer Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto" VerticalScrollMode="Enabled"
+                              HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                    <StackPanel MaxWidth="1024" HorizontalAlignment="Stretch">
+                        <TextBlock Style="{ThemeResource TitleTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6" Visibility="Collapsed" />
+                        <wct:SettingsCard x:Name="TabLayoutCard" Margin="0,5,0,0">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="MultiRowTabs"/>
+                        </wct:SettingsCard>
+                        <Border Margin="0,5,0,0" Padding="14" CornerRadius="6" BorderThickness="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                            <StackPanel Spacing="10">
+                                <TextBlock x:Name="RecoveryTitle" FontWeight="SemiBold"/>
+                                <StackPanel x:Name="RecoveryRows" Spacing="6"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </DataTemplate>
+            <DataTemplate x:Key="LayoutTemplate">
+                <ScrollViewer Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto" VerticalScrollMode="Enabled"
+                              HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                    <StackPanel MaxWidth="1024" HorizontalAlignment="Stretch">
+                        <TextBlock Style="{ThemeResource TitleTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6" Visibility="Collapsed" />
+                        <wct:SettingsCard x:Name="AppearanceCard" Margin="0,5,0,0">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <Button x:Name="AppearanceAction"/>
+                        </wct:SettingsCard>
+                        <Border Margin="0,5,0,0" Style="{StaticResource SettingsGroupCardStyle}">
+                            <StackPanel Spacing="12">
+                                <TextBlock x:Name="AccountDisplayHeading" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <ContentControl x:Name="AccountDisplayCard" HorizontalContentAlignment="Stretch"/>
+                            </StackPanel>
+                        </Border>
+                        <wct:SettingsCard x:Name="WindowTitleSuffixCard" Margin="0,5,0,0">
+                            <TextBox x:Name="WindowTitleSuffixBox" Width="190" MaxLength="80"/>
+                        </wct:SettingsCard>
+                        <Border Margin="0,5,0,0" Style="{StaticResource SettingsGroupCardStyle}">
+                            <StackPanel Spacing="12">
+                                <TextBlock x:Name="LaunchOptionsHeading" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <ContentControl x:Name="LaunchOptionsCard" HorizontalContentAlignment="Stretch"/>
+                            </StackPanel>
+                        </Border>
+                        <wct:SettingsCard x:Name="SnapCard" Margin="0,5,0,0">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="SnapSwitch"/>
+                        </wct:SettingsCard>
+                        <StackPanel x:Name="SnapFields">
+                            <wct:SettingsCard x:Name="CaptureCard">
+                                <NumberBox x:Name="CaptureBox" Width="150" Minimum="5" Maximum="30" SpinButtonPlacementMode="Inline"/>
+                            </wct:SettingsCard>
+                            <wct:SettingsCard x:Name="ReleaseCard" Margin="0,5,0,0">
+                                <NumberBox x:Name="ReleaseBox" Width="150" Minimum="10" Maximum="45" SpinButtonPlacementMode="Inline"/>
+                            </wct:SettingsCard>
+                            <HyperlinkButton x:Name="ResetSnap" HorizontalAlignment="Right" Margin="0,4,0,8"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </DataTemplate>
+            <DataTemplate x:Key="EditingTemplate">
+                <ScrollViewer Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto" VerticalScrollMode="Enabled"
+                              HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                    <StackPanel MaxWidth="1024" HorizontalAlignment="Stretch">
+                        <TextBlock Style="{ThemeResource TitleTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6" Visibility="Collapsed" />
+                        <wct:SettingsCard x:Name="BatchCard" Margin="0,5,0,0">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <Button x:Name="BatchAction"/>
+                        </wct:SettingsCard>
+                        <wct:SettingsCard x:Name="DefaultBatchCard" Margin="0,5,0,0">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="DefaultBatch"/>
+                        </wct:SettingsCard>
+                    </StackPanel>
+                </ScrollViewer>
+            </DataTemplate>
+            <DataTemplate x:Key="WinXTemplate">
+                <ScrollViewer Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto" VerticalScrollMode="Enabled"
+                              HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                    <StackPanel MaxWidth="1024" HorizontalAlignment="Stretch">
+                        <TextBlock Style="{ThemeResource TitleTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6" Visibility="Collapsed" />
+                        <StackPanel x:Name="winXSection" Spacing="5"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DataTemplate>
+            <DataTemplate x:Key="CacheTemplate">
+                <ScrollViewer Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto" VerticalScrollMode="Enabled"
+                              HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                    <StackPanel MaxWidth="1024" HorizontalAlignment="Stretch">
+                        <TextBlock Style="{ThemeResource TitleTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6" Visibility="Collapsed" />
+                        <TextBlock x:Name="CacheSubheading" Margin="0,5,0,0" FontSize="13" TextWrapping="Wrap" Opacity="0.7" Text="Website icons are cached locally on your PC."/>
+                        <wct:SettingsCard x:Name="FaviconSettingsCard" Margin="0,10,0,0" Description="Cached favicons are stored in a per-user FaviconCache folder." Header="Favicon Cache">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <StackPanel Orientation="Vertical" Spacing="5">
+                                <TextBlock x:Name="CacheSizeTextBlock" Text="Cache size: Calculating..." FontSize="12" Opacity="0.7"/>
+                                <Button x:Name="ClearCacheButton" Content="Clear Cache" MinWidth="120"/>
+                            </StackPanel>
+                        </wct:SettingsCard>
+                        <wct:SettingsCard x:Name="CacheLocationSettingsCard" Margin="0,5,0,0" Description="Cached favicons are stored in a per-user folder, not tied to the executable location." Header="Cache Location">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <StackPanel Orientation="Vertical" Spacing="5" HorizontalAlignment="Right">
+                                <TextBlock x:Name="CacheLocationTextBlock" Text="..." FontSize="12" Opacity="0.7" VerticalAlignment="Center" MaxWidth="250" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"/>
+                                <StackPanel HorizontalAlignment="Right" Spacing="6">
+                                    <Button x:Name="ChangeCache"/>
+                                    <Button x:Name="OpenCacheFolderButton" Content="Open Folder" MinWidth="100" HorizontalAlignment="Right"/>
+                                </StackPanel>
+                                <HyperlinkButton x:Name="DefaultCache" Padding="0" HorizontalAlignment="Right"/>
+                            </StackPanel>
+                        </wct:SettingsCard>
+                    </StackPanel>
+                </ScrollViewer>
+            </DataTemplate>
+            <DataTemplate x:Key="BackupTemplate">
+                <ScrollViewer Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto" VerticalScrollMode="Enabled"
+                              HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                    <StackPanel MaxWidth="1024" HorizontalAlignment="Stretch">
+                        <TextBlock Style="{ThemeResource TitleTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6" Visibility="Collapsed" />
+                        <TextBlock x:Name="BackupSubheading" Margin="0,5,0,0" FontSize="13" TextWrapping="Wrap" Opacity="0.7" Text="Settings are stored per-user and don't move with the executable - export them to bring your setup to another PC."/>
+                        <wct:SettingsCard x:Name="ScheduleCard" Margin="0,10,0,0">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="BackupSwitch"/>
+                        </wct:SettingsCard>
+                        <Border Padding="14" Margin="0,5,0,0" CornerRadius="6" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                            <StackPanel x:Name="HistoryPanel" Spacing="10"/>
+                        </Border>
+                        <wct:SettingsCard x:Name="ExportSettingsCard" Margin="0,10,0,0" Description="Save your settings, items and tabs to a single file." Header="Export Settings">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <Button x:Name="ExportSettingsButton" MinWidth="120" Content="Export..."/>
+                        </wct:SettingsCard>
+                        <wct:SettingsCard x:Name="ImportSettingsCard" Margin="0,5,0,0" Description="Restore settings, items and tabs from an exported file. Requires a restart afterwards." Header="Import Settings">
+                            <wct:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph=""/>
+                            </wct:SettingsCard.HeaderIcon>
+                            <Button x:Name="ImportSettingsButton" MinWidth="120" Content="Import..."/>
+                        </wct:SettingsCard>
+                    </StackPanel>
+                </ScrollViewer>
+            </DataTemplate>
+            <DataTemplate x:Key="AboutTemplate">
+                <ScrollViewer Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto" VerticalScrollMode="Enabled"
+                              HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                    <StackPanel MaxWidth="1024" HorizontalAlignment="Stretch">
+                        <TextBlock Style="{ThemeResource TitleTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6" Visibility="Collapsed" />
+                        <Border Margin="0,10,0,0" Style="{StaticResource SettingsGroupCardStyle}">
+                            <local:AboutSectionControl x:Name="AboutDetails"/>
+                        </Border>
+                        <StackPanel x:Name="DeveloperPanel" Visibility="Collapsed" Margin="0,15,0,10" Spacing="8">
+                            <TextBlock x:Name="DeveloperHeading" FontSize="20" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="DeveloperNotice" TextWrapping="Wrap" Opacity="0.75"/>
+                            <wct:SettingsCard x:Name="BoundsCard">
+                                <ToggleSwitch x:Name="BoundsSwitch"/>
+                            </wct:SettingsCard>
+                            <wct:SettingsCard x:Name="PowerModeCard" Visibility="Collapsed">
+                                <ToggleSwitch x:Name="PowerModeSwitch"/>
+                            </wct:SettingsCard>
+                            <Button x:Name="HideDev" HorizontalAlignment="Right"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </DataTemplate>
         </Grid.Resources>
-        <Grid.Background>
-            <!--  Fallback solid colour in case both Mica and Acrylic are unsupported  -->
-            <SolidColorBrush
-                x:Name="ContainerFallbackBackgroundBrush"
-                Opacity="0.0"
-                Color="{ThemeResource SolidBackgroundFillColorBase}" />
-        </Grid.Background>
-
-        <Grid.RowDefinitions>
-            <RowDefinition Height="auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="auto" />
-        </Grid.RowDefinitions>
-
-        <!--  Use our custom titlebar control  -->
-        <local:Titlebar
-            x:Name="AppTitleBar"
-            Title="DeckZ Settings"
-            Grid.Row="0"
-            Icon="Resources\icon.ico" />
-
-        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
-            <ListView x:Name="Navigation" Width="174" Margin="8,12,8,0"
-                      SelectionMode="Single" IsItemClickEnabled="True" />
-            <ScrollViewer x:Name="SettingsScroll" Grid.Column="1"
-            Background="{ThemeResource LayerFillColorDefaultBrush}"
-            Margin="0"
-            Padding="0"
-            HorizontalScrollMode="Disabled"
-            HorizontalScrollBarVisibility="Disabled"
-            HorizontalContentAlignment="Stretch"
-            VerticalAlignment="Stretch">
-            <StackPanel x:Name="Sections" Margin="16,14,20,14" Orientation="Vertical">
-              <!--  Settings section  -->
-                <TextBlock x:Name="SettingsHeading"
-                    FontSize="20"
-                    FontWeight="SemiBold"
-                    Text="Settings" />
-                <!--  Fullscreen  -->
-                <wct:SettingsCard x:Name="FullscreenSettingsCard"
-                    Margin="0,10,0,0"
-                    Description="Use DeckZ in fullscreen mode."
-                    Header="Enable fullscreen">
-                    <wct:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE740;" />
-                    </wct:SettingsCard.HeaderIcon>
-                    <ToggleSwitch
-                        x:Name="FullscreenToggleSwitch"
-                        OffContent="No"
-                        OnContent="Yes" />
-                </wct:SettingsCard>
-
-
-
-                <wct:SettingsCard x:Name="KeepInTaskbarSettingsCard"
-                    Margin="0,5,0,0"
-                    Description="Closing or hiding the window minimizes it to the Windows taskbar. To quit, choose Exit from the tray icon."
-                    Header="Keep DeckZ in the taskbar">
-                    <wct:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE7C4;" />
-                    </wct:SettingsCard.HeaderIcon>
-                    <ToggleSwitch x:Name="KeepInTaskbarToggleSwitch"
-                        AutomationProperties.Name="Keep DeckZ in the taskbar"
-                        OffContent="No"
-                        OnContent="Yes" />
-                </wct:SettingsCard>
-
-                <wct:SettingsCard x:Name="AlwaysOnTopSettingsCard"
-                    Margin="0,5,0,0"
-                    Description="Keep the main window above other windows while it is open."
-                    Header="Always on top">
-                    <wct:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE718;" />
-                    </wct:SettingsCard.HeaderIcon>
-                    <ToggleSwitch x:Name="AlwaysOnTopToggleSwitch"
-                        AutomationProperties.Name="Always on top"
-                        OffContent="No"
-                        OnContent="Yes" />
-                </wct:SettingsCard>
-
-                <!--  Start with Windows (within Settings section) -->
-  <wct:SettingsCard x:Name="StartupSettingsCard"
- Margin="0,5,0,0"
-  Description="Launch DeckZ automatically when Windows starts."
-   Header="Start with Windows">
-    <wct:SettingsCard.HeaderIcon>
-    <FontIcon Glyph="&#xE7E8;" />
- </wct:SettingsCard.HeaderIcon>
-        <ToggleSwitch
-   x:Name="StartWithWindowsToggleSwitch"
-  OffContent="No"
-    OnContent="Yes" />
-   </wct:SettingsCard>
-
-       <!--  Global Hotkey  -->
-        <wct:SettingsCard x:Name="HotkeySettingsCard"
-      Margin="0,5,0,0"
-  Description="Press the hotkey anywhere to show/hide DeckZ. Click to change."
-       Header="Global Hotkey">
-       <wct:SettingsCard.HeaderIcon>
-  <FontIcon Glyph="&#xE765;" />
-    </wct:SettingsCard.HeaderIcon>
-      <Button
-   x:Name="HotkeyButton"
-   Content="Ctrl + Space"
-   Width="150"
-  Click="HotkeyButton_Click"
-  ToolTipService.ToolTip="Click to change hotkey" />
-           </wct:SettingsCard>
-
-        <!--  Language Selection  -->
-        <wct:SettingsCard x:Name="LanguageSettingsCard"
-   Margin="0,5,0,0"
-         Description="Select your preferred language. Requires restart to apply."
-        Header="Language">
-         <wct:SettingsCard.HeaderIcon>
- <FontIcon Glyph="&#xF2B7;" />
- </wct:SettingsCard.HeaderIcon>
-    <ComboBox
-   x:Name="LanguageComboBox"
-        Width="150"
-         SelectionChanged="LanguageComboBox_SelectionChanged">
-         <ComboBoxItem Content="English" Tag="en-US" />
-  <ComboBoxItem Content="한국어" Tag="ko-KR" />
-    <ComboBoxItem Content="日本語" Tag="ja-JP" />
-    <ComboBoxItem Content="简体中文" Tag="zh-CN" />
-</ComboBox>
-     </wct:SettingsCard>
-
-                <TextBlock x:Name="LayoutHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
-                <wct:SettingsCard x:Name="TabLayoutCard" Margin="0,5,0,0">
-                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8FD;" /></wct:SettingsCard.HeaderIcon>
-                    <ToggleSwitch x:Name="MultiRowTabs" />
-                </wct:SettingsCard>
-                <wct:SettingsCard x:Name="SnapCard" Margin="0,5,0,0">
-                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8A9;" /></wct:SettingsCard.HeaderIcon>
-                    <ToggleSwitch x:Name="SnapSwitch" />
-                </wct:SettingsCard>
-                <!--  Align GridView  -->
-                <wct:SettingsCard x:Name="GridAlignmentSettingsCard"
-                    Margin="0,5,0,0"
-                    Description="Choose how to align the grid where your items are displayed."
-                    Header="Grid alignment">
-                    <wct:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xF0E2;" />
-                    </wct:SettingsCard.HeaderIcon>
-                    <ComboBox
-                        x:Name="GridAlignComboBox"
-                        Width="220"
-                        SelectedIndex="0">
-                        <x:String>Left</x:String>
-                        <x:String>Center</x:String>
-                        <x:String>Fixed columns</x:String>
-                    </ComboBox>
-                </wct:SettingsCard>
-
-                <wct:SettingsCard x:Name="AppearanceCard" Margin="0,5,0,0">
-                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE790;" /></wct:SettingsCard.HeaderIcon>
-                    <Button x:Name="AppearanceAction" Click="Appearance_Click" />
-                </wct:SettingsCard>
-                <Border Margin="0,5,0,0" Style="{StaticResource SettingsGroupCardStyle}">
-                    <StackPanel Spacing="12">
-                        <TextBlock x:Name="AccountDisplayHeading" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <ContentControl x:Name="AccountDisplayCard" HorizontalContentAlignment="Stretch" />
-                    </StackPanel>
+        <NavigationView x:Name="Navigation" IsSettingsVisible="False" PaneDisplayMode="Auto"
+                        IsBackButtonVisible="Collapsed" IsPaneToggleButtonVisible="True" IsTitleBarAutoPaddingEnabled="False"
+                        AlwaysShowHeader="False" CompactPaneLength="52" OpenPaneLength="216"
+                        CompactModeThresholdWidth="680" ExpandedModeThresholdWidth="960">
+            <NavigationView.PaneHeader>
+                <StackPanel x:Name="Brand" Margin="18,0,12,20" Spacing="4">
+                    <TextBlock Text="DeckZ" Style="{ThemeResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="BrandVersion" Style="{ThemeResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
+                </StackPanel>
+            </NavigationView.PaneHeader>
+            <Grid x:Name="CanvasArea" RowDefinitions="Auto,*,Auto,Auto" Background="{ThemeResource LayerFillColorDefaultBrush}">
+                <TextBlock x:Name="CompactBrand" TextWrapping="Wrap" Margin="16,8,16,0" Style="{ThemeResource CaptionTextBlockStyle}" Visibility="Collapsed" />
+                <Grid Grid.Row="1" x:Name="Pages">
+                </Grid>
+                <InfoBar x:Name="ErrorBar" Grid.Row="2" IsOpen="False" Severity="Error" Margin="12,4" />
+                <Border Grid.Row="3" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="14,12">
+                    <Grid x:Name="BottomRow" RowDefinitions="Auto,Auto" ColumnDefinitions="*,*,*" ColumnSpacing="10" MaxWidth="1024">
+                        <TextBlock x:Name="Status" Style="{ThemeResource CaptionTextBlockStyle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Button x:Name="Reload" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                FontSize="14" Padding="12,7" Click="Reload_Click">
+                            <TextBlock x:Name="ReloadLabel" FontSize="14" TextWrapping="Wrap" TextAlignment="Center"/>
+                        </Button>
+                        <Button x:Name="Apply" Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                FontSize="14" Padding="12,7" Style="{ThemeResource AccentButtonStyle}" Click="Apply_Click">
+                            <TextBlock x:Name="ApplyLabel" FontSize="14" TextWrapping="Wrap" TextAlignment="Center"/>
+                        </Button>
+                    </Grid>
                 </Border>
-                <wct:SettingsCard x:Name="WindowTitleSuffixCard" Margin="0,5,0,0">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBox x:Name="WindowTitleSuffixBox" Width="140" MaxLength="80" />
-                        <Button x:Name="ApplyWindowTitleSuffix" Click="ApplyWindowTitleSuffix_Click" />
-                    </StackPanel>
-                </wct:SettingsCard>
-                <TextBlock x:Name="TabViewsHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
-                <Border Margin="0,5,0,0" Padding="14" CornerRadius="6" BorderThickness="1"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
-                    <StackPanel Spacing="10">
-                        <TextBlock x:Name="RecoveryTitle" FontWeight="SemiBold" />
-                        <StackPanel x:Name="RecoveryRows" Spacing="6" />
-                    </StackPanel>
-                </Border>
-                <Border Margin="0,5,0,0" Padding="14" CornerRadius="6" BorderThickness="1"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
-                    <StackPanel Spacing="12">
-                        <Grid x:Name="TabViewFields" ColumnSpacing="16" RowSpacing="12" SizeChanged="TabViewFields_SizeChanged">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <ComboBox x:Name="TabViewTarget" HorizontalAlignment="Stretch" Visibility="Collapsed" />
-                            <ComboBox x:Name="TabViewMode" HorizontalAlignment="Stretch" />
-                            <NumberBox x:Name="TabViewWidth" HorizontalAlignment="Stretch"
-                                       Minimum="140" Maximum="1200" SpinButtonPlacementMode="Inline" />
-                            <ComboBox x:Name="TabViewAlign" HorizontalAlignment="Stretch" />
-                            <ComboBox x:Name="TabViewFont" HorizontalAlignment="Stretch" />
-                            <NumberBox x:Name="TabViewFontSize" HorizontalAlignment="Stretch"
-                                       Minimum="10" Maximum="32" SpinButtonPlacementMode="Inline" />
-                            <NumberBox x:Name="TabViewIconSize" HorizontalAlignment="Stretch"
-                                       Minimum="12" Maximum="48" SpinButtonPlacementMode="Inline" />
-                            <ContentControl x:Name="PageLaunchField" HorizontalContentAlignment="Stretch" Visibility="Collapsed" />
-                        </Grid>
-                        <TextBlock x:Name="FreeHint" TextWrapping="Wrap" Visibility="Collapsed" />
-                        <StackPanel x:Name="PageLaunchOptions" Spacing="8" />
-                        <TextBlock x:Name="TabViewSaveError" TextWrapping="Wrap" Visibility="Collapsed" />
-                    </StackPanel>
-                </Border>
-                <TextBlock x:Name="EditHeading" Margin="0,20,0,5" FontSize="20" FontWeight="SemiBold" />
-                <wct:SettingsCard x:Name="BatchCard" Margin="0,5,0,0">
-                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE70F;" /></wct:SettingsCard.HeaderIcon>
-                    <Button x:Name="BatchAction" Click="Batch_Click" />
-                </wct:SettingsCard>
-                <wct:SettingsCard x:Name="DefaultBatchCard" Margin="0,5,0,0">
-                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8A5;" /></wct:SettingsCard.HeaderIcon>
-                    <ToggleSwitch x:Name="DefaultBatch" />
-                </wct:SettingsCard>
-        <StackPanel x:Name="AdvancedGroup" Margin="0,20,0,0">
-            <TextBlock x:Name="AdvancedHeading" FontSize="20" FontWeight="SemiBold" />
-            <TextBlock x:Name="AdvancedHint" TextWrapping="Wrap" FontSize="13"
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,5,0,5" />
-                <wct:SettingsCard x:Name="KeepOpenOnLaunchSettingsCard"
-                    Margin="0,5,0,0"
-                    Description="Keep the DeckZ window open after starting an app or opening a file, folder, or website."
-                    Header="Keep window open after launching an item">
-                    <wct:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE944;" />
-                    </wct:SettingsCard.HeaderIcon>
-                    <ToggleSwitch x:Name="KeepOpenOnLaunchToggleSwitch"
-                        AutomationProperties.Name="Keep window open after launching an item"
-                        OffContent="No"
-                        OnContent="Yes" />
-                </wct:SettingsCard>
-                <wct:SettingsCard x:Name="PerTabViewCard" Margin="0,5,0,0">
-                    <ToggleSwitch x:Name="PerTabViewSwitch" />
-                </wct:SettingsCard>
-                <Border Margin="0,5,0,0" Style="{StaticResource SettingsGroupCardStyle}">
-                    <StackPanel Spacing="12">
-                        <TextBlock x:Name="LaunchOptionsHeading" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <ContentControl x:Name="LaunchOptionsCard" HorizontalContentAlignment="Stretch" />
-                    </StackPanel>
-                </Border>
-                <wct:SettingsCard x:Name="CaptureCard">
-                    <NumberBox x:Name="CaptureBox" Width="150" Minimum="5" Maximum="30" SpinButtonPlacementMode="Inline"/>
-                </wct:SettingsCard>
-                <wct:SettingsCard x:Name="ReleaseCard" Margin="0,5,0,0">
-                    <NumberBox x:Name="ReleaseBox" Width="150" Minimum="10" Maximum="45" SpinButtonPlacementMode="Inline"/>
-                </wct:SettingsCard>
-                <HyperlinkButton x:Name="ResetSnap" HorizontalAlignment="Right" Margin="0,4,0,8"/>
-                <wct:SettingsCard x:Name="TileWidthCard" Margin="0,5,0,0" Header="Tile width">
-                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8A9;" /></wct:SettingsCard.HeaderIcon>
-                    <NumberBox x:Name="TileWidthBox" Width="150" Minimum="80" Maximum="240"
-                               SmallChange="1" LargeChange="10" SpinButtonPlacementMode="Inline" />
-                </wct:SettingsCard>
-                <wct:SettingsCard x:Name="LabelFontCard" Margin="0,5,0,0" Header="Label font">
-                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8D2;" /></wct:SettingsCard.HeaderIcon>
-                    <ComboBox x:Name="LabelFontBox" Width="220" IsTextSearchEnabled="True" />
-                </wct:SettingsCard>
-                <wct:SettingsCard x:Name="LabelSizeCard" Margin="0,5,0,0" Header="Label font size">
-                    <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE8E9;" /></wct:SettingsCard.HeaderIcon>
-                    <NumberBox x:Name="LabelSizeBox" Width="150" Minimum="10" Maximum="24"
-                               SmallChange="1" LargeChange="2" SpinButtonPlacementMode="Inline" />
-                </wct:SettingsCard>
-
-     <!--  Cache Management section  -->
-    <TextBlock x:Name="CacheHeading"
-                     Margin="0,15,0,0"
-                    FontSize="20"
-                  FontWeight="SemiBold"
-                     Text="Cache Management" />
-                  <TextBlock x:Name="CacheSubheading"
-                 Margin="0,5,0,0"
-                   FontSize="13"
-            Opacity="0.7"
-                     Text="Website icons are cached locally on your PC." />
-
-                   <wct:SettingsCard x:Name="FaviconSettingsCard"
-      Margin="0,10,0,0"
-         Description="Cached favicons are stored in a per-user FaviconCache folder."
-        Header="Favicon Cache">
-         <wct:SettingsCard.HeaderIcon>
-      <FontIcon Glyph="&#xE753;" />
-           </wct:SettingsCard.HeaderIcon>
-      <StackPanel Orientation="Vertical" Spacing="5">
-        <TextBlock x:Name="CacheSizeTextBlock" 
-     Text="Cache size: Calculating..." 
-        FontSize="12"
-             Opacity="0.7"/>
-       <Button x:Name="ClearCacheButton"
-    Content="Clear Cache"
-             Click="ClearCacheButton_Click"
-    MinWidth="120"/>
-       </StackPanel>
-         </wct:SettingsCard>
-
-        <wct:SettingsCard x:Name="CacheLocationSettingsCard"
-                Margin="0,5,0,0"
-               Description="Cached favicons are stored in a per-user folder, not tied to the executable location."
-            Header="Cache Location">
-                 <wct:SettingsCard.HeaderIcon>
-         <FontIcon Glyph="&#xE8B7;" />
-       </wct:SettingsCard.HeaderIcon>
-         <StackPanel Orientation="Vertical" Spacing="5" HorizontalAlignment="Right">
-       <TextBlock x:Name="CacheLocationTextBlock"
-          Text="..."
-     FontSize="12"
-        Opacity="0.7"
-           VerticalAlignment="Center"
-               MaxWidth="250"
-               HorizontalAlignment="Right"
-     TextTrimming="CharacterEllipsis"/>
-       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
-       <Button x:Name="ChangeCache" Click="ChooseCache" />
-       <Button x:Name="OpenCacheFolderButton" Content="Open Folder"
-        Click="OpenCacheFolderButton_Click"
-           MinWidth="100"
-           HorizontalAlignment="Right"/>
-       </StackPanel>
-       <HyperlinkButton x:Name="DefaultCache" Padding="0" HorizontalAlignment="Right" Click="ChooseCache" />
-     </StackPanel>
-      </wct:SettingsCard>
-
-        </StackPanel>
-        <!--  Backup & Restore section  -->
-        <TextBlock x:Name="BackupHeading"
-            Margin="0,15,0,0"
-            FontSize="20"
-            FontWeight="SemiBold"
-            Text="Backup &amp; Restore" />
-        <TextBlock x:Name="BackupSubheading"
-            Margin="0,5,0,0"
-            FontSize="13"
-            Opacity="0.7"
-            Text="Settings are stored per-user and don't move with the executable - export them to bring your setup to another PC." />
-
-        <wct:SettingsCard x:Name="ScheduleCard" Margin="0,10,0,0">
-            <wct:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE823;"/></wct:SettingsCard.HeaderIcon>
-            <ToggleSwitch x:Name="BackupSwitch" />
-        </wct:SettingsCard>
-        <Border Padding="14" Margin="0,5,0,0" CornerRadius="6" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-            <StackPanel x:Name="HistoryPanel" Spacing="10" />
-        </Border>
-        <wct:SettingsCard x:Name="ExportSettingsCard"
-            Margin="0,10,0,0"
-            Description="Save your settings, items and tabs to a single file."
-            Header="Export Settings">
-            <wct:SettingsCard.HeaderIcon>
-                <FontIcon Glyph="&#xE74E;" />
-            </wct:SettingsCard.HeaderIcon>
-            <Button
-                x:Name="ExportSettingsButton"
-                MinWidth="120"
-                Click="ExportSettingsButton_Click"
-                Content="Export..." />
-        </wct:SettingsCard>
-
-        <wct:SettingsCard x:Name="ImportSettingsCard"
-            Margin="0,5,0,0"
-            Description="Restore settings, items and tabs from an exported file. Requires a restart afterwards."
-            Header="Import Settings">
-            <wct:SettingsCard.HeaderIcon>
-                <FontIcon Glyph="&#xE8B5;" />
-            </wct:SettingsCard.HeaderIcon>
-            <Button
-                x:Name="ImportSettingsButton"
-                MinWidth="120"
-                Click="ImportSettingsButton_Click"
-                Content="Import..." />
-        </wct:SettingsCard>
-
-     <!--  About section  -->
-    <TextBlock x:Name="AboutHeading"
-      Margin="0,15,0,0"
-       FontSize="20"
-       FontWeight="SemiBold"
-          Text="About" />
-
-      <Border Margin="0,10,0,0" Style="{StaticResource SettingsGroupCardStyle}">
-          <local:AboutSectionControl x:Name="AboutDetails" />
-      </Border>
-      <StackPanel x:Name="DeveloperPanel" Visibility="Collapsed" Margin="0,15,0,10" Spacing="8">
-          <TextBlock x:Name="DeveloperHeading" FontSize="20" FontWeight="SemiBold"/>
-          <wct:SettingsCard x:Name="BoundsCard">
-              <ToggleSwitch x:Name="BoundsSwitch" Toggled="BoundsChanged" />
-          </wct:SettingsCard>
-          <Button x:Name="HideDev" HorizontalAlignment="Right" Click="HideDeveloper" />
-      </StackPanel>
-          </StackPanel>
-        </ScrollViewer>
-        </Grid>
-
-        <TextBlock x:Name="SettingsSubheading" Grid.Row="2" VerticalAlignment="Center"
-                   Margin="20,0,140,0" TextWrapping="Wrap" FontSize="13"
-                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-        <Button
-            x:Name="CloseButton"
-            Grid.Row="2"
-            Width="100"
-            Margin="20,12,20,12"
-            HorizontalAlignment="Right"
-            Click="CloseButton_Click"
-            Content="Close"
-            Style="{ThemeResource AccentButtonStyle}" />
+            </Grid>
+        </NavigationView>
     </Grid>
 </winex:WindowEx>
 

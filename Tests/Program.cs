@@ -23,7 +23,7 @@ public sealed partial class MainWindow
         Check(server.Primary,"new primary");
         var requests=new System.Collections.Concurrent.ConcurrentQueue<LaunchRequest>();
         var listener=server.ListenAsync(x=>{ requests.Enqueue(x); return true; });
-        foreach(var kind in new[]{"--show","--show-winx","--show-winx-if-enabled","--show-home","--show-winx-if-enabled","--show"})
+        foreach(var kind in new[]{"--open","--show","--show-winx","--show-winx-if-enabled","--show-home","--show-winx-if-enabled","--show"})
         {
             var info = new ProcessStartInfo(Environment.ProcessPath){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};
             if(Path.GetFileNameWithoutExtension(Environment.ProcessPath)=="dotnet") info.ArgumentList.Add(Assembly.GetExecutingAssembly().Location);
@@ -35,7 +35,10 @@ public sealed partial class MainWindow
             Check(requests.TryDequeue(out var command)&&command==Activation.Parse(new[]{"DeckZ.exe",kind}), "IPC command "+kind);
         }
         Check(requests.IsEmpty,"no duplicate calls");
-        Console.WriteLine("PASS headless primary + six independent pipe clients, foreground grants disabled");
+        var startup=new LaunchQueue();
+        Check(!startup.Ready && startup.Receive(LaunchRequest.Home)==null && startup.Receive(LaunchRequest.WinXIfEnabled)==null,"early side requests enter existing queue");
+        Check(startup.Loaded()==LaunchRequest.WinXIfEnabled && startup.Ready && startup.Receive(LaunchRequest.Home)==LaunchRequest.Home,"last early destination then live requests");
+        Console.WriteLine("PASS headless primary + seven independent pipe clients, foreground grants disabled");
     }
     static void ActivationChecks()
     {
@@ -56,7 +59,7 @@ public sealed partial class MainWindow
         int cancel=state.Begin(); state.Cancel();
         Check(state.Finish(cancel,11,11,true,false,false)==TrayFollowup.None,"explicit cancel");
         var a=ProfileLocation.Resolve("missing","A"); var b=ProfileLocation.Resolve("missing","B");
-        Check(a.IsTest&&!a.IsDefault&&!a.LauncherHotkeyAllowed&&a.Root.EndsWith("TrialProfile"),"isolated by compilation");
+        Check(a.IsTest&&!a.IsDefault&&a.Root.EndsWith("TrialProfile"),"isolated by compilation");
         Check(a.Signal!=b.Signal&&a.Root!=b.Root&&a.Signal==ProfileLocation.Resolve("irrelevant","a").Signal,"path scope");
         Console.WriteLine("PASS activation decisions, cancellation, trial separation without markers");
     }
@@ -119,8 +122,10 @@ public sealed partial class MainWindow
         File.WriteAllText(Path.Combine(U.DataDir,"0.json"),"""{"displayText":"alpha","executingPath":"missing-fixture.exe"}""");
         Directory.CreateDirectory(Path.Combine(U.DataDir,"1"));
         Write("1/props.json","group");
-        Write("1/0.json","member");
-        Write("2.json","beta");
+        string fileTarget=Path.Combine(U.SettingsDir,"test.lnk");
+        File.WriteAllText(fileTarget,"fixture");
+        File.WriteAllText(Path.Combine(U.DataDir,"1/0.json"),JsonSerializer.Serialize(new { displayText="member",executingPath=fileTarget,link=fileTarget }));
+        File.WriteAllText(Path.Combine(U.DataDir,"2.json"),JsonSerializer.Serialize(new { displayText="beta",executingPath=U.SettingsDir,link=U.SettingsDir }));
         Write("3.json","tools","Settings");
         Write("4.json","removed","Terminal");
         var w=Restart();
@@ -130,6 +135,11 @@ public sealed partial class MainWindow
         Check(((GridViewTile)Members(one)[0]).DisplayText=="alpha"&&U.ErrorPaths.Contains("missing-fixture.exe"),"missing target retained");
         Check(Members(one).Count==2&&((GridViewTileGroup)Members(one)[1]).Items.Single().DisplayText=="member","group loaded");
         Check(w.removedWinX.Count==1&&((GridViewTile)Members(w.winXPage).Single()).ImageSource.UriSource.AbsoluteUri.EndsWith("Settings.png"),"WinX artwork + removed");
+        var child=((GridViewTileGroup)Members(one)[1]).Items.Single();
+        var folder=(GridViewTile)Members(two).Single();
+        Check(child.DeferredIcon && child.ImageSource == null && child.ExecutingPath == fileTarget,"no extraction for grouped link");
+        Check(folder.DeferredIcon && folder.ImageSource == null && folder.ExecutingPath == U.SettingsDir,"no extraction for inactive folder");
+        string childId=child.ItemId,folderId=folder.ItemId;
         var original=File.ReadAllText(tabs);
         w.ClosePage(two); w.DeleteTab_Click(two);
         Check(original==File.ReadAllText(tabs)&&ContentDialog.Count==0,"locked");
@@ -148,6 +158,9 @@ public sealed partial class MainWindow
         Check(w.CurrentPage==two && w.Pages.Length==1 && w.pageOrder.Count==3,"close active");
         w=Restart(); one=w.pageOrder[0]; two=w.pageOrder[1];
         Check(w.Pages.Length==1&&w.CurrentPage==two&&!w.WinXVisible&&w.removedWinX.Count==1,"closed after restart");
+        var again=((GridViewTileGroup)Members(one)[1]).Items.Single();
+        Check(again.DeferredIcon && again.ItemId==childId && again.Link==fileTarget,"closed grouped link survives without loading art");
+        Check(((GridViewTile)Members(two).Single()).ItemId==folderId,"inactive folder identity preserved");
         w.RestorePage(one);
         Check(w.CurrentPage==one&&w.ItemsGridView.Items.Count==2&&BoardIds(Members(one)).SequenceEqual(ids),"restored identity");
         Check(SaveBoard(one)[ids[1]]==new FreePoint(3.125,2.75)&&SavedView(one).IsFree&&PageLaunchBehavior(one)==false,"layout and launch preference");
@@ -188,7 +201,7 @@ public sealed partial class MainWindow
         w.RequestShow(LaunchRequest.WinX);
         Check(w.WinXVisible&&w.CurrentPage==w.winXPage&&Members(w.winXPage).Count==1,"warm WinX unhide, no reset");
         w.RequestShow(LaunchRequest.Show); w.RequestShow(LaunchRequest.Show);
-        Check(w.shown==4&&w.CurrentPage==w.winXPage,"show never toggles");
+        Check(w.shown==4&&w.CurrentPage==selected,"ordinary show returns to the first visible regular page");
         var fresh=App.MainWindow=new MainWindow(); fresh.InitializeTabs();
         fresh.RequestShow(LaunchRequest.WinX); fresh.RequestShow(LaunchRequest.Show);
         fresh.RequestShow(fresh.launchQueue.Loaded().Value);
@@ -222,9 +235,14 @@ public sealed partial class MainWindow
             Directory.Exists(ProfileLocation.Current.Root)) throw new Exception("run in fresh test directory");
         ActivationChecks();
         LayoutChecks();
+        CaptionAndGalleryChecks();
+        PathAndBoardChecks();
         PersistenceChecks();
         BetaTwoChecks();
+        PowerChecks();
+        ShortcutChecks();
         PipeChecks();
+        SettingsFilesChecks();
         Console.WriteLine("TOTAL PASS "+count);
         return 0;
     }

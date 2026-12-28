@@ -31,7 +31,7 @@ namespace DeckZ.Classes
             try
             {
                 string pending = Path.Combine(profile, "pending-save");
-                if (File.Exists(pending)) return 1;
+                if (File.Exists(pending) || File.Exists(Path.Combine(profile, "pending-settings"))) return 1;
                 string path = Path.Combine(profile, "UserCache", "tabs.json");
                 string json;
                 using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
@@ -49,7 +49,7 @@ namespace DeckZ.Classes
                         if (found) return 1;
                         found = true;
                     }
-                    if (File.Exists(pending)) return 1;
+                    if (File.Exists(pending) || File.Exists(Path.Combine(profile, "pending-settings"))) return 1;
                     return found ? 0 : Disabled;
                 }
             }

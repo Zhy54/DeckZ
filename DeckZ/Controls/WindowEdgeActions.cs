@@ -156,6 +156,9 @@ internal sealed class WindowEdgeActions : StackPanel
 
     private void AddPowerItems(System.Collections.Generic.IList<MenuFlyoutItemBase> items)
     {
+        bool live = TrialPower.Live;
+        if (ProfileLocation.Current.IsTest)
+            items.Add(new MenuFlyoutItem { Text = T(live ? "LiveMode" : "TestMode"), IsEnabled = false });
         var availability = WindowsPower.Available();
         foreach (var action in Enum.GetValues<PowerAction>())
         {
@@ -171,7 +174,7 @@ internal sealed class WindowEdgeActions : StackPanel
                 Text = available ? label : label + " · " + T("Unavailable"),
                 IsEnabled = available
             };
-            item.Click += async (_, _) => await DispatchAsync(action);
+            item.Click += async (_, _) => await DispatchAsync(new PowerRequest(action, live));
             items.Add(item);
         }
     }
@@ -219,33 +222,36 @@ internal sealed class WindowEdgeActions : StackPanel
         finally { opening = false; }
     }
 
-    private async Task DispatchAsync(PowerAction action)
+    private async Task DispatchAsync(PowerRequest request)
     {
         if (dispatching) return;
         dispatching = true;
         try
         {
-            string label = T(action.ToString());
-            if (action is PowerAction.SignOut or PowerAction.ShutDown or PowerAction.Restart)
+            string label = T(request.Action.ToString());
+            bool confirmed = false;
+            if (request.NeedsConfirmation)
             {
                 var confirmation = new ContentDialog
                 {
                     XamlRoot = XamlRoot,
                     Title = label,
-                    Content = T(ProfileLocation.Current.IsTest ? "SimulateConfirm" : "Confirm"),
+                    Content = T(request.LiveAtOpen ? "Confirm" : "SimulateConfirm"),
                     PrimaryButtonText = label,
                     CloseButtonText = LocalizationManager.GetString("ButtonCancel"),
                     DefaultButton = ContentDialogButton.Close
                 };
                 if (await confirmation.ShowAsync() != ContentDialogResult.Primary) return;
+                confirmed = true;
             }
-            try { await Task.Run(() => WindowsPower.Execute(action)); }
+            bool sent;
+            try { sent = await Task.Run(() => WindowsPower.Execute(request, confirmed)); }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
             {
                 await MessageAsync(label, ex.Message);
                 return;
             }
-            if (ProfileLocation.Current.IsTest) await MessageAsync(label, T("Simulated"));
+            if (!sent) await MessageAsync(label, T("Simulated"));
         }
         finally { dispatching = false; }
     }

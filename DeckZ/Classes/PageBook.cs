@@ -12,6 +12,7 @@ internal sealed class PageBook<T> where T : class
     internal readonly HashSet<T> Hidden = new();
     internal bool DirectoryVisible = true;
     internal T Home;
+    internal bool ResumeLastPage;
     internal bool Recovery;
     internal bool DirectoryBadgeHidden;
     internal readonly Dictionary<T, TabBadge> Badges = new();
@@ -89,7 +90,7 @@ internal sealed class PageBook<T> where T : class
     internal PageBook<T> Copy()
     {
         var copy = new PageBook<T> { DirectoryVisible = DirectoryVisible,
-            Home = Home, Recovery = Recovery, DirectoryBadgeHidden = DirectoryBadgeHidden,
+            Home = Home, ResumeLastPage = ResumeLastPage, Recovery = Recovery, DirectoryBadgeHidden = DirectoryBadgeHidden,
             DirectorySelected = DirectorySelected, Selected = Selected };
         foreach (var pair in Badges) copy.Badges.Add(pair.Key, pair.Value);
         copy.Order.AddRange(Order);

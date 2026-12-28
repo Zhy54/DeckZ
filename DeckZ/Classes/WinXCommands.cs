@@ -78,12 +78,15 @@ internal static class WinXCommands
         new("Update", "ms-settings:windowsupdate"),
     ];
 
-    internal static BitmapImage Artwork(string id)
+    internal static BitmapImage Artwork(string id, int logicalWidth = 0)
     {
         // Persisted preset names are data, never arbitrary relative paths.
         var path = id == "WinX" || Array.Exists(Presets, command => command.Id == id)
             ? "WinX/" + id : "icon";
-        return new BitmapImage(new Uri($"ms-appx:///Resources/{path}.png"));
+        var uri = new Uri($"ms-appx:///Resources/{path}.png");
+        if (logicalWidth <= 0) return new BitmapImage(uri);
+        // Set the requested logical size before the decoder sees the source.
+        return new BitmapImage { DecodePixelType = DecodePixelType.Logical, DecodePixelWidth = logicalWidth, UriSource = uri };
     }
 
     internal static void UseDefaultImage(GridViewTile tile) =>

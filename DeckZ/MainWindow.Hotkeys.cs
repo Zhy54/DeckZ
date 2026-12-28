@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using DeckZ.Classes;
+using DeckZ.Hotkeys;
 using System;
 using System.IO;
 
@@ -75,7 +76,12 @@ namespace DeckZ
         internal void RequestShow(LaunchRequest request)
         {
             if (quitting || launchQueue.Receive(request) is not { } next) return;
+            // Explicit destinations override the normal open preference.
             if (next == LaunchRequest.Home) SelectHome();
+            else if (next is LaunchRequest.Default or LaunchRequest.Open or LaunchRequest.Show)
+            {
+                if (!ResumeLastPage) SelectHome();
+            }
             else if (next == LaunchRequest.WinXIfEnabled)
             {
                 // Recheck on the UI thread. A close between preflight and
@@ -104,7 +110,7 @@ namespace DeckZ
         {
             if (quitting) return;
             uint input = UIFunctionsClass.LastInput();
-            ShowLauncher();
+            RequestShow(LaunchRequest.Open);
             int ticket = trayActivation.Begin();
             await System.Threading.Tasks.Task.Delay(160);
             if (quitting || Editing || preferences != null || !UIFunctionsClass.CanActivate(this)) return;
@@ -116,64 +122,86 @@ namespace DeckZ
             }
         }
 
-        private const int LauncherHotkeyId = 9000;
-        private const int WinXHotkeyId = 9001;
-        internal bool WinXHotkeyRegistered { get; private set; }
-        internal int WinXHotkeyError { get; private set; }
-        internal bool WinXHotkeyEnabled => !ProfileLocation.Current.IsTest && (LocalOptions.Current.WinXShortcut ?? true);
+        private GlobalHotkeyManager hotkeyManager;
+        private ShortcutBindings shortcuts;
+        private bool searching;
+        internal ShortcutPlan CurrentShortcuts { get; private set; } = new("", "", "");
+        internal bool Registered(Destination target) => shortcuts?.Enabled(target) == true;
 
-        private void InitializeGlobalHotkey()
+        private void InitializeShortcuts()
         {
-            if (ProfileLocation.Current.LauncherHotkeyAllowed)
+            hotkeyManager = new(WinRT.Interop.WindowNative.GetWindowHandle(this));
+            shortcuts = new(hotkeyManager.Register, hotkeyManager.Unregister,
+                (target, key) => DispatcherQueue.TryEnqueue(() => RunShortcut(target, key)));
+            try
             {
-                int error = HotkeyManager.Register(LauncherHotkeyId, UserSettingsClass.GlobalHotkey,
-                    () => DispatcherQueue.TryEnqueue(ToggleWindowVisibility));
-                if (error != 0)
-                    System.Diagnostics.Debug.WriteLine($"Could not register {UserSettingsClass.GlobalHotkey}: {error}");
+                CurrentShortcuts = ShortcutPlan.Load(ProfileLocation.Current.Root);
+                RefreshShortcuts();
             }
-            UpdateWinXHotkey();
-        }
-
-        private GlobalHotkeyManager HotkeyManager =>
-            hotkeyManager ??= new GlobalHotkeyManager(WinRT.Interop.WindowNative.GetWindowHandle(this));
-
-        internal bool SetWinXHotkeyEnabled(bool enabled)
-        {
-            if (ProfileLocation.Current.IsTest || UserSettingsClass.RestartPending) return false;
-            if (enabled != WinXHotkeyEnabled &&
-                !(LocalOptions.Current with { WinXShortcut = enabled }).Store()) return false;
-            UpdateWinXHotkey();
-            return true;
-        }
-
-        private void UpdateWinXHotkey()
-        {
-            bool requested = WinXVisible && WinXHotkeyEnabled;
-            if (requested)
+            catch (Exception error)
             {
-                if (WinXHotkeyRegistered) return;
-                WinXHotkeyError = HotkeyManager.Register(WinXHotkeyId, "Alt+X", () =>
-                    DispatcherQueue.TryEnqueue(() =>
-                    {
-                        if (quitting || !WinXHotkeyEnabled || !WinXVisible || !WinXHotkeyRegistered) return;
-                        ShowLauncher();
-                        SelectTab(winXPage);
-                    }));
-                WinXHotkeyRegistered = WinXHotkeyError == 0;
+                Notice(LocalizationManager.GetString("KeysTitle"),
+                    LocalizationManager.GetString("KeysFailed") + "\n" + error.Message);
+            }
+        }
+
+        private void RefreshShortcuts()
+        {
+            if (shortcuts == null || quitting || UserSettingsClass.RestartPending) return;
+            try
+            {
+                var failures = shortcuts.Restore(CurrentShortcuts, WinXVisible);
+                if (failures.Count == 0) return;
+                var rows = failures.ConvertAll(error => $"{CurrentShortcuts[error.Target]} ({error.Code})");
+                Notice(LocalizationManager.GetString("KeysTitle"), string.Join("\n", rows)
+                    + "\n" + LocalizationManager.GetString("KeysPending"));
+            }
+            catch (Exception error)
+            {
+                Notice(LocalizationManager.GetString("KeysTitle"), error.Message);
+            }
+        }
+
+        internal ShortcutFailure? SaveShortcuts(ShortcutPlan candidate)
+        {
+            if (shortcuts == null || quitting || UserSettingsClass.RestartPending)
+                throw new InvalidOperationException(LocalizationManager.GetString("Editor_Restart"));
+            var failure = shortcuts.Apply(candidate, WinXVisible, () =>
+            {
+                candidate.Save(ProfileLocation.Current.Root);
+                CurrentShortcuts = candidate;
+            });
+            return failure;
+        }
+
+        private async void RunShortcut(Destination target, int key)
+        {
+            if (quitting || UserSettingsClass.RestartPending || !Registered(target)) return;
+            if (target != Destination.Search)
+            {
+                RequestShow(ShortcutPlan.Request(target));
                 return;
             }
-
-            WinXHotkeyError = WinXHotkeyRegistered ? HotkeyManager.Unregister(WinXHotkeyId) : 0;
-            WinXHotkeyRegistered = WinXHotkeyError != 0;
+            if (searching) return;
+            searching = true;
+            try
+            {
+                var result = await SystemSearchPanel.OpenFromShortcutAsync(key);
+                if (result == SearchDispatch.Rejected && !quitting)
+                    Notice(LocalizationManager.GetString("KeysSearch"), LocalizationManager.GetString("KeysSearchFailed"));
+            }
+            catch (Exception error)
+            {
+                if (!quitting) Notice(LocalizationManager.GetString("KeysSearch"), error.Message);
+            }
+            finally { searching = false; }
         }
 
-        private void ToggleWindowVisibility()
+        private void ReleaseShortcuts()
         {
-            if (AppWindow.IsVisible && !UIFunctionsClass.IsWindowMinimized(this) &&
-                (UserSettingsClass.AlwaysOnTop || UIFunctionsClass.IsForeground(this)))
-                MinimizeOrHide();
-            else
-                ShowLauncher();
+            shortcuts = null;
+            hotkeyManager?.Dispose();
+            hotkeyManager = null;
         }
     }
 }

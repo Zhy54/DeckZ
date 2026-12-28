@@ -241,7 +241,7 @@
     <value>Settings</value>
   </data>
   <data name="SettingsSubtitle" xml:space="preserve">
-    <value>Settings are automatically saved once modified.</value>
+    <value>Apply changes from all pages.</value>
   </data>
   <data name="SettingsFullscreenHeader" xml:space="preserve">
     <value>Enable fullscreen</value>
@@ -295,19 +295,19 @@
     <value>Launch DeckZ automatically when Windows starts.</value>
   </data>
   <data name="SettingsGlobalHotkeyHeader" xml:space="preserve">
-    <value>Global Hotkey</value>
+    <value>Global shortcuts</value>
   </data>
   <data name="SettingsGlobalHotkeyDescription" xml:space="preserve">
-    <value>Press the hotkey anywhere to show/hide DeckZ. Click to change.</value>
+    <value>DeckZ registers shortcuts at startup, keeps them while in the tray and releases them on exit.</value>
   </data>
   <data name="SettingsLanguageHeader" xml:space="preserve">
     <value>Language</value>
   </data>
   <data name="SettingsLanguageDescription" xml:space="preserve">
-    <value>Select your preferred language. Requires restart to apply.</value>
+    <value>The interface language changes when you apply.</value>
   </data>
   <data name="HotkeyTooltip" xml:space="preserve">
-    <value>Click to change hotkey</value>
+    <value>Manage shortcuts</value>
   </data>
   <data name="SettingsBackupRestoreTitle" xml:space="preserve">
     <value>Backup &amp; Restore</value>
@@ -319,7 +319,7 @@
     <value>Export Settings</value>
   </data>
   <data name="SettingsExportDescription" xml:space="preserve">
-    <value>Save your settings, items and tabs to a single file.</value>
+    <value>Export saved settings, items and tabs. Unapplied changes are excluded.</value>
   </data>
   <data name="SettingsExportButton" xml:space="preserve">
     <value>Export...</value>
@@ -1170,10 +1170,10 @@
   <data name="SectionLayout" xml:space="preserve"><value>Layout</value></data>
   <data name="SectionEditing" xml:space="preserve"><value>Editing</value></data>
   <data name="SectionBackup" xml:space="preserve"><value>Backup</value></data>
-  <data name="SectionCache" xml:space="preserve"><value>Cache</value></data>
+  <data name="SectionCache" xml:space="preserve"><value>Icon cache</value></data>
   <data name="SectionAbout" xml:space="preserve"><value>About</value></data>
   <data name="SectionSnap" xml:space="preserve"><value>Snap window to grid</value></data>
-  <data name="SectionSnapHint" xml:space="preserve"><value>Highlighted edges show alignment while resizing. Adjust distances in Advanced.</value></data>
+  <data name="SectionSnapHint" xml:space="preserve"><value>Snap the window to whole rows and columns as you resize it. The edge lights up when snapped.</value></data>
   <data name="SnapWidth" xml:space="preserve"><value>Width snapped</value></data>
   <data name="SnapHeight" xml:space="preserve"><value>Height snapped</value></data>
   <data name="SnapBoth" xml:space="preserve"><value>Width and height snapped</value></data>
@@ -1220,11 +1220,11 @@
   <data name="WinXPerformance" xml:space="preserve"><value>Performance Monitor</value></data>
   <data name="WinXEnvironment" xml:space="preserve"><value>Environment variables</value></data>
   <data name="WinXUpdate" xml:space="preserve"><value>Windows Update</value></data>
-  <data name="WinXUseAltX" xml:space="preserve"><value>Use Alt+X to open the Win+X tab</value></data>
+  <data name="WinXUseAltX" xml:space="preserve"><value>Win+X tab shortcut</value></data>
   <data name="WinXTryAltX" xml:space="preserve"><value>Retry Alt+X</value></data>
   <data name="WinXAltXOccupied" xml:space="preserve"><value>Alt+X is already in use.</value></data>
   <data name="WinXAltXRegistered" xml:space="preserve"><value>Alt+X is registered.</value></data>
-  <data name="WinXAltXHidden" xml:space="preserve"><value>Alt+X will register when you show the Win+X tab.</value></data>
+  <data name="WinXAltXHidden" xml:space="preserve"><value>Closing this tab releases its shortcut.</value></data>
   <data name="WinXAltXTrialOff" xml:space="preserve"><value>Alt+X is off by default in this trial.</value></data>
   <data name="WinXAltXOff" xml:space="preserve"><value>Alt+X is off.</value></data>
   <data name="WinXAltXSaveFailed" xml:space="preserve"><value>Could not save the Alt+X setting.</value></data>
@@ -1267,7 +1267,7 @@
   <data name="EdgeAlwaysHide" xml:space="preserve"><value>Hide DeckZ</value></data>
   <data name="EdgeKeepVisible" xml:space="preserve"><value>Keep DeckZ visible</value></data>
   <data name="SectionTabViews" xml:space="preserve"><value>Tab views</value></data>
-  <data name="SectionPerTabOptions" xml:space="preserve"><value>Allow separate settings for each tab</value></data>
+  <data name="SectionPerTabOptions" xml:space="preserve"><value>Customize individual tabs</value></data>
   <data name="TabViewMenu" xml:space="preserve"><value>View</value></data>
   <data name="TabViewGrid" xml:space="preserve"><value>Icon grid</value></data>
   <data name="TabViewList" xml:space="preserve"><value>List</value></data>
@@ -1318,8 +1318,87 @@
   <data name="PagesArtGames" xml:space="preserve"><value>Games</value></data>
   <data name="PagesArtEdit" xml:space="preserve"><value>Edit</value></data>
   <data name="PagesArtWork" xml:space="preserve"><value>Work</value></data>
-  <data name="PagesHome" xml:space="preserve"><value>Home tab</value></data>
-  <data name="PagesAutomatic" xml:space="preserve"><value>Automatic · First visible regular tab</value></data>
-  <data name="PagesHomeHint" xml:space="preserve"><value>While your home tab is closed, the first visible regular tab is used. Restore your home tab to use it again.</value></data>
+  <data name="PagesHome" xml:space="preserve"><value>When opening DeckZ</value></data>
+  <data name="PagesAutomatic" xml:space="preserve"><value>First visible regular tab</value></data>
+  <data name="PagesHomeHint" xml:space="preserve"><value>Applies to normal launches and tray opens. A closed target falls back to the first regular tab until restored. The Win+X shortcut opens the tools tab directly.</value></data>
   <data name="PagesNoHome" xml:space="preserve"><value>All regular tabs are closed</value></data>
+  <data name="OpenLast" xml:space="preserve"><value>Last selected tab</value></data>
+  <data name="OpenSpecific" xml:space="preserve"><value>Specific tab</value></data>
+  <data name="KeysTitle" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="KeysHint" xml:space="preserve"><value>Choose or type a shortcut such as Ctrl+Alt+Z. Leave a row blank to disable it. Select Apply to save.</value></data>
+  <data name="KeysLauncher" xml:space="preserve"><value>Open DeckZ</value></data>
+  <data name="KeysWinX" xml:space="preserve"><value>Open Win+X tab</value></data>
+  <data name="KeysSearch" xml:space="preserve"><value>Windows Search</value></data>
+  <data name="KeysApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="KeysReset" xml:space="preserve"><value>Reset to defaults</value></data>
+  <data name="KeysReserved" xml:space="preserve"><value>Alt+Space may replace the active window menu. Windows may reserve shortcuts that include Win.</value></data>
+  <data name="KeysChoose" xml:space="preserve"><value>Choose</value></data>
+  <data name="KeysIdle" xml:space="preserve"><value>Not registered</value></data>
+  <data name="KeysOff" xml:space="preserve"><value>Off</value></data>
+  <data name="KeysOn" xml:space="preserve"><value>Registered</value></data>
+  <data name="KeysHidden" xml:space="preserve"><value>Show the Win+X tab in DeckZ settings.</value></data>
+  <data name="KeysPending" xml:space="preserve"><value>These shortcuts could not be registered. Change, retry or reset them in Settings.</value></data>
+  <data name="KeysState" xml:space="preserve"><value>Now</value></data>
+  <data name="KeysConflict" xml:space="preserve"><value>Duplicate or occupied. Changes were not applied. Change the key, retry or reset.</value></data>
+  <data name="KeysInvalid" xml:space="preserve"><value>Invalid shortcut. Change the key or reset.</value></data>
+  <data name="KeysFailed" xml:space="preserve"><value>Request failed. Check the app files and shortcut settings, then retry.</value></data>
+  <data name="KeysSearchFailed" xml:space="preserve"><value>Could not send Windows Search. Release the keys and retry.</value></data>
+  <data name="SectionTabBar" xml:space="preserve"><value>Tabs and home</value></data>
+  <data name="TabViewLines" xml:space="preserve"><value>Name lines</value></data>
+  <data name="TabViewOneLine" xml:space="preserve"><value>One line</value></data>
+  <data name="TabViewTwoLines" xml:space="preserve"><value>Wrap to two lines</value></data>
+  <data name="TabViewGapX" xml:space="preserve"><value>Horizontal gap (DIP)</value></data>
+  <data name="TabViewGapY" xml:space="preserve"><value>Vertical gap (DIP)</value></data>
+  <data name="TabViewAllHint" xml:space="preserve"><value>These defaults apply to all tabs without a custom view.</value></data>
+  <data name="TabViewPageHint" xml:space="preserve"><value>Changes apply only to the selected tab.</value></data>
+  <data name="TabViewCaptionHint" xml:space="preserve"><value>Long names can wrap automatically. Press Enter in Display text to choose a line break.</value></data>
+  <data name="TabViewListSize" xml:space="preserve"><value>List font size (DIP)</value></data>
+  <data name="CaptionBreakHint" xml:space="preserve"><value>Enter inserts a line break. Icons show up to two lines.</value></data>
+  <data name="BatchBreakHint" xml:space="preserve"><value>Shift+Enter inserts a line break. Enter moves to the next item.</value></data>
+  <data name="PagesIcons" xml:space="preserve"><value>Icons</value></data>
+  <data name="PagesEmoji" xml:space="preserve"><value>Emoji</value></data>
+  <data name="PagesClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="PagesSearchArt" xml:space="preserve"><value>Search icons or emoji</value></data>
+  <data name="PagesNoArt" xml:space="preserve"><value>No matches in this category. Try another keyword.</value></data>
+  <data name="PagesTint0" xml:space="preserve"><value>Use tab text color</value></data>
+  <data name="PagesTint1" xml:space="preserve"><value>Black or white</value></data>
+  <data name="PagesTint2" xml:space="preserve"><value>Red</value></data>
+  <data name="PagesTint3" xml:space="preserve"><value>Orange</value></data>
+  <data name="PagesTint4" xml:space="preserve"><value>Gold</value></data>
+  <data name="PagesTint5" xml:space="preserve"><value>Green</value></data>
+  <data name="PagesTint6" xml:space="preserve"><value>Blue</value></data>
+  <data name="PagesTint7" xml:space="preserve"><value>Violet</value></data>
+  <data name="PagesTint8" xml:space="preserve"><value>Pink</value></data>
+  <data name="ManagerLost" xml:space="preserve"><value>The settings or batch editor disconnected. Reopen the window and check your latest changes.</value></data>
+  <data name="DevPower" xml:space="preserve"><value>Execute power actions</value></data>
+  <data name="DevPowerHint" xml:space="preserve"><value>Applies to this Beta copy only. Turning off developer mode restores simulation. Hotkeys are unchanged.</value></data>
+  <data name="DevPowerEnable" xml:space="preserve"><value>Enable power actions</value></data>
+  <data name="DevPowerWarning" xml:space="preserve"><value>Lock, sleep and hibernate take effect immediately. Sign out, shut down and restart require confirmation.</value></data>
+  <data name="EdgeLiveMode" xml:space="preserve"><value>Live actions</value></data>
+  <data name="EdgeTestMode" xml:space="preserve"><value>Simulation only</value></data>
+  <data name="SettingsReload" xml:space="preserve"><value>Reload</value></data>
+  <data name="SettingsPending" xml:space="preserve"><value>Unapplied changes</value></data>
+  <data name="SettingsIndependent" xml:space="preserve"><value>Save separately in the editor.</value></data>
+  <data name="SettingsCloseQuestion" xml:space="preserve"><value>Discard changes and close Settings?</value></data>
+  <data name="SettingsQuitQuestion" xml:space="preserve"><value>Discard settings changes and quit DeckZ?</value></data>
+  <data name="SettingsReloadQuestion" xml:space="preserve"><value>Discard changes and reload?</value></data>
+  <data name="SettingsDiscardNote" xml:space="preserve"><value>Unapplied changes on every page will be lost. Completed actions and separate saves will be kept.</value></data>
+  <data name="SettingsDiscard" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="SettingsContinue" xml:space="preserve"><value>Keep editing</value></data>
+  <data name="SettingsConflict" xml:space="preserve"><value>Settings or tabs changed. Review your edits or reload before applying again.</value></data>
+  <data name="SettingsDiskConflict" xml:space="preserve"><value>Another program changed {0}. Check the file and restart DeckZ to keep the changes.</value></data>
+  <data name="SettingsRollbackError" xml:space="preserve"><value>Some files could not be restored. Copy the trial folder before restarting DeckZ to finish recovery.</value></data>
+  <data name="SettingsInvalid" xml:space="preserve"><value>Check the numeric ranges and required fields.</value></data>
+  <data name="SettingsDisconnected" xml:space="preserve"><value>Connection lost. Save status is unknown. Note your edits and check after reopening DeckZ.</value></data>
+  <data name="SettingsRestoreBlocked" xml:space="preserve"><value>Apply your changes or discard them with Reload before restoring.</value></data>
+  <data name="SettingsRecoveryNotice" xml:space="preserve"><value>Hiding or restoring the directory and reopening tabs take effect immediately.</value></data>
+  <data name="SettingsWinXNotice" xml:space="preserve"><value>Showing or hiding this tab and changing or restoring tools take effect immediately.</value></data>
+  <data name="SettingsCacheNotice" xml:space="preserve"><value>Clearing or moving the cache takes effect immediately.</value></data>
+  <data name="SettingsBackupNotice" xml:space="preserve"><value>Backups and exports use saved settings and exclude unapplied changes. Actions run immediately. Choose Apply to save the schedule.</value></data>
+  <data name="SettingsDevNotice" xml:space="preserve"><value>Developer controls take effect separately. Enabling real power actions requires confirmation.</value></data>
+  <data name="SettingsApplied" xml:space="preserve"><value>Changes applied</value></data>
+  <data name="SettingsReloaded" xml:space="preserve"><value>Reloaded saved settings from the main DeckZ process</value></data>
+  <data name="SettingsQuitExternal" xml:space="preserve"><value>Quitting now keeps the files on disk and discards any unsaved tab and item changes.</value></data>
+  <data name="SettingsTrialBackup" xml:space="preserve"><value>The trial stores settings and backups in app\TrialProfile. Export a backup before moving.</value></data>
+  <data name="SettingsReloadSource" xml:space="preserve"><value>Read saved settings from the main DeckZ process.</value></data>
 </root>

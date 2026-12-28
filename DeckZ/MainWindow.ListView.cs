@@ -28,6 +28,17 @@ public sealed partial class MainWindow
     private double ListRowPitch => TileAppearance.ListHeight(CurrentView) + 2;
     private static string ViewText(string key) => LocalizationManager.GetString("TabView" + key);
 
+    internal static IconGridOptions IconSettingsFor(TabViewItem tab) =>
+        EffectiveView(tab).Icons ?? GlobalView.Icons ?? LegacyIcons;
+
+    internal static IconGridOptions LegacyIcons => new IconGridOptions
+    {
+        Width = UserSettingsClass.TileWidth, Size = UserSettingsClass.LabelSize,
+        Font = UserSettingsClass.LabelFont, Alignment = UserSettingsClass.GridPosition
+    }.Normalize();
+
+    internal IconGridOptions CurrentIcons => IconSettingsFor(CurrentPage);
+
     internal bool CanSetTabView => singleEditor == null && !UserSettingsClass.RestartPending;
 
     internal void RefreshTabView()

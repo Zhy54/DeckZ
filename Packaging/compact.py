@@ -55,6 +55,10 @@ def package(source: Path, target: Path):
                         str(PROJECT / "DeckZ/Classes/WinXAvailability.cs")], check=True)
         (root / "deckz-show-v1.flag").touch()
         (root / "deckz-show-v2.flag").touch()
+        # Wire namespace, independent of the product version. See ProfileLocation.Resolve.
+        (root / "deckz-shelf-v1.flag").write_text("Beta1024.6", encoding="ascii")
+        (app / "deckz-test-profile").touch()
+        shutil.copy2(root / "DeckZ.exe", root / "DeckZ-1.0.2.4-beta.10.exe")
         root.rename(target)
 
 

@@ -15,6 +15,7 @@ namespace DeckZ
     {
         public static MainWindow MainWindow;
 
+        private readonly string[] managementArgs;
         private readonly int refusal = 5;
         private readonly ActivationChannel channel;
         private readonly LaunchRequest request = Activation.Parse(Environment.GetCommandLineArgs());
@@ -25,6 +26,15 @@ namespace DeckZ
             {
                 System.Diagnostics.Debug.WriteLine("[App] Constructor START");
                 if (!Activation.OrdinaryUser()) return;
+                var argv = Environment.GetCommandLineArgs();
+                if (argv.Length > 1 && argv[1] == ManagementProtocol.Switch)
+                {
+                    InitializeComponent();
+                    UserSettingsClass.TryReadSettingsFile();
+                    LocalizationManager.Initialize();
+                    managementArgs = argv;
+                    return;
+                }
                 if (request == LaunchRequest.WinXIfEnabled)
                 {
                     refusal = WinXAvailability.Check(ProfileLocation.Current.Root);
@@ -36,7 +46,9 @@ namespace DeckZ
          
                 // Initialize settings and localization BEFORE creating main window
                 System.Diagnostics.Debug.WriteLine("[App] Creating settings directories...");
+                SettingsFiles.Recover();
                 UserSettingsClass.CreateSettingsDirectories();
+                SettingsFiles.Track();
  
                 System.Diagnostics.Debug.WriteLine("[App] Reading settings file...");
                 UserSettingsClass.TryReadSettingsFile();
@@ -74,6 +86,12 @@ namespace DeckZ
             {
                 System.Diagnostics.Debug.WriteLine($"[App] OnLaunched called");
        
+                if (managementArgs != null)
+                {
+                    try { ManagementClient.Start(managementArgs); }
+                    catch (Exception error) { System.Diagnostics.Debug.WriteLine(error); Environment.ExitCode = 1; Exit(); }
+                    return;
+                }
                 if (channel == null) { Environment.ExitCode = refusal; Exit(); return; }
                 if (!channel.Primary)
                 {
@@ -89,8 +107,9 @@ namespace DeckZ
   
                 System.Diagnostics.Debug.WriteLine("[App] Activating MainWindow...");
                 var queue = MainWindow.DispatcherQueue;
-                if (request != LaunchRequest.Default) MainWindow.RequestShow(request);
-                _ = channel.ListenAsync(command => queue.TryEnqueue(() => MainWindow.RequestShow(command)));
+                MainWindow.RequestShow(request);
+                _ = channel.ListenAsync(command => queue.TryEnqueue(() => MainWindow.RequestShow(command)),
+                    command => MainWindow.ReceiveShelfAsync(command, queue));
                 MainWindow.Closed += (_, _) => channel.Dispose();
                 MainWindow.Activate();
                 System.Diagnostics.Debug.WriteLine("[App] MainWindow activated successfully");

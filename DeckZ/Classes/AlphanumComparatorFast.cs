@@ -1,102 +1,60 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace DeckZ.Classes
+namespace DeckZ.Classes;
+
+public class AlphanumComparatorFast : IComparer
 {
-    public class AlphanumComparatorFast : IComparer
+    public int Compare(object x, object y)
     {
-        public int Compare(object x, object y)
+        if (x is not string first || y is not string second || ReferenceEquals(first, second)) return 0;
+        ReadOnlySpan<char> left = first, right = second;
+
+        // Item files and groups normally start with a number. Only skip a common
+        // directory at a chunk boundary, preserving culture-sensitive comparisons
+        // for all other names (including props.json).
+        int start = left.LastIndexOfAny('\\', '/') + 1;
+        if (start > 0 && start < left.Length && start < right.Length &&
+            char.IsDigit(left[start]) && char.IsDigit(right[start]) &&
+            left[..start].SequenceEqual(right[..start]))
         {
-            string s1 = x as string;
-            if (s1 == null)
-            {
-                return 0;
-            }
-            string s2 = y as string;
-            if (s2 == null)
-            {
-                return 0;
-            }
-
-            int len1 = s1.Length;
-            int len2 = s2.Length;
-            int marker1 = 0;
-            int marker2 = 0;
-
-            // Walk through two the strings with two markers.
-            while (marker1 < len1 && marker2 < len2)
-            {
-                char ch1 = s1[marker1];
-                char ch2 = s2[marker2];
-
-                // Some buffers we can build up characters in for each chunk.
-                char[] space1 = new char[len1];
-                int loc1 = 0;
-                char[] space2 = new char[len2];
-                int loc2 = 0;
-
-                // Walk through all following characters that are digits or
-                // characters in BOTH strings starting at the appropriate marker.
-                // Collect char arrays.
-                do
-                {
-                    space1[loc1++] = ch1;
-                    marker1++;
-
-                    if (marker1 < len1)
-                    {
-                        ch1 = s1[marker1];
-                    }
-                    else
-                    {
-                        break;
-                    }
-                } while (char.IsDigit(ch1) == char.IsDigit(space1[0]));
-
-                do
-                {
-                    space2[loc2++] = ch2;
-                    marker2++;
-
-                    if (marker2 < len2)
-                    {
-                        ch2 = s2[marker2];
-                    }
-                    else
-                    {
-                        break;
-                    }
-                } while (char.IsDigit(ch2) == char.IsDigit(space2[0]));
-
-                // If we have collected numbers, compare them numerically.
-                // Otherwise, if we have strings, compare them alphabetically.
-                string str1 = new string(space1);
-                string str2 = new string(space2);
-
-                int result;
-
-                if (char.IsDigit(space1[0]) && char.IsDigit(space2[0]))
-                {
-                    int thisNumericChunk = int.Parse(str1);
-                    int thatNumericChunk = int.Parse(str2);
-                    result = thisNumericChunk.CompareTo(thatNumericChunk);
-                }
-                else
-                {
-                    result = str1.CompareTo(str2);
-                }
-
-                if (result != 0)
-                {
-                    return result;
-                }
-            }
-            return len1 - len2;
+            left = left[start..];
+            right = right[start..];
         }
+
+        while (!left.IsEmpty && !right.IsEmpty)
+        {
+            bool digitsLeft = char.IsDigit(left[0]), digitsRight = char.IsDigit(right[0]);
+            int a = ChunkLength(left, digitsLeft), b = ChunkLength(right, digitsRight);
+            int result = digitsLeft && digitsRight
+                ? CompareDigits(left[..a], right[..b])
+                : left[..a].CompareTo(right[..b], StringComparison.CurrentCulture);
+            if (result != 0) return result;
+            left = left[a..];
+            right = right[b..];
+        }
+        return first.Length - second.Length;
+    }
+
+    private static int ChunkLength(ReadOnlySpan<char> text, bool digits)
+    {
+        int n = 1;
+        while (n < text.Length && char.IsDigit(text[n]) == digits) n++;
+        return n;
+    }
+
+    private static double Digit(char c) => char.IsAsciiDigit(c) ? c - '0' : char.GetNumericValue(c);
+
+    private static int CompareDigits(ReadOnlySpan<char> left, ReadOnlySpan<char> right)
+    {
+        // Never narrow a digit run to a machine integer. Non-ASCII decimal
+        // digits and leading zeroes follow the same rules as before.
+        while (!left.IsEmpty && Digit(left[0]) == 0) left = left[1..];
+        while (!right.IsEmpty && Digit(right[0]) == 0) right = right[1..];
+        int result = left.Length.CompareTo(right.Length);
+        for (int i = 0; result == 0 && i < left.Length; i++)
+            result = Digit(left[i]).CompareTo(Digit(right[i]));
+        return result;
     }
 }
 

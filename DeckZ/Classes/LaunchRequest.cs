@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace DeckZ.Classes;
 
-internal enum LaunchRequest : byte { Default, Show, WinX, Home, WinXIfEnabled }
+internal enum LaunchRequest : byte { Default, Show, WinX, Home, WinXIfEnabled, Open }
 
 internal static class Activation
 {
@@ -19,6 +19,7 @@ internal static class Activation
         WinXAvailability.ConditionalShow => LaunchRequest.WinXIfEnabled,
         "--show-winx" => LaunchRequest.WinX,
         "--show" => LaunchRequest.Show,
+        "--open" => LaunchRequest.Open,
         _ => LaunchRequest.Default
     } : LaunchRequest.Default;
 
@@ -82,7 +83,7 @@ internal sealed class ActivationChannel : IDisposable
         catch (Exception ex) { return Failed(ex.ToString()); }
     }
 
-    internal async Task ListenAsync(Func<LaunchRequest, bool> enqueue)
+    internal async Task ListenAsync(Func<LaunchRequest, bool> enqueue, Func<LaunchRequest, Task<byte>> shelf = null)
     {
         var cancel = shutdown.Token;
         while (!cancel.IsCancellationRequested)
@@ -95,9 +96,16 @@ internal sealed class ActivationChannel : IDisposable
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
                 timeout.CancelAfter(1500);
                 var data = new byte[1];
-                if (await pipe.ReadAsync(data, timeout.Token).ConfigureAwait(false) == 1 &&
-                    data[0] <= (byte)LaunchRequest.WinXIfEnabled && enqueue((LaunchRequest)data[0]))
-                    await pipe.WriteAsync(new byte[] { 1 }, timeout.Token).ConfigureAwait(false);
+                if (await pipe.ReadAsync(data, timeout.Token).ConfigureAwait(false) != 1) continue;
+                byte status;
+                if (shelf != null && data[0] is 0x41 or 0x42)
+                {
+                    var command = data[0] == 0x41 ? LaunchRequest.Home : LaunchRequest.WinXIfEnabled;
+                    status = await shelf(command).WaitAsync(timeout.Token).ConfigureAwait(false);
+                }
+                else if (data[0] <= (byte)LaunchRequest.Open && enqueue((LaunchRequest)data[0])) status = 1;
+                else continue;
+                await pipe.WriteAsync(new byte[] { status }, timeout.Token).ConfigureAwait(false);
             }
             catch (OperationCanceledException) { }
             catch (Exception ex)
@@ -121,10 +129,11 @@ internal sealed class LaunchQueue
 {
     private bool ready;
     private LaunchRequest? pending;
+    internal bool Ready => ready;
     internal LaunchRequest? Receive(LaunchRequest request)
     {
         if (ready) return request;
-        if (pending == null || request is LaunchRequest.Home or LaunchRequest.WinX or LaunchRequest.WinXIfEnabled)
+        if (pending == null || request is LaunchRequest.Open or LaunchRequest.Home or LaunchRequest.WinX or LaunchRequest.WinXIfEnabled)
             pending = request;
         return null;
     }

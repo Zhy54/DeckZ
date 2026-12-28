@@ -241,7 +241,7 @@
     <value>设置</value>
   </data>
   <data name="SettingsSubtitle" xml:space="preserve">
-    <value>更改设置后会自动保存。</value>
+    <value>应用所有页面的更改。</value>
   </data>
   <data name="SettingsFullscreenHeader" xml:space="preserve">
     <value>启用全屏</value>
@@ -298,16 +298,16 @@
     <value>全局快捷键</value>
   </data>
   <data name="SettingsGlobalHotkeyDescription" xml:space="preserve">
-    <value>在任意位置按快捷键可显示或隐藏 DeckZ。点击可更改快捷键。</value>
+    <value>DeckZ 启动后注册快捷键，收起到托盘时仍可使用，退出后释放。</value>
   </data>
   <data name="SettingsLanguageHeader" xml:space="preserve">
     <value>语言</value>
   </data>
   <data name="SettingsLanguageDescription" xml:space="preserve">
-    <value>选择首选语言。需要重启才能生效。</value>
+    <value>应用后切换界面语言。</value>
   </data>
   <data name="HotkeyTooltip" xml:space="preserve">
-    <value>点击更改快捷键</value>
+    <value>管理快捷键</value>
   </data>
   <data name="SettingsBackupRestoreTitle" xml:space="preserve">
     <value>备份与还原</value>
@@ -319,7 +319,7 @@
     <value>导出设置</value>
   </data>
   <data name="SettingsExportDescription" xml:space="preserve">
-    <value>将设置、项目和标签页保存到一个文件中。</value>
+    <value>导出已保存的设置、项目和标签页，不含未应用的更改。</value>
   </data>
   <data name="SettingsExportButton" xml:space="preserve">
     <value>导出…</value>
@@ -1170,10 +1170,10 @@
   <data name="SectionLayout" xml:space="preserve"><value>布局与外观</value></data>
   <data name="SectionEditing" xml:space="preserve"><value>编辑</value></data>
   <data name="SectionBackup" xml:space="preserve"><value>备份与还原</value></data>
-  <data name="SectionCache" xml:space="preserve"><value>缓存</value></data>
+  <data name="SectionCache" xml:space="preserve"><value>图标缓存</value></data>
   <data name="SectionAbout" xml:space="preserve"><value>关于</value></data>
   <data name="SectionSnap" xml:space="preserve"><value>调整窗口时吸附到图标网格</value></data>
-  <data name="SectionSnapHint" xml:space="preserve"><value>调整窗口时自动对齐整格，边缘亮起表示已吸附。可在高级设置中调整距离。</value></data>
+  <data name="SectionSnapHint" xml:space="preserve"><value>调整窗口大小时对齐整行、整列，边缘亮起表示已吸附。</value></data>
   <data name="SnapWidth" xml:space="preserve"><value>已吸附 · 宽度</value></data>
   <data name="SnapHeight" xml:space="preserve"><value>已吸附 · 高度</value></data>
   <data name="SnapBoth" xml:space="preserve"><value>已吸附 · 宽度和高度</value></data>
@@ -1220,11 +1220,11 @@
   <data name="WinXPerformance" xml:space="preserve"><value>性能监视器</value></data>
   <data name="WinXEnvironment" xml:space="preserve"><value>环境变量</value></data>
   <data name="WinXUpdate" xml:space="preserve"><value>Windows 更新</value></data>
-  <data name="WinXUseAltX" xml:space="preserve"><value>使用 Alt+X 唤起 Win+X 标签页</value></data>
+  <data name="WinXUseAltX" xml:space="preserve"><value>Win+X 页快捷键</value></data>
   <data name="WinXTryAltX" xml:space="preserve"><value>重试注册 Alt+X</value></data>
   <data name="WinXAltXOccupied" xml:space="preserve"><value>Alt+X 已被占用。</value></data>
   <data name="WinXAltXRegistered" xml:space="preserve"><value>Alt+X 已注册。</value></data>
-  <data name="WinXAltXHidden" xml:space="preserve"><value>显示 Win+X 标签页后将注册 Alt+X。</value></data>
+  <data name="WinXAltXHidden" xml:space="preserve"><value>关闭此页会释放对应快捷键。</value></data>
   <data name="WinXAltXTrialOff" xml:space="preserve"><value>试用版默认关闭 Alt+X。</value></data>
   <data name="WinXAltXOff" xml:space="preserve"><value>Alt+X 已关闭。</value></data>
   <data name="WinXAltXSaveFailed" xml:space="preserve"><value>无法保存 Alt+X 设置。</value></data>
@@ -1318,8 +1318,87 @@
   <data name="PagesArtGames" xml:space="preserve"><value>游戏</value></data>
   <data name="PagesArtEdit" xml:space="preserve"><value>编辑</value></data>
   <data name="PagesArtWork" xml:space="preserve"><value>工作</value></data>
-  <data name="PagesHome" xml:space="preserve"><value>主页</value></data>
-  <data name="PagesAutomatic" xml:space="preserve"><value>自动 · 首个可见的普通标签页</value></data>
-  <data name="PagesHomeHint" xml:space="preserve"><value>指定的主页关闭时，暂用首个可见的普通标签页。恢复后继续使用指定主页。</value></data>
+  <data name="PagesHome" xml:space="preserve"><value>打开 DeckZ 时</value></data>
+  <data name="PagesAutomatic" xml:space="preserve"><value>首个可见的普通页</value></data>
+  <data name="PagesHomeHint" xml:space="preserve"><value>普通启动和托盘打开时按此设置选页。指定页关闭后暂用首个普通页，恢复后重新使用指定页。Win+X 快捷键直达工具页。</value></data>
   <data name="PagesNoHome" xml:space="preserve"><value>普通标签页均已关闭</value></data>
+  <data name="OpenLast" xml:space="preserve"><value>上次选中的页</value></data>
+  <data name="OpenSpecific" xml:space="preserve"><value>指定页</value></data>
+  <data name="KeysTitle" xml:space="preserve"><value>快捷键</value></data>
+  <data name="KeysHint" xml:space="preserve"><value>选择或输入组合键，例如 Ctrl+Alt+Z。留空可停用该项。修改后点“应用”。</value></data>
+  <data name="KeysLauncher" xml:space="preserve"><value>打开 DeckZ</value></data>
+  <data name="KeysWinX" xml:space="preserve"><value>打开 Win+X 页</value></data>
+  <data name="KeysSearch" xml:space="preserve"><value>Windows 搜索</value></data>
+  <data name="KeysApply" xml:space="preserve"><value>应用</value></data>
+  <data name="KeysReset" xml:space="preserve"><value>恢复默认</value></data>
+  <data name="KeysReserved" xml:space="preserve"><value>Alt+Space 可能替代当前窗口的系统菜单。含 Win 的组合可能由系统保留。</value></data>
+  <data name="KeysChoose" xml:space="preserve"><value>选择</value></data>
+  <data name="KeysIdle" xml:space="preserve"><value>尚未注册</value></data>
+  <data name="KeysOff" xml:space="preserve"><value>关闭</value></data>
+  <data name="KeysOn" xml:space="preserve"><value>已注册</value></data>
+  <data name="KeysHidden" xml:space="preserve"><value>请先在 DeckZ 设置中显示 Win+X 页。</value></data>
+  <data name="KeysPending" xml:space="preserve"><value>以上快捷键未能注册。请到设置中换键、重试或恢复默认。</value></data>
+  <data name="KeysState" xml:space="preserve"><value>当前</value></data>
+  <data name="KeysConflict" xml:space="preserve"><value>组合重复或已被占用。本次修改未应用，请换键、重试或恢复默认。</value></data>
+  <data name="KeysInvalid" xml:space="preserve"><value>组合不可用。请换键或恢复默认。</value></data>
+  <data name="KeysFailed" xml:space="preserve"><value>请求失败。请检查程序目录和快捷键设置后重试。</value></data>
+  <data name="KeysSearchFailed" xml:space="preserve"><value>Windows 搜索未发出。请松开按键后重试。</value></data>
+  <data name="SectionTabBar" xml:space="preserve"><value>标签栏与主页</value></data>
+  <data name="TabViewLines" xml:space="preserve"><value>名称行数</value></data>
+  <data name="TabViewOneLine" xml:space="preserve"><value>一行</value></data>
+  <data name="TabViewTwoLines" xml:space="preserve"><value>最多两行，自动换行</value></data>
+  <data name="TabViewGapX" xml:space="preserve"><value>水平间距（DIP）</value></data>
+  <data name="TabViewGapY" xml:space="preserve"><value>垂直间距（DIP）</value></data>
+  <data name="TabViewAllHint" xml:space="preserve"><value>全局设置适用于所有沿用默认视图的标签页。</value></data>
+  <data name="TabViewPageHint" xml:space="preserve"><value>当前修改只影响选中的标签页。</value></data>
+  <data name="TabViewCaptionHint" xml:space="preserve"><value>长名称可自动换行。编辑项目时，在「显示文本」中按 Enter 可指定换行位置。</value></data>
+  <data name="TabViewListSize" xml:space="preserve"><value>列表字号（DIP）</value></data>
+  <data name="CaptionBreakHint" xml:space="preserve"><value>按 Enter 换行，图标下最多显示两行</value></data>
+  <data name="BatchBreakHint" xml:space="preserve"><value>Shift+Enter 换行，Enter 移到下一项</value></data>
+  <data name="PagesIcons" xml:space="preserve"><value>图标</value></data>
+  <data name="PagesEmoji" xml:space="preserve"><value>表情符号</value></data>
+  <data name="PagesClear" xml:space="preserve"><value>清除</value></data>
+  <data name="PagesSearchArt" xml:space="preserve"><value>搜索图标或表情符号</value></data>
+  <data name="PagesNoArt" xml:space="preserve"><value>当前分类没有匹配项，试试其他关键词。</value></data>
+  <data name="PagesTint0" xml:space="preserve"><value>跟随标签文字颜色</value></data>
+  <data name="PagesTint1" xml:space="preserve"><value>黑白</value></data>
+  <data name="PagesTint2" xml:space="preserve"><value>红色</value></data>
+  <data name="PagesTint3" xml:space="preserve"><value>橙色</value></data>
+  <data name="PagesTint4" xml:space="preserve"><value>金色</value></data>
+  <data name="PagesTint5" xml:space="preserve"><value>绿色</value></data>
+  <data name="PagesTint6" xml:space="preserve"><value>蓝色</value></data>
+  <data name="PagesTint7" xml:space="preserve"><value>紫色</value></data>
+  <data name="PagesTint8" xml:space="preserve"><value>粉色</value></data>
+  <data name="ManagerLost" xml:space="preserve"><value>设置或批量编辑进程已断开。请重新打开窗口，确认最近的修改是否已保存。</value></data>
+  <data name="DevPower" xml:space="preserve"><value>真实执行电源操作</value></data>
+  <data name="DevPowerHint" xml:space="preserve"><value>仅对这份 Beta 生效。关闭开发者模式后恢复模拟。快捷键不受影响。</value></data>
+  <data name="DevPowerEnable" xml:space="preserve"><value>开启真实操作</value></data>
+  <data name="DevPowerWarning" xml:space="preserve"><value>锁定、睡眠和休眠会立即执行。注销、关机和重启需再次确认。</value></data>
+  <data name="EdgeLiveMode" xml:space="preserve"><value>真实执行</value></data>
+  <data name="EdgeTestMode" xml:space="preserve"><value>仅模拟</value></data>
+  <data name="SettingsReload" xml:space="preserve"><value>重新加载</value></data>
+  <data name="SettingsPending" xml:space="preserve"><value>有未应用的更改</value></data>
+  <data name="SettingsIndependent" xml:space="preserve"><value>在编辑器中单独保存。</value></data>
+  <data name="SettingsCloseQuestion" xml:space="preserve"><value>放弃更改并关闭设置？</value></data>
+  <data name="SettingsQuitQuestion" xml:space="preserve"><value>放弃设置更改并退出 DeckZ？</value></data>
+  <data name="SettingsReloadQuestion" xml:space="preserve"><value>放弃更改并重新加载？</value></data>
+  <data name="SettingsDiscardNote" xml:space="preserve"><value>所有页面尚未应用的更改都会丢失。已执行的操作和单独保存的内容会保留。</value></data>
+  <data name="SettingsDiscard" xml:space="preserve"><value>放弃更改</value></data>
+  <data name="SettingsContinue" xml:space="preserve"><value>继续编辑</value></data>
+  <data name="SettingsConflict" xml:space="preserve"><value>设置或标签页已变化，无法应用。请检查更改，或重新加载后再编辑。</value></data>
+  <data name="SettingsDiskConflict" xml:space="preserve"><value>{0} 已被其他程序修改。为保留文件内容，请先核对文件，再重启 DeckZ。</value></data>
+  <data name="SettingsRollbackError" xml:space="preserve"><value>配置文件未能全部还原。请先保留试用目录副本，再重启 DeckZ 完成恢复。</value></data>
+  <data name="SettingsInvalid" xml:space="preserve"><value>请检查数值范围和必填项。</value></data>
+  <data name="SettingsDisconnected" xml:space="preserve"><value>与 DeckZ 的连接已中断，保存结果无法确认。请记下修改内容，重开后核对。</value></data>
+  <data name="SettingsRestoreBlocked" xml:space="preserve"><value>还原前请先应用更改，或用“重新加载”放弃更改。</value></data>
+  <data name="SettingsRecoveryNotice" xml:space="preserve"><value>隐藏或恢复目录、恢复标签页会立即生效。</value></data>
+  <data name="SettingsWinXNotice" xml:space="preserve"><value>显示或隐藏标签页、增减和恢复工具会立即生效。</value></data>
+  <data name="SettingsCacheNotice" xml:space="preserve"><value>清理或迁移缓存会立即执行。</value></data>
+  <data name="SettingsBackupNotice" xml:space="preserve"><value>备份和导出使用已保存的配置，不含未应用的更改。操作立即执行，备份周期需点“应用”。</value></data>
+  <data name="SettingsDevNotice" xml:space="preserve"><value>开发者选项单独生效。开启真实电源操作需要确认。</value></data>
+  <data name="SettingsApplied" xml:space="preserve"><value>已应用</value></data>
+  <data name="SettingsReloaded" xml:space="preserve"><value>已从 DeckZ 主进程重新加载设置</value></data>
+  <data name="SettingsQuitExternal" xml:space="preserve"><value>现在退出将保留磁盘上的文件，放弃本次尚未保存的页签和项目改动。</value></data>
+  <data name="SettingsTrialBackup" xml:space="preserve"><value>试用版把设置和备份保存在 app\TrialProfile 目录下。迁移前请先导出备份。</value></data>
+  <data name="SettingsReloadSource" xml:space="preserve"><value>从 DeckZ 主进程读取已保存的设置。</value></data>
 </root>

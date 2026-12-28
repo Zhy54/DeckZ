@@ -1,136 +1,117 @@
 using DeckZ.Classes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Automation;
 using System;
+using System.IO;
+using System.Reflection;
 
-namespace DeckZ
+namespace DeckZ;
+
+public sealed partial class SettingsWindow : WinUIEx.WindowEx
 {
-    /// <summary>
-    /// Settings window - partial classes split into:
-    /// - SettingsWindow.Localization.cs (localization and UI updates)
-    /// - SettingsWindow.Cache.cs (cache management)
-    /// - SettingsWindow.Hotkey.cs (hotkey configuration)
-  /// - SettingsWindow.Settings.cs (toggle switches and settings)
-    /// </summary>
-    public sealed partial class SettingsWindow : WinUIEx.WindowEx
+    bool closed, ready;
+    int requested;
+    ManagedPage requestedTab;
+    internal SettingsWindow(string target = "settings")
     {
-  public SettingsWindow()
-     {
-            this.InitializeComponent();
-            AboutDetails.DeveloperRequested += RevealDeveloper;
-            InitializeSections();
-            PlaceOnLauncherScreen();
-  
-            // Subscribe to language change event
- LocalizationManager.LanguageChanged += OnLanguageChanged;
-            this.Closed += (sender, args) => LocalizationManager.LanguageChanged -= OnLanguageChanged;
-   }
-
-   /// <summary>
-        /// Handle language change event
-        /// </summary>
-        private void OnLanguageChanged(object sender, EventArgs e)
+        InitializeComponent();
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Resources", "icon.ico"));
+        PlaceOnLauncherScreen();
+        InitializeSections();
+        ResetDraft(ManagementClient.Current.State);
+        requested = target == "views" ? 1 : target == "recovery" ? 2 : 0;
+        AppWindow.Closing += ClosingSettings;
+        Closed += (_, _) =>
         {
-      // Update UI on the UI thread
-            DispatcherQueue.TryEnqueue(() =>
-          {
-         UpdateSettingsWindowUI();
-            });
+            closed = true;
+            ++cacheReadId;
+            ++identityGeneration;
+            if (pages[8] != null) AboutDetails.DeveloperRequested -= RevealDeveloper;
+        };
+    }
+
+    void Container_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (ready) return;
+        PlaceOnLauncherScreen();
+        ready = true;
+        Navigate(requested);
+        if (requested == 1) ShowPageViewSettings(requestedTab);
+        if (UserSettingsClass.RestartPending) Restored();
+        ShowBrand(Navigation.IsPaneOpen);
+        ResizeContent();
+    }
+
+    void LocalizeShell()
+    {
+        Title = T("SettingsTitle") + "-Deck";
+        string version = typeof(SettingsWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion?.Replace("-beta.", " Beta ") ?? ProfileLocation.TrialVersion;
+        BrandVersion.Text = version;
+        CompactBrand.Text = "DeckZ   " + version;
+        for (int i = 0; i < links.Length; i++)
+        {
+            string label = SectionText(sectionKeys[i]);
+            links[i].Content = label;
+            AutomationProperties.SetName(links[i], label);
+            ToolTipService.SetToolTip(links[i], label);
         }
+        ApplyLabel.Text = T("Editor_Apply");
+        ReloadLabel.Text = T("SettingsReload");
+        AutomationProperties.SetName(Apply, ApplyLabel.Text);
+        AutomationProperties.SetName(Reload, ReloadLabel.Text);
+        AutomationProperties.SetHelpText(Reload, T("SettingsReloadSource"));
+        ToolTipService.SetToolTip(Reload, T("SettingsReloadSource"));
+        ToolTipService.SetToolTip(Apply, T("SettingsSubtitle"));
+    }
 
-  // Event Handlers
-        private void Container_Loaded(object sender, RoutedEventArgs e)
+    void WirePage(int index)
+    {
+        switch (index)
         {
-          PlaceOnLauncherScreen();
-          // Set placeholder titlebar for now, before WASDK 1.6
-      this.ExtendsContentIntoTitleBar = true;
-            this.SetTitleBar(AppTitleBar);
-
-        // Set Window icon
-          UIFunctionsClass.SetWindowIcon(this);
-
-     // Set Window Background
-        UIFunctionsClass.SetWindowBackground(this, ContainerFallbackBackgroundBrush);
-
-  // Disable maximise
-         UIFunctionsClass.PreventWindowMaximise(this);
-
-    // Initialize UI with localized text
-  UpdateSettingsWindowUI();
-
-            // Update the textbox and slider to show correct values
-        FullscreenToggleSwitch.IsOn = UserSettingsClass.UseFullscreen;
-        // UpdateSettingsWindowUI restores the selection by its stable index.
-    
-            // Reading a legacy preference or opening Settings must never register this copy.
-            StartWithWindowsToggleSwitch.Toggled -= StartWithWindowsToggleSwitch_Toggled;
-            StartWithWindowsToggleSwitch.IsOn = StartupManager.IsRegistered();
-            if (ProfileLocation.Current.IsTest)
-            {
-                StartWithWindowsToggleSwitch.IsEnabled = false;
-                HotkeyButton.IsEnabled = false;
-            }
-            StartWithWindowsToggleSwitch.Toggled += StartWithWindowsToggleSwitch_Toggled;
-
-            WindowTitleSuffixBox.Text = ProfileStore.Options.WindowTitleSuffix ?? "";
-            SyncLayout();
-            MultiRowTabs.Toggled += (_,_) => App.MainWindow.SetTabLayout(MultiRowTabs.IsOn);
-            DefaultBatch.IsOn = ProfileStore.Options.Batch;
-            DefaultBatch.Toggled += (_, _) => ProfileStore.Change(ProfileStore.Options with { Batch = DefaultBatch.IsOn });
-            InitializeTileOptions();
-            KeepOpenOnLaunchToggleSwitch.IsOn = !UserSettingsClass.MinimizeOnItemLaunch;
-            KeepInTaskbarToggleSwitch.IsOn = UserSettingsClass.KeepInTaskbar;
-            AlwaysOnTopToggleSwitch.IsOn = UserSettingsClass.AlwaysOnTop;
-            KeepOpenOnLaunchToggleSwitch.Toggled += KeepOpenOnLaunchToggleSwitch_Toggled;
-            KeepInTaskbarToggleSwitch.Toggled += KeepInTaskbarToggleSwitch_Toggled;
-            AlwaysOnTopToggleSwitch.Toggled += AlwaysOnTopToggleSwitch_Toggled;
-            KeepOpenOnLaunchToggleSwitch.Unloaded += (s, e) => KeepOpenOnLaunchToggleSwitch.Toggled -= KeepOpenOnLaunchToggleSwitch_Toggled;
-            KeepInTaskbarToggleSwitch.Unloaded += (s, e) => KeepInTaskbarToggleSwitch.Toggled -= KeepInTaskbarToggleSwitch_Toggled;
-            AlwaysOnTopToggleSwitch.Unloaded += (s, e) => AlwaysOnTopToggleSwitch.Toggled -= AlwaysOnTopToggleSwitch_Toggled;
-
-    // Update hotkey button text
-            UpdateHotkeyButtonText();
-
-
-       // Set language selection
-            SetLanguageSelection();
-
- // Create event handlers for the textbox and slider to update settings when their value is changed
-     // We only create the event handlers here to prevent them from firing when the window loads
-  // Since we are updating the settings using these event handlers, if they fire when the window is created, 
-            // they will write wrong (blank) values to the UserSettingsClass
-  FullscreenToggleSwitch.Toggled += FullscreenToggleSwitch_Toggled;
-            GridAlignComboBox.SelectionChanged += GridAlignComboBox_SelectionChanged;
-
- // Make sure to unsubscribe from the event handlers after
-        FullscreenToggleSwitch.Unloaded += (s, e) => FullscreenToggleSwitch.Toggled -= FullscreenToggleSwitch_Toggled;
-     GridAlignComboBox.Unloaded += (s, e) => GridAlignComboBox.SelectionChanged -= GridAlignComboBox_SelectionChanged;
-      }
-
-        private async void ApplyWindowTitleSuffix_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                ProfileStore.Change(ProfileStore.Options with { WindowTitleSuffix = WindowTitleSuffixBox.Text.Trim() });
-                WindowTitleSuffixBox.Text = ProfileStore.Options.WindowTitleSuffix ?? "";
-                App.MainWindow.UpdateWindowTitle();
-            }
-            catch (Exception error)
-            {
-                await new ContentDialog
+            case 0:
+                FullscreenToggleSwitch.Toggled += (_, _) => ChangeWindow(draft.Window with { Fullscreen = FullscreenToggleSwitch.IsOn });
+                KeepOpenOnLaunchToggleSwitch.Toggled += (_, _) => ChangeWindow(draft.Window with { Hide = !KeepOpenOnLaunchToggleSwitch.IsOn });
+                KeepInTaskbarToggleSwitch.Toggled += (_, _) => ChangeWindow(draft.Window with { Taskbar = KeepInTaskbarToggleSwitch.IsOn });
+                AlwaysOnTopToggleSwitch.Toggled += (_, _) => ChangeWindow(draft.Window with { Pin = AlwaysOnTopToggleSwitch.IsOn });
+                LanguageComboBox.SelectionChanged += (_, _) =>
                 {
-                    XamlRoot = Container.XamlRoot,
-                    Title = LocalizationManager.GetString("WindowTitleSuffix"),
-                    Content = error.Message,
-                    CloseButtonText = LocalizationManager.GetString("ButtonClose")
-                }.ShowAsync();
-            }
-        }
-
-      private void CloseButton_Click(object sender, RoutedEventArgs e)
-        {
-            // Close Window
- this.Close();
+                    if (LanguageComboBox.SelectedItem is ComboBoxItem item)
+                        ChangeWindow(draft.Window with { Language = (string)item.Tag });
+                };
+                StartWithWindowsToggleSwitch.Toggled += (_, _) =>
+                {
+                    if (loading || ProfileLocation.Current.IsTest) return;
+                    ManagementClient.Current.Send(new("preference", "StartWithWindows", StartWithWindowsToggleSwitch.IsOn));
+                    loading = true;
+                    try { StartWithWindowsToggleSwitch.IsOn = StartupManager.IsRegistered(); }
+                    finally { loading = false; }
+                };
+                break;
+            case 1: InitializeTabViews(); WatchNumbers(1); break;
+            case 2: MultiRowTabs.Toggled += (_, _) => EditOptions(draft.Options with { MultiRow = MultiRowTabs.IsOn }); break;
+            case 3:
+                WindowTitleSuffixBox.TextChanging += (_, _) => EditOptions(draft.Options with { WindowTitleSuffix = WindowTitleSuffixBox.Text.Trim() });
+                WatchNumbers(3);
+                CaptureBox.ValueChanged += (_, _) => ChangeRanges();
+                ReleaseBox.ValueChanged += (_, _) => ChangeRanges();
+                ResetSnap.Click += (_, _) => { ChangeSnap(draft.Snap with { Capture = 15, Release = 30 }); LoadRanges(); };
+                SnapSwitch.Toggled += (_, _) =>
+                {
+                    if (!loading && !SnapSwitch.IsOn && invalid.ContainsValue(3))
+                    {
+                        SnapSwitch.IsOn = true;
+                        Error(T("SettingsInvalid"));
+                        return;
+                    }
+                    SnapFields.Visibility = ShowIf(SnapSwitch.IsOn);
+                    ChangeSnap(draft.Snap with { Enabled = SnapSwitch.IsOn });
+                };
+                break;
+            case 4: DefaultBatch.Toggled += (_, _) => EditOptions(draft.Options with { Batch = DefaultBatch.IsOn }); break;
+            case 7: BackupSwitch.Toggled += (_, _) => saveSchedule?.Invoke(); break;
+            case 8: AboutDetails.DeveloperRequested += RevealDeveloper; break;
         }
     }
 }

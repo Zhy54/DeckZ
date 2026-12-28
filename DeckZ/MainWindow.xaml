@@ -218,7 +218,7 @@
                         <ScrollViewer x:Name="RowViewport" MaxHeight="180"
                             HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
                             HorizontalContentAlignment="Stretch">
-                            <StackPanel x:Name="TabRows" Spacing="1" Margin="4,1" HorizontalAlignment="Left" />
+                            <StackPanel x:Name="TabRows" Spacing="0" Margin="4,1" HorizontalAlignment="Left" />
                         </ScrollViewer>
                         <Button x:Name="AddRowTab" Grid.Column="1"
                             VerticalAlignment="Bottom" Width="32" Height="32" Padding="0" Margin="0,2">
@@ -363,6 +363,8 @@
                             SelectionMode="None">
                             <GridView.ItemContainerStyle>
                                 <Style TargetType="GridViewItem">
+                                    <Setter Property="Margin" Value="0" />
+                                    <Setter Property="Padding" Value="0" />
                                     <!--  Set a background property for GridViewItem for drag and drop events to work properly  -->
                                     <Setter Property="Background" Value="Transparent" />
                                 </Style>

@@ -11,17 +11,18 @@ public sealed partial class SettingsWindow
 {
     private static string AccountText(string key) => LocalizationManager.GetString("Edge" + key);
 
+    int identityGeneration;
     private async void BuildAccountSettings()
     {
         if (UserSettingsClass.RestartPending) return;
         var body = new StackPanel { Spacing = 10 };
         AccountDisplayCard.Content = body;
-        var options = ProfileStore.Options;
+        var options = draft.Options;
+        int generation = ++identityGeneration;
         var defaultIdentity = await WindowsAccount.ReadAsync(options with { AccountName = null, AccountPicture = null });
         var current = options.AccountName == null && options.AccountPicture == null
             ? defaultIdentity : await WindowsAccount.ReadAsync(options);
-        string selectedPicture = null;
-        string picture = options.AccountPicture;
+        if (generation != identityGeneration || closed) return;
         var name = new TextBox
         {
             Header = AccountText("Name"),
@@ -42,19 +43,24 @@ public sealed partial class SettingsWindow
             error.Text = text;
             error.Visibility = Visibility.Visible;
         }
-        name.TextChanged += (_, _) =>
-            preview.DisplayName = string.IsNullOrWhiteSpace(name.Text) ? defaultIdentity.Name : name.Text.Trim();
+        name.TextChanging += (_, _) =>
+        {
+            if (generation != identityGeneration || closed) return;
+            string value = name.Text.Trim();
+            preview.DisplayName = value.Length == 0 ? defaultIdentity.Name : value;
+            EditOptions(draft.Options with { AccountName = value.Length == 0 ? null : value });
+        };
         resetName.Click += (_, _) => name.Text = "";
         resetPicture.Click += (_, _) =>
         {
-            selectedPicture = picture = null;
+            pendingPicture = null;
+            EditOptions(draft.Options with { AccountPicture = null });
             preview.ProfilePicture = defaultIdentity.Picture;
             error.Visibility = Visibility.Collapsed;
         };
 
-        var apply = new Button { Content = AccountText("Apply") };
         var actions = new FlowLine();
-        foreach (var button in new[] { resetName, choosePicture, resetPicture, apply })
+        foreach (var button in new[] { resetName, choosePicture, resetPicture })
             actions.Children.Add(button);
         foreach (var element in new FrameworkElement[] { name, preview, actions, error })
             body.Children.Add(element);
@@ -65,11 +71,14 @@ public sealed partial class SettingsWindow
                 Filter = AccountText("ImageFiles") + "|*.png;*.jpg;*.jpeg;*.bmp;*.gif"
             };
             if (picker.ShowDialog() != Forms.DialogResult.OK) return;
-            apply.IsEnabled = choosePicture.IsEnabled = resetPicture.IsEnabled = false;
+            choosePicture.IsEnabled = resetPicture.IsEnabled = false;
             try
             {
-                preview.ProfilePicture = await WindowsAccount.DecodeAsync(picker.FileName);
-                selectedPicture = picker.FileName;
+                var picture = await WindowsAccount.DecodeAsync(picker.FileName);
+                if (generation != identityGeneration || closed) return;
+                preview.ProfilePicture = picture;
+                pendingPicture = picker.FileName;
+                Changed();
                 error.Visibility = Visibility.Collapsed;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
@@ -77,36 +86,7 @@ public sealed partial class SettingsWindow
             {
                 ShowError(AccountText("InvalidPicture"));
             }
-            finally { apply.IsEnabled = choosePicture.IsEnabled = resetPicture.IsEnabled = true; }
-        };
-        apply.Click += async (_, _) =>
-        {
-            if (UserSettingsClass.RestartPending) return;
-            apply.IsEnabled = choosePicture.IsEnabled = resetPicture.IsEnabled = false;
-            try
-            {
-                if (selectedPicture != null)
-                {
-                    var saved = ProfileStore.KeepIcon(selectedPicture);
-                    await WindowsAccount.DecodeAsync(saved);
-                    picture = Path.GetFileName(saved);
-                }
-                string customName = name.Text.Trim();
-                ProfileStore.Change(ProfileStore.Options with
-                {
-                    AccountName = customName.Length == 0 ? null : customName,
-                    AccountPicture = picture
-                });
-                selectedPicture = null;
-                error.Visibility = Visibility.Collapsed;
-                await App.MainWindow.RefreshEdgeAccountAsync();
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
-                or System.Runtime.InteropServices.COMException or ArgumentException)
-            {
-                ShowError(AccountText("SaveFailed"));
-            }
-            finally { apply.IsEnabled = choosePicture.IsEnabled = resetPicture.IsEnabled = true; }
+            finally { choosePicture.IsEnabled = resetPicture.IsEnabled = true; }
         };
     }
 }

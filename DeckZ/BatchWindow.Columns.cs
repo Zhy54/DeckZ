@@ -83,7 +83,7 @@ internal sealed partial class BatchWindow
     }
     void SaveWidths()
     {
-        try{ProfileStore.Change(ProfileStore.Options with{ColumnWidths=(int[])requested.Clone()});}
+        try{ManagementClient.Current.ChangeOptions(ProfileStore.Options with{ColumnWidths=(int[])requested.Clone()});}
         catch(Exception ex){warning.Text=LocalizationManager.GetString("Editor_WidthError")+ex.Message;}
     }
     void ResetWidths()

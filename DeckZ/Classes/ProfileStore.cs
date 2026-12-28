@@ -16,6 +16,7 @@ internal static class ProfileStore
     static string Pending => Path.Combine(Root, "pending-save");
     static string FileName => Path.Combine(Root, "UserCache", "editor-options.json");
     internal static EditorOptions Options { get; private set; } = Read();
+    internal static void Receive(EditorOptions snapshot) => Options = snapshot;
     static EditorOptions Read()
     {
         try { return JsonSerializer.Deserialize<EditorOptions>(File.ReadAllText(FileName)) ?? new(); }
@@ -24,8 +25,10 @@ internal static class ProfileStore
     internal static void Change(EditorOptions options)
     {
         if (U.RestartPending) return;
+        SettingsFiles.Check(SettingsFiles.Options);
         File.WriteAllText(FileName+".new",JsonSerializer.Serialize(options));
         File.Move(FileName+".new", FileName,true);
+        SettingsFiles.Written(SettingsFiles.Options);
         Options = options;
     }
 
@@ -50,6 +53,7 @@ internal static class ProfileStore
     internal static void Commit(Action serialize)
     {
         Recover();
+        SettingsFiles.Check(SettingsFiles.Tabs);
         string id=Guid.NewGuid().ToString("N"), home=U.SettingsDir, files=U.DataDir;
         string stage=Path.Combine(Root,id), tabs=Path.Combine(home,"tabs.json");
         string next=Path.Combine(stage,"Files");
@@ -73,6 +77,7 @@ internal static class ProfileStore
                 Directory.Move(next,files);
                 File.Move(Path.Combine(stage,"tabs.json"),tabs,true);
                 File.Delete(Pending);
+                SettingsFiles.Written(SettingsFiles.Tabs);
             }
             catch { Recover(); throw; }
         }
@@ -84,8 +89,10 @@ internal static class ProfileStore
     }
 
     // Only files explicitly chosen in an icon picker are copied into the managed library.
-    internal static string KeepIcon(string path)
+    internal static string KeepIcon(string path) => KeepIcon(path, out _);
+    internal static string KeepIcon(string path, out bool created)
     {
+        created = false;
         var ext=Path.GetExtension(path).ToLowerInvariant();
         if(ext is not (".ico" or ".jpg" or ".jpeg" or ".bmp" or ".png" or ".gif"))
             throw new InvalidDataException(LocalizationManager.GetString("Editor_IconFile"));
@@ -97,6 +104,7 @@ internal static class ProfileStore
             input.Position=0;
             using(var output=File.Create(target+".tmp"))input.CopyTo(output);
             File.Move(target+".tmp",target);
+            created = true;
         }
         return target;
     }

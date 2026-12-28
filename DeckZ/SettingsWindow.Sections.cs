@@ -40,174 +40,139 @@ internal sealed class FlowLine : Panel
 
 public sealed partial class SettingsWindow
 {
-    static readonly string[] sectionKeys={"General","Layout","TabViews","Editing","WinX","Advanced","Backup","About"};
-    static readonly string[] sectionGlyphs={"\uE713","\uE771","\uE8A5","\uE70F","\uE756","\uE9E9","\uE896","\uE946"};
-    FrameworkElement[] headings;
-    readonly TextBlock[] labels = new TextBlock[sectionKeys.Length];
+    ControlTemplate SettingsCheck => (ControlTemplate)Container.Resources["SettingsCheck"];
+
+    static readonly string[] sectionKeys={"General","TabViews","TabBar","Layout","Editing","WinX","Cache","Backup","About"};
+    static readonly string[] sectionGlyphs={"\uE713","\uE8A9","\uE8FD","\uE771","\uE70F","\uE756","\uE7B8","\uE896","\uE946"};
+    readonly NavigationViewItem[] links = new NavigationViewItem[sectionKeys.Length];
+    readonly ScrollViewer[] pages = new ScrollViewer[sectionKeys.Length];
     Action saveSchedule, refreshHistory;
-    string historyLanguage;
-    bool winXSectionReady;
-    static string SectionText(string key) => LocalizationManager.GetString("Section"+key);
+    int active = -1;
+    bool navigating;
+    static string SectionText(string key) => T("Section"+key);
 
     void InitializeSections()
     {
-        Sections.Children.Insert(Sections.Children.IndexOf(AdvancedGroup), winXSection);
-        headings=new FrameworkElement[]{SettingsHeading,LayoutHeading,TabViewsHeading,EditHeading,winXSection,AdvancedGroup,BackupHeading,AboutHeading};
-        InitializeTabViews();
-        for(int i=0;i<headings.Length;i++)
+        for (int i = 0; i < sectionKeys.Length; i++)
         {
-            var row = new StackPanel { Orientation=Orientation.Horizontal, Spacing=12 };
-            row.Children.Add(new FontIcon { Glyph=sectionGlyphs[i], FontSize=16 });
-            labels[i]=new TextBlock { VerticalAlignment=VerticalAlignment.Center };
-            row.Children.Add(labels[i]);
-            Navigation.Items.Add(row);
+            var item = new NavigationViewItem { Height=44, Icon=new FontIcon { Glyph=sectionGlyphs[i] }, Tag=i };
+            links[i] = item;
+            Navigation.MenuItems.Add(item);
         }
-        Navigation.ItemClick += (_, e) => JumpToSection(Navigation.Items.IndexOf(e.ClickedItem));
-        Container.SizeChanged += (_, e) => {
-            bool compact=e.NewSize.Width<790;
-            Navigation.Width=compact ? 52 : 174;
-            foreach(var label in labels) label.Visibility=compact ? Visibility.Collapsed : Visibility.Visible;
-        };
-        CaptureBox.ValueChanged += (_,_)=>ChangeRanges();
-        ReleaseBox.ValueChanged += (_,_)=>ChangeRanges();
-        ResetSnap.Click += (_,_)=>SaveLocalOptions(LocalOptions.Current with { SnapCapture=15, SnapRelease=30 });
-        Activated+=(_,e)=>{ if(e.WindowActivationState!=WindowActivationState.Deactivated)
+        Navigation.SelectionChanged += (_, e) =>
         {
-            if (winXSectionReady) RefreshWinXSection();
-        } };
-        SettingsScroll.ViewChanged+=(_,_)=>MarkSection();
-        Sections.SizeChanged+=(_,_)=>MarkSection();
-        SettingsScroll.SizeChanged+=(_,_)=>MarkSection();
-        SettingsScroll.Loaded+=(_,_)=>MarkSection();
-        BackupSwitch.Toggled+=(_,_)=>saveSchedule?.Invoke();
-        SnapSwitch.Toggled+=(_,_)=>{
-            if(loadingLocal || SnapSwitch.IsOn==LocalOptions.Current.SnapGrid)return;
-            if(!(LocalOptions.Current with{SnapGrid=SnapSwitch.IsOn}).Store())
-                SnapSwitch.IsOn=LocalOptions.Current.SnapGrid;
+            if (!navigating && e.SelectedItem is NavigationViewItem selected) Navigate((int)selected.Tag);
+        };
+        Navigation.RegisterPropertyChangedCallback(NavigationView.IsPaneOpenProperty, (_, _) => ShowBrand(Navigation.IsPaneOpen));
+        Navigation.DisplayModeChanged += (_, _) => ShowBrand(Navigation.IsPaneOpen);
+        CanvasArea.SizeChanged += (_, _) => ResizeContent();
+        Activated += (_, e) =>
+        {
+            if (e.WindowActivationState != WindowActivationState.Deactivated && active >= 0)
+                RefreshActivePage();
         };
     }
 
-    void LocalizeSections()
+    void ShowBrand(bool expanded)
     {
-        for(int i=0;i<headings.Length;i++)
-        {
-            labels[i].Text=SectionText(sectionKeys[i]);
-            var row=(FrameworkElement)Navigation.Items[i];
-            ToolTipService.SetToolTip(row,labels[i].Text);
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(row,labels[i].Text);
-        }
-        AdvancedHeading.Text=SectionText("Advanced");
-        AdvancedHint.Text=SectionText("AdvancedHint");
-        CaptureCard.Header=SectionText("Capture");
-        ReleaseCard.Header=SectionText("Release");
-        CaptureCard.Description=SectionText("CaptureHint");
-        ReleaseCard.Description=SectionText("ReleaseHint");
-        ResetSnap.Content=SectionText("ResetSnap");
-        LoadRanges();
-        LayoutHeading.Text=SectionText("Layout");
-        LocalizeTabViews();
-        EditHeading.Text=SectionText("Editing");
-        BatchCard.Header=LocalizationManager.GetString("Editor_Batch");
-        AppearanceCard.Header=LocalizationManager.GetString("Editor_Appearance");
-        BatchAction.Content=SectionText("Open");
-        AppearanceAction.Content=SectionText("Theme");
-        AccountDisplayHeading.Text = AccountText("Account");
-        LaunchOptionsHeading.Text = AccountText("LaunchOptions");
-        BuildAccountSettings();
-        BuildLaunchOptions();
-        ScheduleCard.Header=SectionText("Schedule");
-        SnapCard.Header=SectionText("Snap");
-        SnapCard.Description=SectionText("SnapHint");
-        SnapSwitch.IsOn=LocalOptions.Current.SnapGrid;
-        foreach(var toggle in new[]{DefaultBatch,BackupSwitch,SnapSwitch})
-        {
-            toggle.OnContent=LocalizationManager.GetString("ToggleSwitchOn");
-            toggle.OffContent=LocalizationManager.GetString("ToggleSwitchOff");
-        }
-        var lang=LocalizationManager.GetCurrentLanguage();
-        if(historyLanguage!=lang)
-        {
-            saveSchedule=null;
-            refreshHistory = null;
-            HistoryPanel.Children.Clear();
-            historyLanguage=lang;
-        }
-        if (winXSectionReady) RefreshWinXSection();
-        else if (winXSection.Children.Count == 0)
-            winXSection.Children.Add(WinXSettingsHeading());
-        MarkSection();
+        // In Minimal mode the hamburger overlays the content instead of occupying a rail.
+        CompactBrand.Margin = Navigation.DisplayMode == NavigationViewDisplayMode.Minimal
+            ? new Thickness(56,14,16,8) : new Thickness(16,8,16,0);
+        Brand.Visibility = ShowIf(expanded);
+        CompactBrand.Visibility = ShowIf(!expanded);
     }
 
-    double Top(int i)=>headings[i].TransformToVisual(Sections).TransformPoint(new Point()).Y;
-    void LoadRanges()
+    int pageInset;
+    bool? compactFooter;
+    void ResizeContent()
     {
-        var o=LocalOptions.Current;
-        CaptureBox.Value=o.SnapCapture;
-        ReleaseBox.Minimum=o.SnapCapture+5;
-        ReleaseBox.Value=o.SnapRelease;
+        double width = CanvasArea.ActualWidth;
+        int inset = width < 570 ? 14 : width < 740 ? 22 : 32;
+        if (inset != pageInset)
+        {
+            pageInset = inset;
+            foreach (var page in pages)
+                if (page != null) ((FrameworkElement)page.Content).Margin = new Thickness(inset,16,inset,32);
+        }
+        bool compact = width < 600;
+        if (compactFooter == compact) return;
+        compactFooter = compact;
+        BottomRow.ColumnDefinitions[0].Width = compact ? new GridLength(0) : new GridLength(1.6, GridUnitType.Star);
+        Grid.SetColumn(Status, compact ? 1 : 0);
+        Grid.SetColumnSpan(Status, compact ? 2 : 1);
+        Grid.SetRow(Apply, compact ? 1 : 0);
+        Grid.SetRow(Reload, compact ? 1 : 0);
+        UpdateStatus();
     }
 
-    void ChangeRanges()
+    void Navigate(int index)
     {
-        if(loadingLocal)return;
-        var o=LocalOptions.Current;
-        int capture=double.IsFinite(CaptureBox.Value) ? Math.Clamp((int)Math.Round(CaptureBox.Value),5,30) : o.SnapCapture;
-        int release=double.IsFinite(ReleaseBox.Value) ? Math.Clamp((int)Math.Round(ReleaseBox.Value),capture+5,45) : Math.Max(o.SnapRelease,capture+5);
-        SaveLocalOptions(o with { SnapCapture=capture, SnapRelease=release });
+        if (!ready) return;
+        if (closed || navigating || index < 0 || index >= pages.Length) return;
+        if (active == index || (active >= 0 && HasDialog())) return;
+        navigating = true;
+        try
+        {
+            if (active >= 0)
+            {
+                CollectNumbers();
+                pages[active].Visibility = Visibility.Collapsed;
+            }
+            bool fresh = pages[index] == null;
+            if (fresh)
+            {
+                loading = true;
+                try
+                {
+                    pages[index] = CreatePage(index);
+                    ((FrameworkElement)pages[index].Content).Margin = new Thickness(pageInset,16,pageInset,32);
+                    WirePage(index);
+                    Populate(index);
+                }
+                finally { loading = false; }
+            }
+            active = index;
+            Navigation.SelectedItem = links[index];
+            pages[index].Visibility = Visibility.Visible;
+            if (!fresh) RefreshActivePage();
+        }
+        finally { navigating = false; }
     }
 
-    internal void ShowPageViewSettings()
+    void RefreshActivePage()
     {
-        void Show() => JumpToSection(Array.IndexOf(headings, ProfileStore.Options.PerTabSettingsEnabled ? TabViewsHeading : AdvancedGroup));
-        if (Sections.IsLoaded)
+        if (closed || loading || disconnected) return;
+        switch (active)
         {
-            DispatcherQueue.TryEnqueue(Show);
-            return;
+            case 1: RefreshTabViewChoices(); break;
+            case 2: RefreshRecovery(); break;
+            case 5: RefreshWinXSection(); break;
+            case 7: refreshHistory?.Invoke(); break;
         }
-        RoutedEventHandler loaded = null;
-        loaded = (_, _) =>
-        {
-            Sections.Loaded -= loaded;
-            DispatcherQueue.TryEnqueue(Show);
-        };
-        Sections.Loaded += loaded;
     }
 
-    void JumpToSection(int index)
+    internal void QueuePageRefresh() => DispatcherQueue.TryEnqueue(() =>
     {
-        if(index<0)return;
-        if (headings[index] == BackupHeading)
-        {
-            if (refreshHistory == null) BuildHistory();
-            else refreshHistory();
-        }
-        if (headings[index] == winXSection && !winXSectionReady)
-        {
-            winXSectionReady = true;
-            RefreshWinXSection();
-        }
-        Sections.UpdateLayout();
-        SettingsScroll.ChangeView(null,Math.Clamp(Top(index),0,SettingsScroll.ScrollableHeight),null,true);
-        Navigation.SelectedIndex=index;
+        if (closed || disconnected || loading) return;
+        SyncExternal();
+        RefreshActivePage();
+    });
+
+    internal void ShowPageViewSettings(ManagedPage page = null)
+    {
+        if (!ready) { requested = 1; requestedTab = page; return; }
+        Navigate(1);
+        if (active != 1 || HasInvalidView) return;
+        RefreshTabViewChoices();
+        int index = Array.FindIndex(tabViewChoices, c => c.Tab == (page ?? ManagementClient.Current.CurrentPage));
+        if (index >= 0) TabViewTarget.SelectedIndex = index;
+        pages[1].ChangeView(null, 0, null, true);
     }
 
-    void MarkSection()
+    internal void ShowRecovery()
     {
-        if(!Sections.IsLoaded)return;
-        int active=0;
-        double offset=SettingsScroll.VerticalOffset;
-        double marker=offset+Math.Max(48,SettingsScroll.ViewportHeight*.14);
-        for(int i=1;i<headings.Length;i++)
-            if(Top(i)<=marker)active=i;
-        if(offset>0 && offset>=SettingsScroll.ScrollableHeight-1) active=headings.Length-1;
-        Navigation.SelectedIndex=active;
-        double bottom = offset + SettingsScroll.ViewportHeight;
-        if (refreshHistory == null && Top(Array.IndexOf(headings, BackupHeading)) <= bottom)
-            BuildHistory();
-        if (!winXSectionReady && Top(Array.IndexOf(headings, winXSection)) <= bottom)
-        {
-            winXSectionReady = true;
-            RefreshWinXSection();
-        }
+        if (!ready) { requested = 2; return; }
+        Navigate(2);
+        if (active == 2) pages[2].ChangeView(null, 0, null, true);
     }
 }

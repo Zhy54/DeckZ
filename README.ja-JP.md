@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [リリースノート](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [バージョン履歴](changelog/README.md)
+[Windows x64 · 正式版 ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [正式版リリースノート](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [1.0.2.4 Beta 10 プレリリース](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.4-beta.10) · [バージョン履歴](changelog/README.md)
 
 DeckZ は Windows 用のデスクトップランチャーです。アプリ、ファイル、フォルダー、Web サイトを色分けしたタブやグループにまとめ、グリッド、リスト、自由配置、検索から開けます。
 

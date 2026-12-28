@@ -47,7 +47,11 @@ internal sealed class GlobalHotkeyManager : IDisposable
     internal int Unregister(int id)
     {
         if (!bindings.ContainsKey(id)) return 0;
-        if (!UnregisterHotKey(window, id)) return Marshal.GetLastWin32Error();
+        if (!UnregisterHotKey(window, id))
+        {
+            int error = Marshal.GetLastWin32Error();
+            return error == 0 ? SubclassFailed : error;
+        }
         bindings.Remove(id);
         return 0;
     }
@@ -75,7 +79,7 @@ internal sealed class GlobalHotkeyManager : IDisposable
         return DefSubclassProc(hwnd, message, wParam, lParam);
     }
 
-    private static bool TryParse(string combination, out uint modifiers, out uint key)
+    internal static bool TryParse(string combination, out uint modifiers, out uint key)
     {
         modifiers = NoRepeat;
         key = 0;
@@ -91,7 +95,7 @@ internal sealed class GlobalHotkeyManager : IDisposable
                 "WIN" or "WINDOWS" => 8,
                 _ => 0
             };
-            if (modifier == 0) return false;
+            if (modifier == 0 || (modifiers & modifier) != 0) return false;
             modifiers |= modifier;
         }
 
@@ -107,7 +111,9 @@ internal sealed class GlobalHotkeyManager : IDisposable
         if (name.Length == 1 && name[0] is >= 'A' and <= 'Z') key = name[0];
         if (name.StartsWith('F') && int.TryParse(name[1..], out int number) && number is >= 1 and <= 12)
             key = (uint)(0x6F + number);
-        return key != 0;
+        uint mask = modifiers & ~NoRepeat;
+        // Win by itself and combinations such as Win+S / Win+X stay with Windows.
+        return key != 0 && key != 0x7B && mask != 0 && ((mask & 8) == 0 || mask == 9);
     }
 
     private delegate IntPtr WindowSubclass(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam, nuint id, nuint data);

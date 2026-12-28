@@ -4,8 +4,6 @@ using System.Runtime.InteropServices;
 
 namespace DeckZ.Classes;
 
-internal enum PowerAction { Lock, SignOut, Sleep, Hibernate, ShutDown, Restart }
-
 internal static class WindowsPower
 {
     // SYSTEM_POWER_CAPABILITIES is 76 bytes. Its capability fields are native BOOLEANs.
@@ -33,14 +31,15 @@ internal static class WindowsPower
             state.S4 != 0 && state.HibernationFile != 0 && state.HibernationFileType != 1);
     }
 
-    internal static void Execute(PowerAction action)
+    internal static bool Execute(PowerRequest request, bool confirmed) =>
+        request.Dispatch(confirmed, ExecuteNative);
+
+    private static void ExecuteNative(PowerAction action)
     {
         var available = Available();
         if ((action == PowerAction.Sleep && !available.Sleep) ||
             (action == PowerAction.Hibernate && !available.Hibernate))
             throw new InvalidOperationException(LocalizationManager.GetString("EdgeUnavailable"));
-
-        if (ProfileLocation.Current.IsTest) return;
 
         switch (action)
         {

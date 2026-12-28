@@ -33,7 +33,7 @@ namespace DeckZ.Classes
         // System tray settings
         public bool minimizeToTray { get; set; } = true;
         public bool startWithWindows { get; set; } = false;
-        public string globalHotkey { get; set; } = "Ctrl+Space";
+        public string globalHotkey { get; set; } = "Win+Alt+Z";
 
         // Window settings
         public bool? minimizeOnItemLaunch { get; set; }
@@ -107,6 +107,7 @@ namespace DeckZ.Classes
         ///<summary>
         /// Variable which stores how large the controls are rendered in the GridView in MainWindow.xaml
         ///</summary>
+        internal static void ReceiveRestart(bool value) => RestartPending = value;
         internal static bool RestartPending { get; private set; }
         public static double GridScale = 1.0f;
         public static double TileWidth = 120;
@@ -142,7 +143,7 @@ namespace DeckZ.Classes
         /// <summary>
         /// Variable which stores the global hotkey combination
         /// </summary>
-        public static string GlobalHotkey = "Ctrl+Space";
+        public static string GlobalHotkey = "Win+Alt+Z";
       
         /// <summary>
      /// Variable which stores whether window should always be on top
@@ -368,28 +369,28 @@ namespace DeckZ.Classes
      public static void WriteSettingsFile()
         {
             if (RestartPending) return;
-       // Use the UserSettingsJson class to write a json file
-      var userSettingsJson = new UserSettingsJson
-            {
- headerText = HeaderText,
-            gridScale = GridScale,
-            tileWidth = TileWidth,
-            labelSize = LabelSize,
-            labelFont = LabelFont,
-                useFullscreen = UseFullscreen,
-      gridPosition = GridPosition,
-                minimizeToTray = MinimizeToTray,
-                minimizeOnItemLaunch = MinimizeOnItemLaunch,
-                keepInTaskbar = KeepInTaskbar,
-   startWithWindows = StartWithWindows,
-           globalHotkey = GlobalHotkey,
-         alwaysOnTop = AlwaysOnTop,
-                language = Language
-    };
+            string path = SettingsFiles.Target(SettingsFiles.User);
+            string json = SerializeSettings(null);
+            SettingsFiles.Check(SettingsFiles.User);
+            File.WriteAllText(path + ".new", json);
+            File.Move(path + ".new", path, true);
+            SettingsFiles.Written(SettingsFiles.User, json);
+        }
 
-        string settingsFilePath = Path.Combine(SettingsDir, "userSettings.json");
-          string jsonString = JsonSerializer.Serialize(userSettingsJson!, SourceGenerationContext.Default.UserSettingsJson);
-            File.WriteAllText(settingsFilePath, jsonString);
+        internal static string SerializeSettings(WindowPreferences prefs)
+        {
+            var settings = new UserSettingsJson
+            {
+                headerText = HeaderText, gridScale = GridScale, tileWidth = TileWidth,
+                labelSize = LabelSize, labelFont = LabelFont, gridPosition = GridPosition,
+                minimizeToTray = MinimizeToTray, startWithWindows = StartWithWindows,
+                globalHotkey = GlobalHotkey, useFullscreen = prefs?.Fullscreen ?? UseFullscreen,
+                minimizeOnItemLaunch = prefs?.Hide ?? MinimizeOnItemLaunch,
+                keepInTaskbar = prefs?.Taskbar ?? KeepInTaskbar, alwaysOnTop = prefs?.Pin ?? AlwaysOnTop,
+                language = prefs != null && prefs.Language != LocalizationManager.GetCurrentLanguage()
+                    ? prefs.Language : Language
+            };
+            return JsonSerializer.Serialize(settings, SourceGenerationContext.Default.UserSettingsJson);
         }
 
         /// <summary>
@@ -632,6 +633,7 @@ System.Diagnostics.Debug.WriteLine($"  Saved group {globalFilename}: {gridViewTi
         var tabsData = new TabsData
   {
             HomeTabId = DeckZ.App.MainWindow.HomeId,
+            ResumeLastPage = DeckZ.App.MainWindow.ResumeLastPage,
             DirectoryBadgeHidden = DeckZ.App.MainWindow.DirectoryBadgeHidden,
             DirectoryHidden = !DeckZ.App.MainWindow.DirectoryVisible,
             DirectorySelected = DeckZ.App.MainWindow.DirectorySelected,
@@ -792,7 +794,7 @@ string cleanIndexStr = indexStr.TrimEnd('/');
 /// </summary>
         /// <param name="jsonFile">Path to Json file</param>
  /// <returns>GridViewTile</returns>
-    private async static Task<GridViewTile> DeserialiseJsonToGridViewTile(string jsonFile)
+    private static Task<GridViewTile> DeserialiseJsonToGridViewTile(string jsonFile)
     {
   // Deserialise the json
       string jsonString = File.ReadAllText(jsonFile);
@@ -840,35 +842,29 @@ string cleanIndexStr = indexStr.TrimEnd('/');
      // Website
      gridViewTile.ImageSource = IconHelpers.GetWebsiteIcon(gridViewTileJson.executingPath);
  }
- else if (IsPathDirectory(gridViewTileJson.executingPath) && Path.Exists(gridViewTileJson.executingPath))
-{
-  // Folder
-    BitmapImage folderIcon = await IconHelpers.GetFolderIcon(gridViewTileJson.executingPath);
- gridViewTile.ImageSource = folderIcon;
-    }
-            else if (!IsPathDirectory(gridViewTileJson.executingPath) && Path.Exists(gridViewTileJson.executingPath))
-    {
-    // File
-        gridViewTile.ImageSource = await IconHelpers.GetFileIcon(gridViewTileJson.executingPath);
-      }
-          else if (!Path.Exists(gridViewTileJson.executingPath) && gridViewTileJson.isLinkedFolder == false)
+            else if (Path.Exists(gridViewTileJson.executingPath))
+            {
+                // Keep identity, text, path, tab and group membership for all saves.
+                gridViewTile.DeferredIcon = true;
+            }
+            else if (!gridViewTileJson.isLinkedFolder)
 {
   // Shell targets, and user-edited preset and recovery targets, may be unavailable.
        if (gridViewTile.PresetId != null || gridViewTile.SystemAction != null ||
            gridViewTile.AllowUnavailableTarget)
        {
            WinXCommands.UseDefaultImage(gridViewTile);
-           return gridViewTile;
+           return Task.FromResult(gridViewTile);
        }
   // Not a website, not part of a linked folder, and path doesn't exist
        ErrorPaths.Add(gridViewTileJson.executingPath);
        // A temporarily missing external target must not erase the shortcut and
        // its saved position when another page is closed or the app exits.
        WinXCommands.UseDefaultImage(gridViewTile);
-       return gridViewTile;
+       return Task.FromResult(gridViewTile);
             }
 
-  return gridViewTile;
+  return Task.FromResult(gridViewTile);
         }
 
         /// <summary>
@@ -1015,7 +1011,7 @@ gridViewTile.AssociateGroup(gridViewTileGroup);
         /// Method that updates the items in DeckZ from the linked folders
         /// </summary>
         /// <returns>A list of GridViewTiles/GridViewTileGroups, that can be used in MainWindow to load the items in the GridView</returns>
-        public async static Task UpdateItemsFromLinkedFolders(List<UserControl> loadedItems)
+        public static Task UpdateItemsFromLinkedFolders(List<UserControl> loadedItems)
    {
             // First, we find all the items in DeckZ that belong to linked folders
             List<GridViewTile> LinkedFolderGridViewTiles = FindAllLinkedFolderGridViewTiles(loadedItems);
@@ -1023,7 +1019,7 @@ gridViewTile.AssociateGroup(gridViewTileGroup);
     if (LinkedFolderGridViewTiles.Count <= 0)
  {
 // No linked folders at all, do not proceed
-    return;
+    return Task.CompletedTask;
           }
 
           // The user updates a linked folder by creating new files or deleting files from the folder
@@ -1045,7 +1041,7 @@ gridViewTile.AssociateGroup(gridViewTileGroup);
       if (LinkedFolderPaths.Count <= 0)
             {
  // No linked folders at all, do not proceed
-    return;
+    return Task.CompletedTask;
             }
 
             // Retrieve the list of all the executingPaths of all items marked as belonging to a linked folder in DeckZ
@@ -1073,22 +1069,12 @@ gridViewTile.AssociateGroup(gridViewTileGroup);
 gridViewTile.IsLinkedFolder = true;
  gridViewTile.Size = GridScale;
 
-     if (IsPathDirectory(linkedFolderContent))
-    {
-           // Folder
-          gridViewTile.DisplayText = new DirectoryInfo(linkedFolderContent).Name;
-   gridViewTile.ImageSource = await IconHelpers.GetFolderIcon(linkedFolderContent);
-     }
-        else
-            {
-          // File
-          gridViewTile.DisplayText = Path.GetFileName(linkedFolderContent);
-               gridViewTile.ImageSource = await IconHelpers.GetFileIcon(linkedFolderContent);
-}
-
-       loadedItems.Add(gridViewTile);
+                    gridViewTile.DisplayText = Path.GetFileName(linkedFolderContent);
+                    gridViewTile.DeferredIcon = true;
+                    loadedItems.Add(gridViewTile);
          }
    }
+            return Task.CompletedTask;
         }
 
         /// <summary>

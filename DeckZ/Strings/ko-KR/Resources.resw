@@ -189,7 +189,7 @@
     <value>설정</value>
   </data>
   <data name="SettingsSubtitle" xml:space="preserve">
-  <value>설정은 수정되면 자동으로 저장됩니다.</value>
+  <value>모든 페이지의 변경 사항을 적용합니다.</value>
   </data>
   
   <!-- Settings - General -->
@@ -248,13 +248,13 @@
 <value>전역 단축키</value>
   </data>
   <data name="SettingsGlobalHotkeyDescription" xml:space="preserve">
-    <value>어디서든 단축키를 눌러 DeckZ를 표시/숨김. 클릭하여 변경하세요.</value>
+    <value>DeckZ 시작 시 등록합니다. 트레이에 있을 때도 작동하며 종료하면 해제됩니다.</value>
   </data>
 <data name="SettingsLanguageHeader" xml:space="preserve">
     <value>언어</value>
   </data>
   <data name="HotkeyTooltip" xml:space="preserve">
-    <value>클릭하여 단축키 변경</value>
+    <value>단축키 관리</value>
   </data>
   
   <!-- Settings - Backup & Restore -->
@@ -268,7 +268,7 @@
     <value>설정 내보내기</value>
   </data>
   <data name="SettingsExportDescription" xml:space="preserve">
-    <value>설정, 항목, 탭을 하나의 파일로 저장합니다.</value>
+    <value>저장된 설정, 항목 및 탭을 내보냅니다. 적용하지 않은 변경 사항은 포함되지 않습니다.</value>
   </data>
   <data name="SettingsExportButton" xml:space="preserve">
     <value>내보내기...</value>
@@ -432,7 +432,7 @@
     <value>언어</value>
   </data>
   <data name="SettingsLanguageDescription" xml:space="preserve">
-  <value>원하는 언어를 선택하세요</value>
+  <value>적용하면 표시 언어가 변경됩니다.</value>
   </data>
   <data name="SettingsRestartRequired" xml:space="preserve">
 <value>언어 변경을 적용하려면 재시작이 필요합니다</value>
@@ -1154,10 +1154,10 @@
   <data name="SectionLayout" xml:space="preserve"><value>레이아웃</value></data>
   <data name="SectionEditing" xml:space="preserve"><value>편집</value></data>
   <data name="SectionBackup" xml:space="preserve"><value>백업</value></data>
-  <data name="SectionCache" xml:space="preserve"><value>캐시</value></data>
+  <data name="SectionCache" xml:space="preserve"><value>아이콘 캐시</value></data>
   <data name="SectionAbout" xml:space="preserve"><value>정보</value></data>
   <data name="SectionSnap" xml:space="preserve"><value>창을 그리드에 맞추기</value></data>
-  <data name="SectionSnapHint" xml:space="preserve"><value>창 크기를 조절할 때 맞춰진 가장자리가 강조됩니다. 고급 설정에서 거리를 조절하세요.</value></data>
+  <data name="SectionSnapHint" xml:space="preserve"><value>창 크기를 조절할 때 행과 열에 맞춥니다. 맞춰지면 가장자리가 밝아집니다.</value></data>
   <data name="SnapWidth" xml:space="preserve"><value>너비 맞춤</value></data>
   <data name="SnapHeight" xml:space="preserve"><value>높이 맞춤</value></data>
   <data name="SnapBoth" xml:space="preserve"><value>너비와 높이 맞춤</value></data>
@@ -1204,11 +1204,11 @@
   <data name="WinXPerformance" xml:space="preserve"><value>성능 모니터</value></data>
   <data name="WinXEnvironment" xml:space="preserve"><value>환경 변수</value></data>
   <data name="WinXUpdate" xml:space="preserve"><value>Windows 업데이트</value></data>
-  <data name="WinXUseAltX" xml:space="preserve"><value>Alt+X로 Win+X 탭 열기</value></data>
+  <data name="WinXUseAltX" xml:space="preserve"><value>Win+X 탭 단축키</value></data>
   <data name="WinXTryAltX" xml:space="preserve"><value>Alt+X 등록 다시 시도</value></data>
   <data name="WinXAltXOccupied" xml:space="preserve"><value>Alt+X가 이미 사용 중입니다.</value></data>
   <data name="WinXAltXRegistered" xml:space="preserve"><value>Alt+X가 등록되었습니다.</value></data>
-  <data name="WinXAltXHidden" xml:space="preserve"><value>Win+X 탭을 표시하면 Alt+X가 등록됩니다.</value></data>
+  <data name="WinXAltXHidden" xml:space="preserve"><value>탭을 닫으면 단축키가 해제됩니다.</value></data>
   <data name="WinXAltXTrialOff" xml:space="preserve"><value>시험판에서는 Alt+X가 기본적으로 꺼져 있습니다.</value></data>
   <data name="WinXAltXOff" xml:space="preserve"><value>Alt+X가 꺼져 있습니다.</value></data>
   <data name="WinXAltXSaveFailed" xml:space="preserve"><value>Alt+X 설정을 저장할 수 없습니다.</value></data>
@@ -1251,7 +1251,7 @@
   <data name="EdgeAlwaysHide" xml:space="preserve"><value>DeckZ 숨기기</value></data>
   <data name="EdgeKeepVisible" xml:space="preserve"><value>DeckZ 계속 표시</value></data>
   <data name="SectionTabViews" xml:space="preserve"><value>탭 보기</value></data>
-  <data name="SectionPerTabOptions" xml:space="preserve"><value>탭별 설정 허용</value></data>
+  <data name="SectionPerTabOptions" xml:space="preserve"><value>탭별 설정 사용</value></data>
   <data name="TabViewMenu" xml:space="preserve"><value>보기</value></data>
   <data name="TabViewGrid" xml:space="preserve"><value>아이콘 그리드</value></data>
   <data name="TabViewList" xml:space="preserve"><value>목록</value></data>
@@ -1302,8 +1302,87 @@
   <data name="PagesArtGames" xml:space="preserve"><value>게임</value></data>
   <data name="PagesArtEdit" xml:space="preserve"><value>편집</value></data>
   <data name="PagesArtWork" xml:space="preserve"><value>업무</value></data>
-  <data name="PagesHome" xml:space="preserve"><value>홈 탭</value></data>
-  <data name="PagesAutomatic" xml:space="preserve"><value>자동 · 표시된 첫 번째 일반 탭</value></data>
-  <data name="PagesHomeHint" xml:space="preserve"><value>지정한 홈 탭이 닫혀 있으면 표시된 첫 번째 일반 탭을 사용합니다. 복원하면 지정한 홈 탭을 다시 사용합니다.</value></data>
+  <data name="PagesHome" xml:space="preserve"><value>DeckZ를 열 때</value></data>
+  <data name="PagesAutomatic" xml:space="preserve"><value>표시된 첫 번째 일반 탭</value></data>
+  <data name="PagesHomeHint" xml:space="preserve"><value>일반 실행 및 트레이에 적용됩니다. 지정한 탭을 닫으면 복원할 때까지 첫 일반 탭을 엽니다. Win+X 단축키는 도구 탭으로 이동합니다.</value></data>
   <data name="PagesNoHome" xml:space="preserve"><value>모든 일반 탭이 닫혀 있습니다</value></data>
+  <data name="OpenLast" xml:space="preserve"><value>마지막으로 선택한 탭</value></data>
+  <data name="OpenSpecific" xml:space="preserve"><value>지정한 탭</value></data>
+  <data name="KeysTitle" xml:space="preserve"><value>단축키</value></data>
+  <data name="KeysHint" xml:space="preserve"><value>Ctrl+Alt+Z 같은 조합을 선택하거나 입력하세요. 비워 두면 꺼집니다. 적용을 눌러 저장하세요.</value></data>
+  <data name="KeysLauncher" xml:space="preserve"><value>DeckZ 열기</value></data>
+  <data name="KeysWinX" xml:space="preserve"><value>Win+X 탭 열기</value></data>
+  <data name="KeysSearch" xml:space="preserve"><value>Windows 검색</value></data>
+  <data name="KeysApply" xml:space="preserve"><value>적용</value></data>
+  <data name="KeysReset" xml:space="preserve"><value>기본값 복원</value></data>
+  <data name="KeysReserved" xml:space="preserve"><value>Alt+Space는 현재 창의 시스템 메뉴를 대체할 수 있습니다. Win 조합은 Windows에서 예약할 수 있습니다.</value></data>
+  <data name="KeysChoose" xml:space="preserve"><value>선택</value></data>
+  <data name="KeysIdle" xml:space="preserve"><value>등록 전</value></data>
+  <data name="KeysOff" xml:space="preserve"><value>끄기</value></data>
+  <data name="KeysOn" xml:space="preserve"><value>등록됨</value></data>
+  <data name="KeysHidden" xml:space="preserve"><value>DeckZ 설정에서 Win+X 탭을 표시하세요.</value></data>
+  <data name="KeysPending" xml:space="preserve"><value>위 단축키를 등록하지 못했습니다. 설정에서 변경하거나 다시 시도하거나 기본값으로 복원하세요.</value></data>
+  <data name="KeysState" xml:space="preserve"><value>현재</value></data>
+  <data name="KeysConflict" xml:space="preserve"><value>중복되거나 사용 중입니다. 변경되지 않았습니다. 다른 키를 선택하거나 다시 시도하거나 기본값으로 복원하세요.</value></data>
+  <data name="KeysInvalid" xml:space="preserve"><value>사용할 수 없는 조합입니다. 키를 바꾸거나 초기화하세요.</value></data>
+  <data name="KeysFailed" xml:space="preserve"><value>실패했습니다. 앱 파일과 단축키 설정을 확인한 후 다시 시도하세요.</value></data>
+  <data name="KeysSearchFailed" xml:space="preserve"><value>Windows 검색을 보내지 못했습니다. 키를 놓고 다시 시도하세요.</value></data>
+  <data name="SectionTabBar" xml:space="preserve"><value>탭 및 홈</value></data>
+  <data name="TabViewLines" xml:space="preserve"><value>이름 줄 수</value></data>
+  <data name="TabViewOneLine" xml:space="preserve"><value>한 줄</value></data>
+  <data name="TabViewTwoLines" xml:space="preserve"><value>최대 두 줄로 줄 바꿈</value></data>
+  <data name="TabViewGapX" xml:space="preserve"><value>가로 간격(DIP)</value></data>
+  <data name="TabViewGapY" xml:space="preserve"><value>세로 간격(DIP)</value></data>
+  <data name="TabViewAllHint" xml:space="preserve"><value>별도 보기가 없는 모든 탭에 적용됩니다.</value></data>
+  <data name="TabViewPageHint" xml:space="preserve"><value>선택한 탭에만 적용됩니다.</value></data>
+  <data name="TabViewCaptionHint" xml:space="preserve"><value>긴 이름은 자동으로 줄 바꿈됩니다. 표시 텍스트에서 Enter 키로 줄을 나눌 수 있습니다.</value></data>
+  <data name="TabViewListSize" xml:space="preserve"><value>목록 글꼴 크기(DIP)</value></data>
+  <data name="CaptionBreakHint" xml:space="preserve"><value>Enter로 줄을 나눕니다. 아이콘 아래에 최대 두 줄이 표시됩니다.</value></data>
+  <data name="BatchBreakHint" xml:space="preserve"><value>Shift+Enter로 줄 바꿈, Enter로 다음 항목 이동</value></data>
+  <data name="PagesIcons" xml:space="preserve"><value>아이콘</value></data>
+  <data name="PagesEmoji" xml:space="preserve"><value>이모지</value></data>
+  <data name="PagesClear" xml:space="preserve"><value>지우기</value></data>
+  <data name="PagesSearchArt" xml:space="preserve"><value>아이콘 또는 이모지 검색</value></data>
+  <data name="PagesNoArt" xml:space="preserve"><value>이 분류에 일치하는 항목이 없습니다. 다른 검색어를 사용하세요.</value></data>
+  <data name="PagesTint0" xml:space="preserve"><value>탭 글자색 사용</value></data>
+  <data name="PagesTint1" xml:space="preserve"><value>흑백</value></data>
+  <data name="PagesTint2" xml:space="preserve"><value>빨강</value></data>
+  <data name="PagesTint3" xml:space="preserve"><value>주황</value></data>
+  <data name="PagesTint4" xml:space="preserve"><value>금색</value></data>
+  <data name="PagesTint5" xml:space="preserve"><value>초록</value></data>
+  <data name="PagesTint6" xml:space="preserve"><value>파랑</value></data>
+  <data name="PagesTint7" xml:space="preserve"><value>보라</value></data>
+  <data name="PagesTint8" xml:space="preserve"><value>분홍</value></data>
+  <data name="ManagerLost" xml:space="preserve"><value>설정 또는 일괄 편집 연결이 끊어졌습니다. 창을 다시 열고 최근 변경 사항을 확인하세요.</value></data>
+  <data name="DevPower" xml:space="preserve"><value>전원 동작 실제 실행</value></data>
+  <data name="DevPowerHint" xml:space="preserve"><value>이 베타 버전에만 적용됩니다. 개발자 모드를 끄면 시뮬레이션으로 돌아갑니다. 단축키는 그대로 유지됩니다.</value></data>
+  <data name="DevPowerEnable" xml:space="preserve"><value>실제 실행 켜기</value></data>
+  <data name="DevPowerWarning" xml:space="preserve"><value>잠금, 절전 및 최대 절전 모드는 즉시 실행됩니다. 로그아웃, 종료 및 다시 시작은 확인 후 실행됩니다.</value></data>
+  <data name="EdgeLiveMode" xml:space="preserve"><value>실제 실행</value></data>
+  <data name="EdgeTestMode" xml:space="preserve"><value>시뮬레이션 전용</value></data>
+  <data name="SettingsReload" xml:space="preserve"><value>다시 불러오기</value></data>
+  <data name="SettingsPending" xml:space="preserve"><value>적용하지 않은 변경 사항이 있습니다</value></data>
+  <data name="SettingsIndependent" xml:space="preserve"><value>편집기에서 별도로 저장합니다.</value></data>
+  <data name="SettingsCloseQuestion" xml:space="preserve"><value>변경 사항을 버리고 설정을 닫을까요?</value></data>
+  <data name="SettingsQuitQuestion" xml:space="preserve"><value>설정 변경 사항을 버리고 DeckZ를 종료할까요?</value></data>
+  <data name="SettingsReloadQuestion" xml:space="preserve"><value>변경 사항을 버리고 다시 불러올까요?</value></data>
+  <data name="SettingsDiscardNote" xml:space="preserve"><value>모든 페이지에서 적용하지 않은 변경 사항이 사라집니다. 실행한 작업과 별도로 저장한 내용은 유지됩니다.</value></data>
+  <data name="SettingsDiscard" xml:space="preserve"><value>변경 사항 버리기</value></data>
+  <data name="SettingsContinue" xml:space="preserve"><value>계속 편집</value></data>
+  <data name="SettingsConflict" xml:space="preserve"><value>설정 또는 탭이 변경되었습니다. 편집 내용을 확인하거나 다시 불러오세요.</value></data>
+  <data name="SettingsDiskConflict" xml:space="preserve"><value>다른 프로그램이 {0} 파일을 수정했습니다. 파일을 확인하고 DeckZ를 다시 시작하세요.</value></data>
+  <data name="SettingsRollbackError" xml:space="preserve"><value>일부 파일을 복원하지 못했습니다. 평가판 폴더를 복사한 후 DeckZ를 다시 시작하세요.</value></data>
+  <data name="SettingsInvalid" xml:space="preserve"><value>숫자 범위와 필수 항목을 확인하세요.</value></data>
+  <data name="SettingsDisconnected" xml:space="preserve"><value>연결이 끊겨 저장 결과를 확인할 수 없습니다. 변경 내용을 기록하고 DeckZ를 다시 열어 확인하세요.</value></data>
+  <data name="SettingsRestoreBlocked" xml:space="preserve"><value>복원하기 전에 변경 사항을 적용하거나 다시 불러오기로 버리세요.</value></data>
+  <data name="SettingsRecoveryNotice" xml:space="preserve"><value>목록 표시 변경과 탭 복원은 즉시 적용됩니다.</value></data>
+  <data name="SettingsWinXNotice" xml:space="preserve"><value>탭 표시 변경과 도구 추가, 제거, 복원은 즉시 적용됩니다.</value></data>
+  <data name="SettingsCacheNotice" xml:space="preserve"><value>캐시 정리와 이동은 즉시 실행됩니다.</value></data>
+  <data name="SettingsBackupNotice" xml:space="preserve"><value>백업 및 내보내기는 즉시 실행되며 적용하지 않은 변경 사항은 포함되지 않습니다. 백업 주기를 저장하려면 적용을 선택하세요.</value></data>
+  <data name="SettingsDevNotice" xml:space="preserve"><value>개발자 옵션은 개별적으로 적용됩니다. 실제 전원 동작을 켜려면 확인이 필요합니다.</value></data>
+  <data name="SettingsApplied" xml:space="preserve"><value>적용되었습니다</value></data>
+  <data name="SettingsReloaded" xml:space="preserve"><value>DeckZ 기본 프로세스에서 저장된 설정을 다시 불러왔습니다</value></data>
+  <data name="SettingsQuitExternal" xml:space="preserve"><value>지금 종료하면 디스크의 파일은 유지되며 저장하지 않은 탭 및 항목 변경 사항은 사라집니다.</value></data>
+  <data name="SettingsTrialBackup" xml:space="preserve"><value>시험판 설정과 백업은 app\TrialProfile 폴더에 저장됩니다. 이전하기 전에 백업을 내보내세요.</value></data>
+  <data name="SettingsReloadSource" xml:space="preserve"><value>DeckZ 기본 프로세스에서 저장된 설정을 읽습니다.</value></data>
 </root>

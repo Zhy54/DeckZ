@@ -17,7 +17,7 @@ namespace DeckZ
  List<GridViewTile> AllItems = new List<GridViewTile>();
         private sealed record SearchSuggestion(GridViewTile Tile)
         {
-            public string Label => Tile.DisplayText ?? "";
+            public string Label => ItemCaption.Inline(Tile.DisplayText);
             public override string ToString() => Label;
         }
 
@@ -52,7 +52,7 @@ namespace DeckZ
             if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
             CollectSearchItems();
             sender.ItemsSource = AllItems.FindAll(tile =>
-                    (tile.DisplayText ?? "").Contains(sender.Text ?? "", StringComparison.OrdinalIgnoreCase))
+                    ItemCaption.Matches(tile.DisplayText, sender.Text ?? ""))
                 .ConvertAll(tile => new SearchSuggestion(tile));
         }
 
@@ -224,7 +224,7 @@ if (char.IsLetter(query[0]) && query[1] == ':')
         }
 
         CollectSearchItems();
-        var match = AllItems.Find(tile => (tile.DisplayText ?? "").Contains(query, StringComparison.OrdinalIgnoreCase));
+        var match = AllItems.Find(tile => ItemCaption.Matches(tile.DisplayText, query));
         if (match != null)
         {
             await match.StartAssociatedProcess();

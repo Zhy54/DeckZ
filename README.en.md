@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [Release notes](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [Version history](changelog/README.md)
+[Windows x64 · Stable ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [Stable release notes](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [1.0.2.4 Beta 10 prerelease](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.4-beta.10) · [Version history](changelog/README.md)
 
 DeckZ is a Windows launcher for apps, files, folders, and websites. Organise shortcuts in colour-coded tabs and groups, or find them with search. Use an icon grid, an adaptive multi-column list or free placement.
 

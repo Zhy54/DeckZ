@@ -14,7 +14,7 @@ public sealed partial class SettingsWindow
     {
         var panel=HistoryPanel;
         panel.Children.Clear();
-        var opts=ProfileStore.Options;
+        var opts=draft.Options;
         var auto=BackupSwitch;
         auto.IsOn=opts.Weekly;
         var days=Choice(new[]{LocalizationManager.GetString("Editor_Daily"),LocalizationManager.GetString("Editor_Weekly"),LocalizationManager.GetString("Editor_Fortnight"),LocalizationManager.GetString("Editor_Monthly")},Array.IndexOf(new[]{1,7,14,30},opts.Days),117);
@@ -48,13 +48,13 @@ public sealed partial class SettingsWindow
             try{action();}
             catch(Exception ex){note.Text=ex.Message;}
         }
-        void Persist()
+        void StageSchedule()
         {
             if(days.SelectedIndex<0||count.SelectedIndex<0)return;
-            Try(()=>ProfileStore.Change(ProfileStore.Options with{Weekly=auto.IsOn,
+            Try(()=>EditOptions(draft.Options with{Weekly=auto.IsOn,
                 Days=new[]{1,7,14,30}[days.SelectedIndex],Keep=new[]{3,5,10,20}[count.SelectedIndex]}));
         }
-        days.SelectionChanged+=(_,_)=>Persist();count.SelectionChanged+=(_,_)=>Persist();saveSchedule=()=>{ScheduleVisibility();Persist();};
+        days.SelectionChanged+=(_,_)=>StageSchedule();count.SelectionChanged+=(_,_)=>StageSchedule();saveSchedule=()=>{ScheduleVisibility();StageSchedule();};
         var actions = new Grid { ColumnSpacing = 8 };
         Button AddAction(string key, Action run = null)
         {
@@ -73,13 +73,13 @@ public sealed partial class SettingsWindow
             return button;
         }
         AddAction("Editor_Now",()=>Try(()=>{
-            App.MainWindow.SaveAllTabs(true);ProfileStore.Backup("Manual");Refresh();note.Text=LocalizationManager.GetString("Editor_Copied");
+            ManagementClient.Current.Call(new("backup"));Refresh();note.Text=LocalizationManager.GetString("Editor_Copied");
         }));
         var lockBackup = AddAction("Editor_Lock",()=>Try(()=>{
             if(history.SelectedIndex<0){note.Text=LocalizationManager.GetString("Editor_Choose");return;}
             int index=history.SelectedIndex;
             var file=files[index]+".lock";
-            if(File.Exists(file))File.Delete(file);else File.WriteAllText(file,"");
+            ManagementClient.Current.Call(new("protect", Text:file));
             Refresh();history.SelectedIndex=index;
         }));
         AddAction("Editor_Directory", () => Try(() => System.Diagnostics.Process.Start(
@@ -88,7 +88,7 @@ public sealed partial class SettingsWindow
         panel.Children.Add(actions);
         panel.Children.Add(empty);
         panel.Children.Add(history);
-        var confirm = new CheckBox { Content = LocalizationManager.GetString("Editor_Confirm") };
+        var confirm = new CheckBox { Template = SettingsCheck, Content = LocalizationManager.GetString("Editor_Confirm") };
         panel.Children.Add(confirm);
         panel.Children.Add(note);
         void Selection()
@@ -104,8 +104,10 @@ public sealed partial class SettingsWindow
         Selection();
         restore.Click+=(_,_)=>{
             if(history.SelectedIndex<0||confirm.IsChecked!=true){note.Text=LocalizationManager.GetString("Editor_ConfirmError");return;}
+            if (!CanRestore()) return;
             Try(()=>{
-                App.MainWindow.RestoreProfile(files[history.SelectedIndex]);
+                ManagementClient.Current.RestoreProfile(files[history.SelectedIndex]);
+                Restored();
                 note.Text=LocalizationManager.GetString("Editor_Restored");
                 restore.IsEnabled=false;
                 Refresh();

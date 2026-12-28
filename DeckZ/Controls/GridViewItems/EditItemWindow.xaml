@@ -102,6 +102,8 @@
       ToolTipService.ToolTip="The text that is displayed on this item in DeckZ. Does not affect what is launched when this item is clicked." />
     <TextBox
           x:Name="EditDisplayTextTextBox"
+          AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="110"
+          ScrollViewer.VerticalScrollBarVisibility="Auto"
    Grid.Row="0"
       Grid.Column="1"
   Margin="10,0,0,0"

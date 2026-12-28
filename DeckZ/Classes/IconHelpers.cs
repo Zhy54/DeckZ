@@ -26,12 +26,11 @@ namespace DeckZ.Classes
     /// </summary>
     public static class IconHelpers
     {
-        // Get a list of all image file extensions
-        public static List<string> ImageFileExtensions = ImageCodecInfo.GetImageEncoders()
-                                                            .Select(c => c.FilenameExtension)
-                                                            .SelectMany(e => e.Split(';'))
-                                                            .Select(e => e.Replace("*", "").ToLower())
-                                                            .ToList();
+        // Looking at cache statistics does not require GDI+ or an image encoder inventory.
+        private static readonly Lazy<List<string>> ImageFormats = new(() =>
+            ImageCodecInfo.GetImageEncoders().SelectMany(c => c.FilenameExtension.Split(';'))
+                .Select(e => e.Replace("*", "").ToLower()).ToList());
+        public static List<string> ImageFileExtensions => ImageFormats.Value;
 
         internal static readonly IconCacheLocation Cache = new(UserSettingsClass.SettingsDir);
         public static string GetFaviconCacheDirectory() => Cache.DirectoryPath;
@@ -55,7 +54,7 @@ namespace DeckZ.Classes
         private static System.Drawing.Bitmap ResizeJumbo(System.Drawing.Bitmap imgToResize, System.Drawing.Size size)
         {
             System.Drawing.Bitmap b = new System.Drawing.Bitmap(size.Width, size.Height);
-            System.Drawing.Graphics g = System.Drawing.Graphics.FromImage((System.Drawing.Image)b);
+            using System.Drawing.Graphics g = System.Drawing.Graphics.FromImage((System.Drawing.Image)b);
             g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.High;
 
             int sourceWidth = (int)(48 * Shell32.GetDPI(App.MainWindow) / 96);
@@ -65,7 +64,7 @@ namespace DeckZ.Classes
             double HeightScale = ((double)size.Height / (double)sourceHeight);
 
             g.DrawImage(imgToResize, 0, 0, (int)(256 * WidthScale), (int)(256 * HeightScale));
-            g.Dispose();
+
 
             return b;
         }
@@ -121,27 +120,26 @@ namespace DeckZ.Classes
    if (bmp == null)
                 return null;
 
-            // get pixels as an array of bytes
-  var data = bmp.LockBits(new System.Drawing.Rectangle(0, 0, bmp.Width, bmp.Height), System.Drawing.Imaging.ImageLockMode.ReadOnly, bmp.PixelFormat);
-            var bytes = new byte[data.Stride * data.Height];
-        Marshal.Copy(data.Scan0, bytes, 0, bytes.Length);
-            bmp.UnlockBits(data);
-
-            // Create WriteableBitmap from byte array
- WriteableBitmap writableBitmap = new WriteableBitmap(bmp.Width, bmp.Height);
-          await writableBitmap.PixelBuffer.AsStream().WriteAsync(bytes, 0, bytes.Length);
-
-       // Convert WriteableBitmap to BitmapImage
-    InMemoryRandomAccessStream inMemoryRandomAccessStream = new InMemoryRandomAccessStream();
-            BitmapEncoder encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, inMemoryRandomAccessStream);
-            Stream pixelStream = writableBitmap.PixelBuffer.AsStream();
-            byte[] pixels = new byte[pixelStream.Length];
-      await pixelStream.ReadAsync(pixels, 0, pixels.Length);
-            encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Straight, (uint)writableBitmap.PixelWidth, (uint)writableBitmap.PixelHeight, 96.0, 96.0, pixels);
-        await encoder.FlushAsync();
-BitmapImage bitmapImage = new BitmapImage();
-      bitmapImage.SetSource(inMemoryRandomAccessStream);
-
+            // Feed the encoder directly. Avoid a WriteableBitmap and a second large array.
+            int row = checked(bmp.Width * 4);
+            var pixels = new byte[checked(row * bmp.Height)];
+            var data = bmp.LockBits(new System.Drawing.Rectangle(0, 0, bmp.Width, bmp.Height),
+                System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            try
+            {
+                if (data.Stride == row) Marshal.Copy(data.Scan0, pixels, 0, pixels.Length);
+                else for (int y = 0; y < bmp.Height; y++)
+                    Marshal.Copy(IntPtr.Add(data.Scan0, y * data.Stride), pixels, y * row, row);
+            }
+            finally { bmp.UnlockBits(data); }
+            using var stream = new InMemoryRandomAccessStream();
+            var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, stream);
+            encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Straight,
+                (uint)bmp.Width, (uint)bmp.Height, 96, 96, pixels);
+            await encoder.FlushAsync();
+            stream.Seek(0);
+            var bitmapImage = new BitmapImage();
+            bitmapImage.SetSource(stream);
             return bitmapImage;
      }
 
@@ -282,24 +280,15 @@ try
                 hIcon = Shell32.GetJumboIcon(Shell32.GetFileIconIndex(path));
             }
 
-            System.Drawing.Icon ico = (System.Drawing.Icon)System.Drawing.Icon.FromHandle(hIcon).Clone();
-            System.Drawing.Bitmap bitmapIcon = ico.ToBitmap();
-            ico.Dispose();
-
-            // For some files, the 256x256 icon may not be available, and we need to account for that to prevent this bug: https://github.com/Apollo199999999/LauncherX/issues/14
-            if (IsScaledDown(bitmapIcon))
+            if (hIcon == IntPtr.Zero) return null;
+            try
             {
-                bitmapIcon = ResizeJumbo(bitmapIcon, new System.Drawing.Size(200, 200));
+                using var icon = System.Drawing.Icon.FromHandle(hIcon);
+                using var bitmap = icon.ToBitmap();
+                using var resized = IsScaledDown(bitmap) ? ResizeJumbo(bitmap, new System.Drawing.Size(200, 200)) : null;
+                return await GetWinUI3BitmapSourceFromGdiBitmap(resized ?? bitmap);
             }
-
-            // Convert Bitmap to BitmapImage
-            BitmapImage fileIcon = await GetWinUI3BitmapSourceFromGdiBitmap(bitmapIcon);
-
-            // Clean up
-            Shell32.DestroyIcon(hIcon);
-            bitmapIcon.Dispose();
-
-            return fileIcon;
+            finally { Shell32.DestroyIcon(hIcon); }
         }
 
 
@@ -311,7 +300,7 @@ try
         private async static Task<BitmapImage> GetFolderIconWinRT(StorageFolder storageFolder)
         {
             // Get the thumbnail of the folder
-            StorageItemThumbnail thumbnail = await storageFolder.GetThumbnailAsync(ThumbnailMode.SingleItem, 256);
+            using StorageItemThumbnail thumbnail = await storageFolder.GetThumbnailAsync(ThumbnailMode.SingleItem, 256);
             BitmapImage bitmapImage = new BitmapImage();
             bitmapImage.SetSource(thumbnail);
 
@@ -343,7 +332,7 @@ try
         private async static Task<BitmapImage> GetFileIconWinRT(StorageFile storageFile)
         {
             // Get the thumbnail of the folder
-            StorageItemThumbnail thumbnail = await storageFile.GetThumbnailAsync(ThumbnailMode.SingleItem, 256);
+            using StorageItemThumbnail thumbnail = await storageFile.GetThumbnailAsync(ThumbnailMode.SingleItem, 256);
             BitmapImage bitmapImage = new BitmapImage();
             bitmapImage.SetSource(thumbnail);
 

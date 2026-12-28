@@ -13,7 +13,7 @@ namespace DeckZ
     public sealed partial class MainWindow
   {
         // Track if settings window is already open
-        private SettingsWindow preferences;
+        
         private FontIcon _iconScaleIcon;
         private DeckZ.Controls.WindowEdgeActions edgeActions;
 
@@ -202,7 +202,13 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
         {
             UserSettingsClass.AlwaysOnTop = PinButton.IsChecked == true;
             ApplyPinState();
-            UserSettingsClass.WriteSettingsFile();
+            try { UserSettingsClass.WriteSettingsFile(); preferences?.QueuePageRefresh(); }
+            catch (Exception error)
+            {
+                UserSettingsClass.AlwaysOnTop = !UserSettingsClass.AlwaysOnTop;
+                ApplyPinState();
+                Notice(LocalizationManager.GetString("SettingsTitle"), error.Message);
+            }
         }
 
         private void ApplyPinState()
@@ -226,6 +232,9 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
         private void RefreshItem(object item)
         {
+            if (item is UserControl control && control.Content is Border frame)
+                frame.MaxWidth = CurrentView.IsList || CurrentView.IsFree || CurrentIcons.Alignment != "FixedColumns"
+                    ? double.PositiveInfinity : tileLimit;
             if (item is GridViewTile tile)
             {
                 tile.SetListAppearance(CurrentView.IsList ? CurrentView : null, listColumnWidth);
@@ -283,7 +292,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             }
 
             LeaveListLayout();
-            if (UserSettingsClass.GridPosition == "FixedColumns")
+            if (CurrentIcons.Alignment == "FixedColumns")
             {
                 ItemsGridView.HorizontalAlignment = HorizontalAlignment.Stretch;
                 ItemsGridView.Width = double.NaN;
@@ -303,9 +312,9 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
                 ItemsGridView.ClearValue(ItemsControl.ItemsPanelProperty);
                 ItemsGridView.ClearValue(Control.PaddingProperty);
             }
-            ItemsGridView.Margin = new Thickness(20, 10, 20, ToolbarClearance);
+            ItemsGridView.Margin = new Thickness(20, 10, 20 - CurrentIcons.GapX, ToolbarClearance);
 
-            if (UserSettingsClass.GridPosition == "Center")
+            if (CurrentIcons.Alignment == "Center")
                 AlignGridViewCenter();
             else
                 AlignGridViewLeft();
@@ -323,9 +332,9 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             if (CurrentView.IsFree) { ItemsGridView.ItemsPanelRoot?.InvalidateMeasure(); return; }
             if (CurrentView.IsList)
                 ApplyListLayout();
-            else if (UserSettingsClass.GridPosition == "FixedColumns" && _fixedColumnsPanel != null)
+            else if (CurrentIcons.Alignment == "FixedColumns" && _fixedColumnsPanel != null)
                 SizeFixedColumns(_fixedColumnsPanel);
-            else if (UserSettingsClass.GridPosition == "Center") AlignGridViewCenter();
+            else if (CurrentIcons.Alignment == "Center") AlignGridViewCenter();
         }
 
         private void SizeFixedColumns(ItemsWrapGrid panel)
@@ -333,18 +342,20 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             double width = GridViewBackground.ActualWidth;
             if (width <= 0) return;
 
-            double tileWidth = UserSettingsClass.ScaledTileWidth;
+            var icons = CurrentIcons;
+            double tileWidth = icons.TileWidth(UserSettingsClass.GridScale);
             var layout = BalancedColumns.Measure(width, tileWidth,
                 GridViewBackground.XamlRoot?.RasterizationScale ?? 1,
-                previousTile == tileWidth ? previousColumns : 0);
+                previousTile == tileWidth + icons.GapX ? previousColumns : 0, icons.GapX);
             previousColumns = layout.Columns;
-            previousTile = tileWidth;
+            previousTile = tileWidth + icons.GapX;
             double left = layout.Left;
-            SetTileLimit(layout.Pitch - 4);
+            SetTileLimit(layout.Pitch - icons.GapX);
             panel.ItemWidth = layout.Pitch;
             panel.MaximumRowsOrColumns = layout.Columns;
-            // Leave the unused space on the right available to the scrollbar.
-            ItemsGridView.Margin = new Thickness(left, 10, 0, ToolbarClearance);
+            // The trailing margin belongs to the spacing between tiles. Do not
+            // wrap a whole column just because the final empty margin overhangs.
+            ItemsGridView.Margin = new Thickness(left, 10, -icons.GapX, ToolbarClearance);
         }
 
         /// <summary>
@@ -367,9 +378,9 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
             // Fix the width of the ItemsGridView to perfectly match the row of GridViewTiles/GridViewTileGroups
             // Since the ItemsGridView has HorizontalAlignment = Center, this will thus center the ItemsGridView
-  // +4 is because by default, a GridViewItem has a right margin of 4
-            double cell = Math.Ceiling(UserSettingsClass.ScaledTileWidth + 4);
-            double available = Math.Max(0, GridViewBackground.ActualWidth - 40);
+  // Use the same horizontal step as snapping and fixed columns.
+            double cell = CurrentIcons.Pitch(UserSettingsClass.GridScale);
+            double available = Math.Max(0, GridViewBackground.ActualWidth - 40 + CurrentIcons.GapX);
             ItemsGridView.Width = available < cell ? double.NaN : Math.Floor(available / cell) * cell;
 
        // Adjust scrollbar margins as well
@@ -449,8 +460,15 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             ScaleValueText.Text = $"{scale:F2}x";
  
         // Update UserSettingsClass
+        double previous = UserSettingsClass.GridScale;
         UserSettingsClass.GridScale = scale;
-            UserSettingsClass.WriteSettingsFile();
+        try { UserSettingsClass.WriteSettingsFile(); }
+        catch (Exception error)
+        {
+            UserSettingsClass.GridScale = previous;
+            Notice(LocalizationManager.GetString("SettingsTitle"), error.Message);
+            return;
+        }
     
             RefreshGridItems();
 
@@ -509,19 +527,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
     private void SettingsButton_Click(object sender, RoutedEventArgs e) => OpenSettings();
 
-    internal void OpenSettings(bool pageView = false)
-    {
-        SetUpSettingsWindow();
-        if (pageView) preferences?.ShowPageViewSettings();
-    }
-
-    private void SetUpSettingsWindow()
-    {
-        if (preferences != null) { preferences.Activate(); return; }
-        preferences = new SettingsWindow();
-        preferences.Closed += (_, _) => { preferences = null; if (!quitting) { UpdateUIFromSettings(); PaintTabs(); } };
-        preferences.Activate();
-      }
+    internal void OpenSettings(bool pageView = false) => ShowManager(pageView ? "views" : "settings");
 
         // Close button in fullscreen mode
         private void CloseButton_Click(object sender, RoutedEventArgs e)

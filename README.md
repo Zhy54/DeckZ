@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [发行说明](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [版本历史](changelog/README.md)
+[Windows x64 · 正式版 ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [正式版发行说明](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [1.0.2.4 Beta 10 预发行](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.4-beta.10) · [版本历史](changelog/README.md)
 
 DeckZ 是一款 Windows 桌面启动器。把常用应用、文件、文件夹和网站放进彩色标签页，按工作、学习或游戏分开，也可以在 DeckZ 内搜索。每页可用图标网格、自适应多栏列表或自由放置。
 

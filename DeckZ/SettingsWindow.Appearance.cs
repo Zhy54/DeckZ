@@ -99,17 +99,17 @@ public sealed partial class MainWindow
 
 public sealed partial class SettingsWindow
 {
-    void Batch_Click(object sender,RoutedEventArgs e)=>App.MainWindow.OpenBatch();
+    void Batch_Click(object sender,RoutedEventArgs e)=>ManagementClient.Current.OpenBatch();
     async void Appearance_Click(object sender,RoutedEventArgs e)
     {
-        var owner=App.MainWindow;
+        var owner=ManagementClient.Current;
         var before=owner.ThemeColors;
         var draft=before with{Light=before.Light.ToArray(),Dark=before.Dark.ToArray()};
         var panel=new StackPanel{Spacing=8,Margin=new Thickness(0,0,18,0)};
         var note=Label(LocalizationManager.GetString("Editor_Hint"));
         var name=new TextBox{Text=draft.Name,PlaceholderText=LocalizationManager.GetString("Editor_ThemeName"),MaxLength=40};
         var mode=Choice(new[]{LocalizationManager.GetString("Editor_System"),LocalizationManager.GetString("Editor_Light"),LocalizationManager.GetString("Editor_Dark")},draft.Mode,144);
-        var side=Choice(new[]{LocalizationManager.GetString("Editor_EditLight"),LocalizationManager.GetString("Editor_EditDark")},owner.Content is FrameworkElement fe&&fe.ActualTheme==ElementTheme.Dark?1:0,140);
+        var side=Choice(new[]{LocalizationManager.GetString("Editor_EditLight"),LocalizationManager.GetString("Editor_EditDark")},owner.State.Dark?1:0,140);
         var accent=new CheckBox{Content=LocalizationManager.GetString("Editor_Accent"),IsChecked=draft.Accent};
         panel.Children.Add(name);
         var controls=new FlowLine();controls.Children.Add(mode);controls.Children.Add(side);panel.Children.Add(controls);
@@ -180,9 +180,9 @@ public sealed partial class SettingsWindow
         dialog.PrimaryButtonClick+=(_,args)=>{
             try{
                 if(!Preview()||draft.Name.Length==0||UserSettingsClass.RestartPending){args.Cancel=true;note.Text=LocalizationManager.GetString("Editor_Check");return;}
-                draft.Write(Palette.Active);
+                owner.Call(new("palette", Value:true, Palette:draft));
             }catch(Exception ex){note.Text=ex.Message;args.Cancel=true;}
         };
-        if(await dialog.ShowAsync()!=ContentDialogResult.Primary)owner.ApplyPalette(before);
+        if(await dialog.ShowAsync()!=ContentDialogResult.Primary)owner.Send(new("palette", "cancel", Palette:before));
     }
 }

@@ -81,7 +81,7 @@
                             Style="{ThemeResource SubtitleTextBlockStyle}"
                             Text="Name of group:" />
                         <TextBox
-                            x:Name="GroupDialogTitleTextBox"
+                            x:Name="GroupDialogTitleTextBox" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="80"
                             Width="250"
                             Margin="10,0,0,0"
                             HorizontalAlignment="Left" />
@@ -101,6 +101,8 @@
                         SelectionMode="None">
                         <GridView.ItemContainerStyle>
                             <Style TargetType="GridViewItem">
+                                    <Setter Property="Margin" Value="0" />
+                                    <Setter Property="Padding" Value="0" />
                                 <!--  Set a background property for GridViewItem for drag and drop events to work properly  -->
                                 <Setter Property="Background" Value="Transparent" />
                             </Style>

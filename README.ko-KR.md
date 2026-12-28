@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [릴리스 노트](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [버전 기록](changelog/README.md)
+[Windows x64 · 정식 버전 ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [정식 버전 릴리스 노트](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [1.0.2.4 Beta 10 프리릴리스](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.4-beta.10) · [버전 기록](changelog/README.md)
 
 DeckZ는 Windows 데스크톱 런처입니다. 앱, 파일, 폴더, 웹사이트를 색상으로 구분한 탭과 그룹에 정리하고, 아이콘 그리드, 목록, 자유 배치, 검색으로 열 수 있습니다.
 

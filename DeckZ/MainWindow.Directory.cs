@@ -46,6 +46,7 @@ public sealed partial class MainWindow
         SaveCurrentTabItems();
         var before = book.Copy();
         var oldWinX = winXPage;
+        bool wasVisible = WinXVisible;
         try
         {
             change();
@@ -61,7 +62,7 @@ public sealed partial class MainWindow
             return;
         }
         undoMove = null;
-        UpdateWinXHotkey();
+        if (wasVisible != WinXVisible) RefreshShortcuts();
         preferences?.QueuePageRefresh();
     }
 
@@ -104,7 +105,7 @@ public sealed partial class MainWindow
                 options.Children.Add(hide);
             }
             var settings = new Button { Content = PageText("Manage") };
-            settings.Click += (_, _) => { OpenSettings(); preferences?.ShowRecovery(); };
+            settings.Click += (_, _) => { ShowManager("recovery"); };
             options.Children.Add(settings);
             DirectoryList.Children.Add(options);
             if (book.DirectorySelected) FillPageRows(DirectoryList, false);
@@ -143,12 +144,19 @@ public sealed partial class MainWindow
 
 public sealed partial class SettingsWindow
 {
+    (string Id, string Title, bool Hidden, bool WinX)[] recoveryPages;
+    (string Language, bool Manage, bool Directory, HomePreferences Home) recoverySelection;
     private void RefreshRecovery()
     {
-        var main = App.MainWindow;
+        var main = ManagementClient.Current;
         if (main == null || RecoveryRows == null) return;
-        RecoveryRows.Children.Clear();
+        var selection = (LocalizationManager.GetCurrentLanguage(), main.CanManagePages, main.DirectoryVisible, draft.Home);
+        var rows = main.State.All.Select(p => (p.Id, p.Header, p.Hidden, p.IsWinX)).ToArray();
+        if (!loading && recoveryPages != null && recoverySelection == selection && rows.SequenceEqual(recoveryPages)) return;
         var choices = main.HomeChoices;
+        recoverySelection = selection;
+        recoveryPages = rows;
+        RecoveryRows.Children.Clear();
         var home = new ComboBox
         {
             Header = LocalizationManager.GetString("PagesHome"),
@@ -156,20 +164,23 @@ public sealed partial class SettingsWindow
             IsEnabled = main.CanManagePages
         };
         home.Items.Add(LocalizationManager.GetString("PagesAutomatic"));
+        home.Items.Add(LocalizationManager.GetString("OpenLast"));
         int selected = 0;
         for (int i = 0; i < choices.Length; i++)
         {
             var page = choices[i];
             string suffix = main.IsPageHidden(page) ? " · " + LocalizationManager.GetString("PagesClosed") : "";
-            home.Items.Add($"{i + 1}. {page.Header}{suffix}");
-            if (MainWindow.PageId(page) == main.HomeId) selected = i + 1;
+            home.Items.Add($"{LocalizationManager.GetString("OpenSpecific")} · {i + 1}. {page.Header}{suffix}");
+            if (page.Id == draft.Home.Id) selected = i + 2;
         }
+        if (draft.Home.Resume) selected = 1;
         home.SelectedIndex = selected;
-        home.SelectionChanged += (_, _) =>
+        home.SelectionChanged += (sender, _) =>
         {
-            int index = home.SelectedIndex;
-            if (index >= 0 && index <= choices.Length && index != selected)
-                main.ChooseHome(index == 0 ? null : choices[index - 1]);
+            if (RecoveryRows.Children.Count == 0 || !ReferenceEquals(sender, RecoveryRows.Children[0])) return;
+            int index = ((ComboBox)sender).SelectedIndex;
+            if (index >= 0 && index < choices.Length + 2)
+                ChangeHome(new(index == 1 ? basis.Home.Id : index == 0 ? null : choices[index - 2].Id, index == 1));
         };
         RecoveryRows.Children.Add(home);
         RecoveryRows.Children.Add(new TextBlock { Text = LocalizationManager.GetString("PagesHomeHint"),
@@ -183,31 +194,5 @@ public sealed partial class SettingsWindow
         main.FillPageRows(RecoveryRows, true);
         if (RecoveryRows.Children.Count == controls)
             RecoveryRows.Children.Add(new TextBlock { Text = LocalizationManager.GetString("PagesNone"), Opacity = .75 });
-    }
-
-    internal void QueuePageRefresh() => DispatcherQueue.TryEnqueue(() =>
-    {
-        if (!Sections.IsLoaded) return;
-        RefreshTabViewChoices();
-        if (winXSectionReady) RefreshWinXSection();
-    });
-
-    internal void ShowRecovery()
-    {
-        void Jump()
-        {
-            RefreshRecovery();
-            JumpToSection(Array.IndexOf(headings, TabViewsHeading));
-        }
-        if (Sections.IsLoaded) DispatcherQueue.TryEnqueue(Jump);
-        else
-        {
-            void Ready(object sender, RoutedEventArgs args)
-            {
-                Sections.Loaded -= Ready;
-                DispatcherQueue.TryEnqueue(Jump);
-            }
-            Sections.Loaded += Ready;
-        }
     }
 }

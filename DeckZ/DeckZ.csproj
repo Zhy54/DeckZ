@@ -7,6 +7,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Platforms>x64</Platforms>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <DefineConstants>$(DefineConstants);DECKZ_TRIAL</DefineConstants>
     <UseWinUI>true</UseWinUI>
     <EnableMsixTooling>false</EnableMsixTooling>
     <WindowsPackageType>None</WindowsPackageType>
@@ -14,15 +15,15 @@
     <GenerateDocumentationFile>False</GenerateDocumentationFile>
     <AssemblyName>DeckZ</AssemblyName>
     <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
-    <Description>DeckZ 1.0.2.3</Description>
-    <Product>DeckZ 1.0.2.3</Product>
+    <Description>DeckZ 1.0.2.4 Beta 10</Description>
+    <Product>DeckZ 1.0.2.4 Beta 10</Product>
     <Authors>Zhy54</Authors>
     <Copyright>© 2026 Zhy54. Based on SLauncher by SIRIZ and LauncherX by Apollo199999999.</Copyright>
     <PackageProjectUrl>https://github.com/Zhy54/DeckZ</PackageProjectUrl>
-    <AssemblyVersion>1.0.2.3</AssemblyVersion>
-    <FileVersion>1.0.2.3</FileVersion>
-    <Version>1.0.2.3</Version>
-    <InformationalVersion>1.0.2.3</InformationalVersion>
+    <AssemblyVersion>1.0.2.4</AssemblyVersion>
+    <FileVersion>1.0.2.4</FileVersion>
+    <Version>1.0.2.4-beta.10</Version>
+    <InformationalVersion>1.0.2.4-beta.10</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <PackageIcon>icon.png</PackageIcon>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>

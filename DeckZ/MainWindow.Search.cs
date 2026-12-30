@@ -1,235 +1,255 @@
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 using DeckZ.Classes;
 using DeckZ.Controls.GridViewItems;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using System;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
+using Tab = Microsoft.UI.Xaml.Controls.TabViewItem;
 
-namespace DeckZ
+namespace DeckZ;
+
+public sealed partial class SearchSuggestion
 {
-    /// <summary>
- /// Search functionality partial class for MainWindow
- /// </summary>
-    public sealed partial class MainWindow
+    public string Label { get; }
+    public string Source { get; }
+    public string Details => Label + "\n" + Source;
+    internal GridViewTile Tile { get; }
+    internal Tab Page { get; }
+    internal int Score { get; }
+
+    internal SearchSuggestion(string label, string source, Tab page = null, GridViewTile tile = null, int score = -1)
+        => (Label, Source, Page, Tile, Score) = (label, source, page, tile, score);
+
+    public override string ToString() => Label;
+}
+
+public sealed partial class MainWindow
+{
+    // The live grid can be ahead of the current page's saved list. Inactive
+    // pages already own their tiles, including items in unopened groups.
+    private IEnumerable<UserControl> SearchMembers(Tab page) =>
+        page == CurrentPage ? ItemsGridView.Items.OfType<UserControl>() : Members(page);
+
+    private SearchSuggestion[] FindSuggestions(string text)
     {
- List<GridViewTile> AllItems = new List<GridViewTile>();
-        private sealed record SearchSuggestion(GridViewTile Tile)
+        var query = new LauncherSearch(text);
+
+        if (query.Invalid) return SearchError("InvalidRegex");
+
+        var hits = new List<SearchSuggestion>();
+        var current = CurrentPage;
+        foreach (var page in pageOrder)
         {
-            public string Label => Tile.DisplayText ?? "";
-            public override string ToString() => Label;
-        }
-
- private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
-        => CollectSearchItems();
-
-        private void CollectSearchItems()
- {
-      AllItems.Clear();
-
-            // Retrieve all the items in DeckZ
-    foreach (UserControl gridViewItem in ItemsGridView.Items)
+            string title = ItemCaption.Inline(page.Header?.ToString());
+            foreach (var item in SearchMembers(page))
             {
-         if (gridViewItem is GridViewTile)
+                string group = ItemCaption.Inline((item as GridViewTileGroup)?.DisplayText);
+                foreach (var tile in TilesIn(item))
                 {
-            GridViewTile gridViewTile = gridViewItem as GridViewTile;
-  AllItems.Add(gridViewTile);
-      }
-     else if (gridViewItem is GridViewTileGroup)
+                    string label = ItemCaption.Inline(tile.DisplayText);
+                    int score = query.Empty ? 5 : query.Score(label, tile.Description, tile.Link, tile.ExecutingPath,
+                        tile.ExecutingArguments, group, title);
+                    if (query.TimedOut) return SearchError("RegexTimeout");
+                    if (score < 0) continue;
+                    string source = string.IsNullOrEmpty(group) ? title : title + "  ›  " + group;
+                    if (IsPageHidden(page)) source += " · " + PageText("Closed");
+                    hits.Add(new(label, source, page, tile, score));
+                }
+            }
+        }
+        return hits.OrderBy(hit => hit.Score).ThenBy(hit => IsPageHidden(hit.Page))
+            .ThenByDescending(hit => hit.Page == current).ToArray();
+    }
+
+    private static SearchSuggestion[] SearchError(string key) =>
+        [new(LocalizationManager.GetString(key), LocalizationManager.GetString("SearchHint"))];
+
+    bool compactSearch, showingResults;
+
+    private void SearchSlotChanged(object sender, SizeChangedEventArgs args)
     {
-                    GridViewTileGroup gridViewTileGroup = gridViewItem as GridViewTileGroup;
-        foreach (GridViewTile tile in gridViewTileGroup.Items)
-     {
-       AllItems.Add(tile);
-       }
-    }
-    }
+        if (args.NewSize.Width <= 0 || FindButton == null) return;
+        bool compact = args.NewSize.Width < 180;
+        if (compact == compactSearch) return;
+        compactSearch = compact;
+        PlaceSearch();
     }
 
-        private void SearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    private void PlaceSearch()
+    {
+        bool inPage = compactSearch && showingResults;
+        bool focus = SearchBox.FocusState != FocusState.Unfocused;
+        var target = inPage ? SearchPageHost : InlineHost;
+        if (!ReferenceEquals(target.Content, SearchBox))
         {
-            if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
-            CollectSearchItems();
-            sender.ItemsSource = AllItems.FindAll(tile =>
-                    (tile.DisplayText ?? "").Contains(sender.Text ?? "", StringComparison.OrdinalIgnoreCase))
-                .ConvertAll(tile => new SearchSuggestion(tile));
+            (inPage ? InlineHost : SearchPageHost).Content = null;
+            target.Content = SearchBox;
+            if (focus && showingResults) DispatcherQueue.TryEnqueue(() => SearchBox.Focus(FocusState.Programmatic));
         }
+        InlineHost.Visibility = compactSearch ? Visibility.Collapsed : Visibility.Visible;
+        FindButton.Visibility = compactSearch ? Visibility.Visible : Visibility.Collapsed;
+        ResultsTitle.Visibility = inPage ? Visibility.Collapsed : Visibility.Visible;
+    }
 
-        private void SearchBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+    private void OpenSearch(object sender, RoutedEventArgs e)
+    {
+        RenderSearch();
+        DispatcherQueue.TryEnqueue(() =>
         {
-            if (args.SelectedItem is SearchSuggestion suggestion) sender.Text = suggestion.Label;
+            if (!showingResults) return;
+            SearchBox.Focus(FocusState.Programmatic);
+            SearchBox.SelectAll();
+        });
+    }
+
+    private void LeaveSearch(object sender, RoutedEventArgs e)
+    {
+        ClearSearch();
+        FocusSearch();
+    }
+
+    private void FocusSearch()
+    {
+        if (compactSearch && !showingResults) FindButton.Focus(FocusState.Programmatic);
+        else SearchBox.Focus(FocusState.Programmatic);
+    }
+
+    private void SearchChanged(object sender, TextChangedEventArgs e)
+    {
+        if (SearchBox == null || Results == null || !SearchBox.IsLoaded) return;
+        if (!string.IsNullOrWhiteSpace(SearchBox.Text) || (showingResults && compactSearch)) RenderSearch();
+        else if (showingResults) ClearSearch();
+    }
+
+    private void RenderSearch()
+    {
+        if (!showingResults)
+        {
+            showingResults = true;
+            HomeFrame.Visibility = Visibility.Collapsed;
+            SearchPage.Visibility = Visibility.Visible;
+            PlaceSearch();
         }
+        var hits = FindSuggestions(SearchBox.Text);
+        bool error = hits.Length != 0 && hits[0].Tile == null;
+        Results.ItemsSource = error ? Array.Empty<SearchSuggestion>() : hits;
+        Results.SelectedIndex = -1;
+        if (Results.Items.Count > 0) Results.ScrollIntoView(Results.Items[0]);
+        ResultCount.Text = string.Format(LocalizationManager.GetString("ResultCount"), Results.Items.Count);
+        SearchMessage.Text = error ? hits[0].Label : hits.Length == 0 ? LocalizationManager.GetString("ResultEmpty") : "";
+    }
 
-   private async void SearchBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
-     {
-        if (args.ChosenSuggestion is SearchSuggestion chosen)
+    private async void ResultIconChanged(FrameworkElement sender, DataContextChangedEventArgs args)
+    {
+        var image = (Image)sender;
+        image.Source = null;
+        if (args.NewValue is not SearchSuggestion hit || hit.Tile == null) return;
+        await hit.Tile.EnsureIconAsync(true);
+        if (ReferenceEquals(image.DataContext, hit)) image.Source = hit.Tile.ImageSource ?? WinXCommands.Artwork(null);
+    }
+
+    private async void ResultClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is SearchSuggestion hit) await LaunchSuggestion(hit);
+    }
+
+    private async void SearchKeys(object sender, KeyRoutedEventArgs e)
+    {
+        if (!showingResults) return;
+        if (e.Key == VirtualKey.Enter)
         {
-            CollectSearchItems();
-            if (AllItems.Contains(chosen.Tile)) await chosen.Tile.StartAssociatedProcess();
-            sender.Text = "";
+            e.Handled = true;
+            if (Results.SelectedItem is SearchSuggestion hit) await LaunchSuggestion(hit);
+            else await SubmitSearch();
+        }
+        else if (e.Key is VirtualKey.Down or VirtualKey.Up && Results.Items.Count > 0)
+        {
+            e.Handled = true;
+            Results.SelectedIndex = Math.Clamp(Results.SelectedIndex + (e.Key == VirtualKey.Down ? 1 : -1),0,Results.Items.Count-1);
+            Results.ScrollIntoView(Results.SelectedItem);
+        }
+    }
+
+    private async Task LaunchSuggestion(SearchSuggestion hit)
+    {
+        if (hit?.Tile == null) return;
+        // A batch edit may have moved or removed the result while the popup was open.
+        if (!pageOrder.Contains(hit.Page) || !SearchMembers(hit.Page).SelectMany(TilesIn).Contains(hit.Tile))
+        {
+            RenderSearch();
             return;
         }
-        string query = sender.Text?.Trim();
-   
-   // If query is empty, do nothing
-     if (string.IsNullOrWhiteSpace(query))
-   {
-             return;
-            }
+        bool hide = HideAfterLaunch(hit.Tile, source: hit.Page);
+        ClearSearch();
+        await hit.Tile.StartAssociatedProcess(minimize: hide);
+    }
 
-            // Check if the query is a URL
-     bool hide = HideAfterLaunch();
-     if (query.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || 
-                query.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
-    query.StartsWith("www.", StringComparison.OrdinalIgnoreCase))
+    private void ClearSearch()
+    {
+        showingResults = false;
+        SearchBox.Text = "";
+        Results.ItemsSource = null;
+        SearchPage.Visibility = Visibility.Collapsed;
+        HomeFrame.Visibility = Visibility.Visible;
+        PlaceSearch();
+    }
+
+    private async Task SubmitSearch()
+    {
+        string query = SearchBox.Text?.Trim();
+        if (string.IsNullOrWhiteSpace(query)) return;
+        if (!LauncherSearch.IsUrl(query) && !LauncherSearch.IsPath(query))
+        {
+            var matches = FindSuggestions(query);
+            if (matches.Length == 0) return;
+            // Looking up a whole page or group should not start a random member.
+            if (matches[0].Score == 5 || matches[0].Tile == null)
             {
-            
-      // Add https:// if it starts with www.
- if (query.StartsWith("www.", StringComparison.OrdinalIgnoreCase))
-          {
-   query = "https://" + query;
-       }
-       
-      try
-        {
-              // Open URL in default browser
-     ProcessStartInfo processStartInfo = new ProcessStartInfo 
-           { 
-     FileName = query, 
-              UseShellExecute = true 
-      };
-            Process.Start(processStartInfo);
-        
-     // Clear search box
-        sender.Text = "";
-        
-            MinimizeAfterItemLaunch(hide);
-      
-         return;
-        }
-       catch (Exception ex)
-        {
-   System.Diagnostics.Debug.WriteLine($"Error opening URL: {ex.Message}");
-           
-        // Show error message
-    var dialog = new ContentDialog
-        {
-      Title = LocalizationManager.GetString("Error"),
-     Content = LocalizationManager.FormatSearchMessage("Search_OpenUrlError", query, ex.Message),
-        CloseButtonText = LocalizationManager.GetString("ButtonOK"),
-  XamlRoot = this.Content.XamlRoot
-      };
-         await dialog.ShowAsync();
-      
-       return;
-     }
+                RenderSearch();
+                return;
             }
-
-  // Check if the query is a file or folder path
-            bool isPath = false;
-    bool pathExists = false;
-    
-            // Check for absolute paths (C:\, D:\, \\server\share, etc.)
-         if (query.Length >= 2)
-      {
-          // Windows drive letter path (C:\, D:\, etc.)
-if (char.IsLetter(query[0]) && query[1] == ':')
-     {
-  isPath = true;
-  }
-       // UNC network path (\\server\share)
- else if (query.StartsWith("\\\\"))
-     {
-    isPath = true;
-  }
+            await LaunchSuggestion(matches[0]);
+            return;
         }
 
-      // If it looks like a path, try to open it directly
-       if (isPath)
-{
- try
-          {
-          // Check if file exists
-      if (System.IO.File.Exists(query))
-   {
-    pathExists = true;
-             // Open file
-      ProcessStartInfo processStartInfo = new ProcessStartInfo 
-           { 
-       FileName = query, 
-      UseShellExecute = true 
-       };
-         Process.Start(processStartInfo);
-    
-      // Clear search box
-    sender.Text = "";
-       
-            MinimizeAfterItemLaunch(hide);
-
-        return;
-}
-       // Check if directory exists
-   else if (System.IO.Directory.Exists(query))
-   {
-     pathExists = true;
-      // Open folder
-           ProcessStartInfo processStartInfo = new ProcessStartInfo 
-  { 
-        FileName = "explorer.exe", 
-   UseShellExecute = true, 
-            Arguments = $"\"{query}\"" 
-            };
-    Process.Start(processStartInfo);
-   
-     // Clear search box
-        sender.Text = "";
-    
-            MinimizeAfterItemLaunch(hide);
-     
-     return;
-  }
-          }
-    catch (Exception ex)
-          {
-     System.Diagnostics.Debug.WriteLine($"Error opening path: {ex.Message}");
-            
-// Show error message
-        var dialog = new ContentDialog
-          {
-            Title = LocalizationManager.GetString("Error"),
- Content = LocalizationManager.FormatSearchMessage("Search_OpenPathError", query, ex.Message),
-      CloseButtonText = LocalizationManager.GetString("ButtonOK"),
-              XamlRoot = this.Content.XamlRoot
- };
- await dialog.ShowAsync();
-    
-      return;
-}
-         
-  // If path format but doesn't exist, show error
-      if (!pathExists)
-     {
-         var dialog = new ContentDialog
-  {
-    Title = LocalizationManager.GetString("PathNotFound"),
-      Content = LocalizationManager.FormatSearchMessage("Search_PathNotFoundMessage", query),
-    CloseButtonText = LocalizationManager.GetString("ButtonOK"),
-            XamlRoot = this.Content.XamlRoot
-        };
-   await dialog.ShowAsync();
- 
-         return;
-     }
-        }
-
-        CollectSearchItems();
-        var match = AllItems.Find(tile => (tile.DisplayText ?? "").Contains(query, StringComparison.OrdinalIgnoreCase));
-        if (match != null)
+        bool url = LauncherSearch.IsUrl(query);
+        bool hide = HideAfterLaunch();
+        if (query.StartsWith("www.", StringComparison.OrdinalIgnoreCase)) query = "https://" + query;
+        try
         {
-            await match.StartAssociatedProcess();
-            sender.Text = "";
+            bool folder = !url && Directory.Exists(query);
+            if (!url && !folder && !File.Exists(query))
+            {
+                await ShowSearchError("PathNotFound", "Search_PathNotFoundMessage", query);
+                return;
+            }
+            var info = new ProcessStartInfo { FileName = folder ? "explorer.exe" : query, UseShellExecute = true };
+            if (folder) info.Arguments = $"\"{query}\"";
+            Process.Start(info);
+            ClearSearch();
+            MinimizeAfterItemLaunch(hide);
         }
+        catch (Exception error)
+        {
+            await ShowSearchError("Error", url ? "Search_OpenUrlError" : "Search_OpenPathError", query, error.Message);
         }
+    }
+
+    private async Task ShowSearchError(string titleKey, string messageKey, string query, string error = null)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = LocalizationManager.GetString(titleKey),
+            Content = LocalizationManager.FormatSearchMessage(messageKey, query, error),
+            CloseButtonText = LocalizationManager.GetString("ButtonOK"),
+            XamlRoot = Content.XamlRoot
+        };
+        await dialog.ShowAsync();
     }
 }

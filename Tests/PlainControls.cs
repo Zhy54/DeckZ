@@ -14,7 +14,8 @@ namespace Windows.UI
 }
 namespace Microsoft.UI.Xaml.Media.Imaging
 {
-    public class BitmapImage(Uri uri=null) { public Uri UriSource=uri; }
+    public enum DecodePixelType { Physical, Logical }
+    public class BitmapImage(Uri uri=null) { public Uri UriSource=uri; public DecodePixelType DecodePixelType; public int DecodePixelWidth; }
 }
 namespace Microsoft.UI.Xaml.Controls
 {
@@ -48,6 +49,7 @@ namespace DeckZ.Controls.GridViewItems
         public bool? HideAfterLaunch;
         public double Size;
         public BitmapImage ImageSource;
+        internal bool DeferredIcon;
         public void AssociateGroup(GridViewTileGroup group){}
     }
     public class GridViewTileGroup : UserControl
@@ -105,10 +107,11 @@ namespace DeckZ
             if(CurrentPage!=null) ItemsGridView.Items.AddRange(Members(CurrentPage));
         }
         private void PaintTabs(){}
-        private void UpdateWinXHotkey(){}
         private void UpdateTabColorSeparator(TabViewItem page,Color color){}
         private void AttachTabContextMenu(TabViewItem page){}
         private void SyncDirectory(){}
+        private void RefreshShortcuts(){ shortcutRefreshes++; }
+        private int shortcutRefreshes;
         private void Guard(){}
     }
 }

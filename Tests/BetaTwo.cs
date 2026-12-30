@@ -15,7 +15,7 @@ public sealed partial class MainWindow
         var right=Activation.Parse(new[]{"fixture","--show-winx-if-enabled"});
         Check(home==LaunchRequest.Home&&right==LaunchRequest.WinXIfEnabled,"v2 parse");
         Check(Activation.Parse(new[]{"fixture","--show-home","--show"})==LaunchRequest.Default,"v2 exact only");
-        Check(ProfileLocation.Current.Signal.Contains(".Beta1023.2."),"profile version namespace");
+        Check(ProfileLocation.Current.Signal.Contains(".Beta1024.6."),"Shelf v1 compatible namespace");
         var w=App.MainWindow=new MainWindow();
         w.InitializeTabs();
         var first=w.CurrentPage;
@@ -53,7 +53,12 @@ public sealed partial class MainWindow
         w._tabColors[second]=color;
         foreach(var pair in TabBadge.Symbols)
             Check(!string.IsNullOrEmpty(TabBadge.Glyph(pair.Id))&&new TabBadge{Art=pair.Id}.Normalize(false)!=null,"valid symbol "+pair.Id);
-        w.ChangeBadge(first,new(){Art="Star"});
+        w.ChangeBadge(first,new(){Art="Star", Tint=6});
+        w.ChangeBadge(second,new(){Art="Emoji.Book", Tint=4});
+        w=Restart(); first=w.HomeChoices[0]; second=w.HomeChoices[1];
+        Check(w.BadgeFor(first) is { Art:"Star",Tint:6 } && w.BadgeFor(second) is { Art:"Emoji.Book",Tint:0 } &&
+            w.HasBadge(first) && w.HasBadge(second),"tint and emoji restart");
+        w._tabColors[second]=color;
         var input=Path.Combine(AppContext.BaseDirectory,"picture.png");
         File.WriteAllBytes(input,Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="));
         string image=Path.GetFileName(ProfileStore.KeepIcon(input));

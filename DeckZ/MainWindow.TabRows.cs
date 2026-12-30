@@ -193,11 +193,14 @@ public sealed partial class MainWindow
         {
             Tag = page, Margin = new Thickness(1), CornerRadius = new CornerRadius(4),
             Background = Palette.Brush(colors[selected ? 6 : 4]),
-            BorderThickness = new Thickness(0, 0, 0, 3),
+            // Fill the whole inactive tab. Padding keeps the label at the same
+            // baseline while only the active tab paints a bottom indicator.
+            BorderThickness = new Thickness(0, 0, 0, selected ? 3 : 0),
+            Padding = new Thickness(0, 0, 0, selected ? 0 : 3),
             BorderBrush = selected ? ThemeColors.Accent && colored ? new SolidColorBrush(color) :
                 Palette.Brush(colors[8]) : new SolidColorBrush(Microsoft.UI.Colors.Transparent),
-            ContextFlyout = CreateTabMenu(page)
         };
+        cell.ContextRequested += ShowPageCommands;
         cell.ColumnDefinitions.Add(new ColumnDefinition());
         cell.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var label = new Grid();
@@ -266,9 +269,4 @@ public sealed partial class MainWindow
         }
         return cell;
     }
-}
-
-public sealed partial class SettingsWindow
-{
-    internal void SyncLayout() => MultiRowTabs.IsOn = ProfileStore.Options.MultiRow;
 }

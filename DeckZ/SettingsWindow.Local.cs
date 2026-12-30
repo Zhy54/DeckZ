@@ -18,21 +18,22 @@ public sealed partial class SettingsWindow
 
     internal void PlaceOnLauncherScreen()
     {
-        var parent = App.MainWindow.AppWindow;
-        var area = DisplayArea.GetFromWindowId(parent.Id, DisplayAreaFallback.Nearest).WorkArea;
-        var size = AppWindow.Size;
-        var pos = parent.Position;
-        int x = Math.Clamp(pos.X + (parent.Size.Width - size.Width) / 2, area.X,
-            area.X + Math.Max(0, area.Width - size.Width));
-        int y = Math.Clamp(pos.Y + (parent.Size.Height - size.Height) / 2, area.Y,
-            area.Y + Math.Max(0, area.Height - size.Height));
-        AppWindow.Move(new PointInt32(x, y));
+        var parent = ManagementClient.Current.State;
+        var area = DisplayArea.GetFromWindowId(new Microsoft.UI.WindowId { Value = parent.WindowId }, DisplayAreaFallback.Nearest).WorkArea;
+        double scale = Math.Max(1, Shell32.GetDpiForWindow(Microsoft.UI.Win32Interop.GetWindowFromWindowId(new Microsoft.UI.WindowId { Value = parent.WindowId })) / 96.0);
+        int W(int dip) => (int)Math.Round(dip * scale);
+        MinWidth = Math.Min(500, Math.Floor(area.Width / scale));
+        MinHeight = Math.Min(400, Math.Floor(area.Height / scale));
+        int width = Math.Min(area.Width, Math.Clamp(area.Width - W(32), W(500), W(1056)));
+        int height = Math.Min(area.Height, Math.Clamp(area.Height - W(36), W(400), W(770)));
+        AppWindow.MoveAndResize(new RectInt32(area.X + (area.Width - width) / 2,
+            area.Y + (area.Height - height) / 2, width, height));
     }
 
     private void LoadLocalOptions()
     {
         loadingLocal = true;
-        LoadRanges();
+        DeveloperNotice.Text = T("SettingsDevNotice");
         var o = LocalOptions.Current;
         DeveloperPanel.Visibility = o.Developer ? Visibility.Visible : Visibility.Collapsed;
         DeveloperHeading.Text = LocalizationManager.GetString("DevOptions");
@@ -41,20 +42,20 @@ public sealed partial class SettingsWindow
         BoundsSwitch.OnContent = LocalizationManager.GetString("ToggleSwitchOn");
         BoundsSwitch.OffContent = LocalizationManager.GetString("ToggleSwitchOff");
         BoundsSwitch.IsOn = o.Bounds;
+        PowerModeCard.Visibility = ProfileLocation.Current.IsTest ? Visibility.Visible : Visibility.Collapsed;
+        PowerModeCard.Header = LocalizationManager.GetString("DevPower");
+        PowerModeCard.Description = LocalizationManager.GetString("DevPowerHint");
+        PowerModeSwitch.OnContent = BoundsSwitch.OnContent;
+        PowerModeSwitch.OffContent = BoundsSwitch.OffContent;
+        PowerModeSwitch.IsOn = ProfileLocation.Current.IsTest && TrialPower.Live;
         HideDev.Content = LocalizationManager.GetString("DevHide");
-        ChangeCache.IsEnabled = !ProfileLocation.Current.IsTest;
-        ChangeCache.Content = LocalizationManager.GetString("CacheChoose");
-        DefaultCache.Content = LocalizationManager.GetString("CacheDefault");
-        DefaultCache.IsEnabled = IconHelpers.Cache.Custom;
-        FullscreenToggleSwitch.IsEnabled = !o.SizeLocked || UserSettingsClass.UseFullscreen;
         loadingLocal = false;
     }
 
     private async void SaveLocalOptions(LocalOptions options)
     {
-        bool saved = options.Store();
+        bool saved = ManagementClient.Current.Store(options);
         LoadLocalOptions();
-        App.MainWindow.ShowTileBounds();
         if (!saved) await LocalError("LocalError");
     }
 
@@ -66,6 +67,37 @@ public sealed partial class SettingsWindow
 
     private void HideDeveloper(object sender, RoutedEventArgs e) =>
         SaveLocalOptions(LocalOptions.Current with { Developer = false, Bounds = false });
+
+    private async void PowerModeChanged(object sender, RoutedEventArgs e)
+    {
+        if (loadingLocal || !LocalOptions.Current.Developer || !ProfileLocation.Current.IsTest) return;
+        bool enable = PowerModeSwitch.IsOn;
+        if (enable == TrialPower.Live) return;
+        PowerModeSwitch.IsEnabled = false;
+        try
+        {
+            if (enable)
+            {
+                var dialog = new ContentDialog
+                {
+                    XamlRoot = Container.XamlRoot,
+                    Title = LocalizationManager.GetString("DevPower"),
+                    Content = LocalizationManager.GetString("DevPowerWarning"),
+                    PrimaryButtonText = LocalizationManager.GetString("DevPowerEnable"),
+                    CloseButtonText = LocalizationManager.GetString("ButtonCancel"),
+                    DefaultButton = ContentDialogButton.Close
+                };
+                if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+            }
+            ManagementClient.Current.Call(new("powerMode", Value:enable));
+        }
+        catch (System.IO.IOException) { await LocalError("LocalError"); }
+        finally
+        {
+            LoadLocalOptions();
+            PowerModeSwitch.IsEnabled = true;
+        }
+    }
 
     private void BoundsChanged(object sender, RoutedEventArgs e)
     {
@@ -98,7 +130,8 @@ public sealed partial class SettingsWindow
                     != Forms.DialogResult.OK) return;
                 parent = picker.SelectedPath;
             }
-            IconHelpers.Cache.Choose(parent);
+            ManagementClient.Current.Call(new("cache", Text:parent));
+            IconHelpers.Cache.Reload();
             DefaultCache.IsEnabled = IconHelpers.Cache.Custom;
             UpdateCacheInfo();
         }

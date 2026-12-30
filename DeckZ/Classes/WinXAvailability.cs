@@ -26,12 +26,55 @@ namespace DeckZ.Classes
             [DataMember(Name = "hidden")] internal bool Hidden { get; set; }
         }
 
+        // Shared by the .NET Framework bootstrapper and the .NET 8 application.
+        internal static string ProfileRoot(string local, string location, out string suffix, out bool test)
+        {
+            suffix = "";
+            test = false;
+            if (File.Exists(Path.Combine(location, "deckz-test-profile")))
+            {
+                test = true;
+                suffix = ".Trial." + PathKey(location);
+                return Path.Combine(location, "TrialProfile");
+            }
+            string[] binding;
+            try { binding = File.ReadAllLines(Path.Combine(local, "profile-binding.txt")); }
+            catch (FileNotFoundException) { return local; }
+            catch (DirectoryNotFoundException) { return local; }
+            if (binding.Length != 2 || !Absolute(binding[0]) || !Absolute(binding[1]))
+                throw new InvalidDataException("Invalid DeckZ profile binding.");
+            if (location.Equals(Path.GetFullPath(binding[0]).TrimEnd('\\','/'), StringComparison.OrdinalIgnoreCase))
+            {
+                string root = Path.GetFullPath(binding[1]);
+                if (!File.Exists(Path.Combine(root, "UserCache", "userSettings.json")))
+                    throw new IOException("DeckZ profile unavailable: " + root);
+                suffix = ".Personal";
+                return root;
+            }
+            test = true;
+            string id = PathKey(location);
+            suffix = ".Test." + id;
+            return Path.Combine(local, "Tests", id);
+        }
+
+        private static bool Absolute(string path)
+        {
+            return path.StartsWith(@"\\", StringComparison.Ordinal) ||
+                (path.Length >= 3 && path[1] == ':' && (path[2] == '\\' || path[2] == '/') && Path.IsPathRooted(path));
+        }
+
+        private static string PathKey(string location)
+        {
+            using (var hash = System.Security.Cryptography.SHA256.Create())
+                return BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(location.ToUpperInvariant())), 0, 8).Replace("-", "");
+        }
+
         internal static int Check(string profile)
         {
             try
             {
                 string pending = Path.Combine(profile, "pending-save");
-                if (File.Exists(pending)) return 1;
+                if (File.Exists(pending) || File.Exists(Path.Combine(profile, "pending-settings"))) return 1;
                 string path = Path.Combine(profile, "UserCache", "tabs.json");
                 string json;
                 using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
@@ -49,7 +92,7 @@ namespace DeckZ.Classes
                         if (found) return 1;
                         found = true;
                     }
-                    if (File.Exists(pending)) return 1;
+                    if (File.Exists(pending) || File.Exists(Path.Combine(profile, "pending-settings"))) return 1;
                     return found ? 0 : Disabled;
                 }
             }

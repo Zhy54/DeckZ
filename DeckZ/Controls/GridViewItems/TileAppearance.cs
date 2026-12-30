@@ -24,6 +24,9 @@ namespace DeckZ.Controls.GridViewItems
                 Grid.SetColumn(label, 1);
             }
 
+            border.Margin = new Thickness(0);
+            label.Height = double.NaN;
+            label.VerticalAlignment = VerticalAlignment.Center;
             border.Width = width;
             border.Height = ListHeight(view);
             icon.Width = icon.Height = view.ListIconSize;
@@ -62,21 +65,52 @@ namespace DeckZ.Controls.GridViewItems
             label.ClearValue(TextBlock.MaxLinesProperty);
         }
 
-        internal static void Apply(Border border, TextBlock label, double scale)
+        internal static IconGridOptions Icons => App.MainWindow?.CurrentIcons ?? MainWindow.LegacyIcons;
+
+        private static (string Name, double Size, int Lines, double Scale) measured;
+        private static double textHeight;
+        private static readonly Windows.UI.ViewManagement.UISettings textSettings = new();
+
+        // Measure the actual font at the user's Windows text scaling. Keep rows uniform
+        // even when the first tile happens to have just one short line.
+        private static double MeasureCaption(IconGridOptions options)
         {
-            // Preserve the original 5:2 icon/label split unless the text needs more room.
+            var key = (options.Font, options.Size, options.Lines, textSettings.TextScaleFactor);
+            if (key == measured) return textHeight;
+            var sample = new TextBlock
+            {
+                FontSize = options.Size,
+                Text = options.Lines == 2 ? "Ag国\nAg国" : "Ag国"
+            };
+            if (options.Font.Length > 0) sample.FontFamily = new FontFamily(options.Font);
+            sample.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            textHeight = Math.Ceiling(sample.DesiredSize.Height) + 1;
+            measured = key;
+            return textHeight;
+        }
+
+        internal static void Apply(Border border, TextBlock label, double scale, string name)
+        {
+            var options = Icons;
             const double verticalBorder = 5;
-            double height = 95 * scale;
-            double normalLabel = (height - verticalBorder) * 2 / 7;
-            double labelHeight = Math.Max(UserSettingsClass.LabelSize * 1.6, normalLabel);
-            border.Width = UserSettingsClass.TileWidth * scale;
-            border.Height = height + labelHeight - normalLabel;
-            label.MinHeight = labelHeight;
-            label.FontSize = UserSettingsClass.LabelSize;
-            if (string.IsNullOrEmpty(UserSettingsClass.LabelFont))
+            double content = Math.Max(1, 95 * scale - verticalBorder);
+            double caption = Math.Max(MeasureCaption(options), content * 2 / 7);
+            border.Width = options.Width * scale;
+            border.Height = verticalBorder + content * 5 / 7 + caption;
+            border.Margin = new Thickness(0, 0, options.GapX, options.GapY);
+            label.MinHeight = 0;
+            label.Height = caption;
+            label.VerticalAlignment = VerticalAlignment.Top;
+            label.HorizontalAlignment = HorizontalAlignment.Stretch;
+            label.TextAlignment = TextAlignment.Center;
+            label.MaxLines = options.Lines;
+            label.TextWrapping = options.Lines == 2 ? TextWrapping.Wrap : TextWrapping.NoWrap;
+            label.Text = ItemCaption.Display(name, options.Lines == 2);
+            label.FontSize = options.Size;
+            if (string.IsNullOrEmpty(options.Font))
                 label.ClearValue(TextBlock.FontFamilyProperty);
             else
-                label.FontFamily = new FontFamily(UserSettingsClass.LabelFont);
+                label.FontFamily = new FontFamily(options.Font);
         }
     }
 }

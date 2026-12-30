@@ -31,6 +31,7 @@ public sealed partial class MainWindow
             var options = LocalOptions.Current;
             if (!(options with { SizeLocked = !options.SizeLocked }).Store()) ShowPresetHint("Error");
             ApplyWindowLock();
+            preferences?.QueuePageRefresh();
         };
         row.Children.Add(windowLock);
         boundsTimer.Tick += (_, _) => DrawTileBounds();
@@ -104,7 +105,7 @@ public sealed partial class MainWindow
         }
         while (BoundsCanvas.Children.Count > count) BoundsCanvas.Children.RemoveAt(count);
         Canvas.SetTop(BoundsCanvas.Children[0], Math.Max(0, h - ToolbarClearance - 24));
-        string grid = _fixedColumnsPanel == null ? UserSettingsClass.GridPosition :
+        string grid = _fixedColumnsPanel == null ? CurrentIcons.Alignment :
             $"{_fixedColumnsPanel.MaximumRowsOrColumns} × {_fixedColumnsPanel.ItemWidth:0.#}";
         gridReadout.Text = $"DIP  W {w:0.#}  |  {grid}" +
             (count == 1 ? "" : $"  |  L {first:0.#}  R {w-last:0.#}  |  tile {tile:0.#}");

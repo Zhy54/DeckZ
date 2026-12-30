@@ -14,10 +14,17 @@ public sealed partial class MainWindow
         ? new TabBadge { Hidden = book.DirectoryBadgeHidden } : book.Badges.GetValueOrDefault(page);
     internal Tab[] HomeChoices => pageOrder.Where(p => !IsWinXPage(p)).ToArray();
 
-    internal void ChooseHome(Tab page)
+    internal bool ResumeLastPage => book.ResumeLastPage;
+
+    internal void ChooseHome(Tab page, bool resumeLast = false)
     {
         if (page != null && (!pageOrder.Contains(page) || IsWinXPage(page))) return;
-        SavePageOptions(() => book.Home = page);
+        SavePageOptions(() =>
+        {
+            book.ResumeLastPage = resumeLast;
+            // An explicit --show-home request still has a destination in resume mode.
+            if (!resumeLast) book.Home = page;
+        });
     }
 
     private void SelectHome()

@@ -14,11 +14,6 @@
     RightTapped="GridViewTileControl_RightTapped"
     Tapped="GridViewTileControl_Tapped"
     mc:Ignorable="d">
-    <FlyoutBase.AttachedFlyout>
-        <MenuFlyout x:Name="CreateGroupFlyout">
-            <MenuFlyoutItem x:Name="CreateGroupIndicator" Text="Create new group" />
-        </MenuFlyout>
-    </FlyoutBase.AttachedFlyout>
     <!--  The BorderThickness is set as such because when clicking on the GridViewTile, the highlight happens too quickly which causes the bottom border to be too thin  -->
     <Border
         x:Name="ControlBorder"
@@ -59,81 +54,6 @@
                 TextAlignment="Center"
                 TextTrimming="CharacterEllipsis" />
 
-            <!--  Right click menu  -->
-            <FlyoutBase.AttachedFlyout>
-                <MenuFlyout x:Name="RightClickMenu">
-                    <MenuFlyoutItem
-                        x:Name="MenuOpenOption"
-                        Click="MenuOpenOption_Click"
-                        Text="Open">
-                        <MenuFlyoutItem.Icon>
-                            <FontIcon x:Name="MenuOpenOptionIcon" Glyph="&#xE8E5;" />
-                        </MenuFlyoutItem.Icon>
-                    </MenuFlyoutItem>
-
-                    <MenuFlyoutItem
-                        x:Name="MenuAlternateOpenOption"
-                        Click="MenuAlternateOpenOption_Click"
-                        Text="Open and keep DeckZ open" />
-
-                    <MenuFlyoutSubItem x:Name="MenuLaunchBehavior">
-                        <RadioMenuFlyoutItem Click="SetLaunchBehavior_Click" />
-                        <RadioMenuFlyoutItem Click="SetLaunchBehavior_Click" />
-                        <RadioMenuFlyoutItem Click="SetLaunchBehavior_Click" />
-                    </MenuFlyoutSubItem>
-
-                    <MenuFlyoutItem
-                        x:Name="MenuAdminOption"
-                        Click="MenuAdminOption_Click"
-                        Text="Attempt to run as administrator"
-                        Visibility="Collapsed">
-                        <MenuFlyoutItem.Icon>
-                            <FontIcon x:Name="MenuAdminOptionIcon" Glyph="&#xE7EF;" />
-                        </MenuFlyoutItem.Icon>
-                    </MenuFlyoutItem>
-
-                    <MenuFlyoutItem
-                        x:Name="MenuOpenLocOption"
-                        Click="MenuOpenLocOption_Click"
-                        Text="Open Location">
-                        <MenuFlyoutItem.Icon>
-                            <FontIcon x:Name="MenuOpenLocOptionIcon" Glyph="&#xE838;" />
-                        </MenuFlyoutItem.Icon>
-                    </MenuFlyoutItem>
-
-                    <MenuFlyoutItem
-                        x:Name="MenuEditOption"
-                        Click="MenuEditOption_Click"
-                        Icon="Edit"
-                        Text="Edit item" />
-
-                    <MenuFlyoutItem
-                        x:Name="MenuRemoveGroupOption"
-                        Click="MenuRemoveGroupOption_Click"
-                        Icon="Remove"
-                        Text="Remove from group"
-                        Visibility="Collapsed" />
-
-                    <MenuFlyoutItem
-                        x:Name="MenuUnlinkOption"
-                        Click="MenuUnlinkOption_Click"
-                        Icon="UnSyncFolder"
-                        Text="Unlink parent folder from DeckZ"
-                        Visibility="Collapsed" />
-
-                    <MenuFlyoutSeparator />
-
-                    <MenuFlyoutItem
-                        x:Name="MenuRemoveOption"
-                        Click="MenuRemoveOption_Click"
-                        Foreground="Red"
-                        Text="Remove from DeckZ">
-                        <MenuFlyoutItem.Icon>
-                            <FontIcon Foreground="Red" Glyph="&#xE74D;" />
-                        </MenuFlyoutItem.Icon>
-                    </MenuFlyoutItem>
-                </MenuFlyout>
-            </FlyoutBase.AttachedFlyout>
         </Grid>
     </Border>
 </UserControl>

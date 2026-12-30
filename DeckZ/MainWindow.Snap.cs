@@ -124,11 +124,11 @@ public sealed partial class MainWindow
         double scale = GridViewBackground.XamlRoot.RasterizationScale;
         var item = panel?.Children.OfType<GridViewItem>().FirstOrDefault(i => i.ActualHeight > 0);
         var margin = ItemsGridView.Margin;
-        double pitch = UserSettingsClass.GridPosition == "FixedColumns" || item == null
-            ? Math.Ceiling(UserSettingsClass.ScaledTileWidth + 4)
+        double pitch = CurrentIcons.Alignment == "FixedColumns" || item == null
+            ? CurrentIcons.Pitch(UserSettingsClass.GridScale)
             : item.ActualWidth + item.Margin.Left + item.Margin.Right;
         if (pitch <= 0) { ResetSnap(); return false; }
-        double inset = UserSettingsClass.GridPosition == "FixedColumns" ? 8 : margin.Left + margin.Right;
+        double inset = CurrentIcons.Alignment == "FixedColumns" ? 8 : margin.Left + margin.Right;
         // Compare two measurements from the same layout pass. During a live drag
         // the native window size can already be one frame ahead of the XAML grid.
         if (dragFrame == null || dragFrame.Value.Scale != scale)

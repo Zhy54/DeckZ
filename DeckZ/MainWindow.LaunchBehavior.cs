@@ -19,7 +19,7 @@ public sealed partial class MainWindow
     internal static bool ResolveLaunchBehavior(bool? once, bool? item, bool? page, bool global) =>
         once ?? item ?? page ?? global;
 
-    internal bool HideAfterLaunch(GridViewTile tile = null, bool? once = null) =>
-        ResolveLaunchBehavior(once, tile?.HideAfterLaunch, ProfileStore.Options.PerTabSettingsEnabled ? PageLaunchBehavior(CurrentPage) : null,
+    internal bool HideAfterLaunch(GridViewTile tile = null, bool? once = null, TabViewItem source = null) =>
+        ResolveLaunchBehavior(once, tile?.HideAfterLaunch, ProfileStore.Options.PerTabSettingsEnabled ? PageLaunchBehavior(source ?? CurrentPage) : null,
             UserSettingsClass.MinimizeOnItemLaunch);
 }

@@ -15,8 +15,8 @@ internal sealed class WindowEdgeActions : StackPanel
     private readonly Button settings = new();
     private readonly Button search = new();
     private readonly Button power = new();
-    internal const double ButtonSize = 35;
-    internal const double ButtonGap = 8;
+    internal const double ButtonSize = 32;
+    internal const double ButtonGap = 5;
     private bool opening;
     private readonly PersonPicture portrait = new() { Width = 23, Height = 23 };
     private readonly StackPanel identity = new() { Orientation = Orientation.Horizontal, Spacing = 6 };
@@ -61,15 +61,18 @@ internal sealed class WindowEdgeActions : StackPanel
         Localize();
     }
 
-    internal void Resize(double width)
+    internal double Resize(double width, bool full)
     {
         var options = ProfileStore.Options;
         bool showAccount = options.ShowAccount != false;
         bool showSettings = options.ShowWindowsSettings != false;
         bool showSearch = options.ShowSystemSearch != false;
         bool showPower = options.ShowPower != false;
-        bool showName = showAccount && width >= 785;
-        compact = width < 620;
+        int count = (showAccount ? 1 : 0) + (showSettings ? 1 : 0)
+            + (showSearch ? 1 : 0) + (showPower ? 1 : 0);
+        var layout = HeaderLayout.Measure(width, count, showAccount, full, ButtonSize + ButtonGap);
+        bool showName = layout.AccountName;
+        compact = layout.Compact;
         name.Visibility = showName ? Visibility.Visible : Visibility.Collapsed;
         account.Width = showName ? double.NaN : ButtonSize;
         account.Padding = new Thickness(showName ? 8 : 0, 0, showName ? 8 : 0, 0);
@@ -89,6 +92,7 @@ internal sealed class WindowEdgeActions : StackPanel
         search.Visibility = !compact && showSearch ? Visibility.Visible : Visibility.Collapsed;
         power.Visibility = !compact && showPower ? Visibility.Visible : Visibility.Collapsed;
         SetLabel(account, T(compact ? "Actions" : "Account"), showAccount ? name.Text : null);
+        return layout.TitleLimit;
     }
 
     internal void Localize()
@@ -156,6 +160,9 @@ internal sealed class WindowEdgeActions : StackPanel
 
     private void AddPowerItems(System.Collections.Generic.IList<MenuFlyoutItemBase> items)
     {
+        bool live = TrialPower.Live;
+        if (ProfileLocation.Current.IsTest)
+            items.Add(new MenuFlyoutItem { Text = T(live ? "LiveMode" : "TestMode"), IsEnabled = false });
         var availability = WindowsPower.Available();
         foreach (var action in Enum.GetValues<PowerAction>())
         {
@@ -171,7 +178,7 @@ internal sealed class WindowEdgeActions : StackPanel
                 Text = available ? label : label + " · " + T("Unavailable"),
                 IsEnabled = available
             };
-            item.Click += async (_, _) => await DispatchAsync(action);
+            item.Click += async (_, _) => await DispatchAsync(new PowerRequest(action, live));
             items.Add(item);
         }
     }
@@ -219,33 +226,36 @@ internal sealed class WindowEdgeActions : StackPanel
         finally { opening = false; }
     }
 
-    private async Task DispatchAsync(PowerAction action)
+    private async Task DispatchAsync(PowerRequest request)
     {
         if (dispatching) return;
         dispatching = true;
         try
         {
-            string label = T(action.ToString());
-            if (action is PowerAction.SignOut or PowerAction.ShutDown or PowerAction.Restart)
+            string label = T(request.Action.ToString());
+            bool confirmed = false;
+            if (request.NeedsConfirmation)
             {
                 var confirmation = new ContentDialog
                 {
                     XamlRoot = XamlRoot,
                     Title = label,
-                    Content = T(ProfileLocation.Current.IsTest ? "SimulateConfirm" : "Confirm"),
+                    Content = T(request.LiveAtOpen ? "Confirm" : "SimulateConfirm"),
                     PrimaryButtonText = label,
                     CloseButtonText = LocalizationManager.GetString("ButtonCancel"),
                     DefaultButton = ContentDialogButton.Close
                 };
                 if (await confirmation.ShowAsync() != ContentDialogResult.Primary) return;
+                confirmed = true;
             }
-            try { await Task.Run(() => WindowsPower.Execute(action)); }
+            bool sent;
+            try { sent = await Task.Run(() => WindowsPower.Execute(request, confirmed)); }
             catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
             {
                 await MessageAsync(label, ex.Message);
                 return;
             }
-            if (ProfileLocation.Current.IsTest) await MessageAsync(label, T("Simulated"));
+            if (!sent) await MessageAsync(label, T("Simulated"));
         }
         finally { dispatching = false; }
     }

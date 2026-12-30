@@ -92,6 +92,10 @@ namespace DeckZ.Classes
         /// <summary>
         /// Index of the currently selected tab
         /// </summary>
+        [JsonPropertyName("resumeLastPage")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool ResumeLastPage { get; set; }
+
         [JsonPropertyName("homeTabId")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string HomeTabId { get; set; }

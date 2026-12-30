@@ -1,11 +1,15 @@
 # DeckZ 版本编号
 
-以最近发布的正式版为准，默认只加最后一段，沿用四段编号。例如正式版 1.0.2.1 之后，下一轮本地测试使用 **1.0.2.2 Beta 1**。后续迭代继续使用 1.0.2.2 Beta 2、Beta 3。开始前核对已有试用构建，避免重号或覆盖。
+`1.0.2.4` 于 2026-12-30 发布，基于 Beta 13。见[发行说明](changelog/1.0.2.4.md)。
 
-- 本地包和目录使用 `1.0.2.2-beta.1` 一类带后缀的标识。主程序和外层启动器均需体现相同的 Beta 编号。核对 `DeckZ/DeckZ.csproj`、`Packaging/PortableEntry.cs`、应用内版本显示以及打包后的两个程序。
-- 仅接受数字的字段遵守工具链格式。产品信息版本和用户看到的版本须明确标出 Beta。单看文件版本不能判定为正式发行。
-- 获准正式发行后再移除 Beta 后缀，重新构建与验包，核对远端标签和发行资产是否重名。测试期间不占用正式标签、无后缀发行包或正式更新记录，不自动发布 GitHub 预发行版。
+- 默认只递增最近正式版的最后一段，沿用四段编号。一个试用周期内保持基础版本号，后续依次递增 Beta 序号。
+- 产品信息版本、关于页、外层启动器、主程序和压缩包均保留相同的 Beta 标识。仅接受数字的工具字段按工具链限制填写，不能单独用来判定正式发行。
+- 获准正式发行后才移除 Beta 后缀并使用无后缀版本、标签和正式包。重新构建、验包，并核对远端标签和资产是否冲突。
 
 ## Versioning
 
-Increment the last component of the latest stable release by default. After 1.0.2.1, local testing starts at **1.0.2.2 Beta 1**. Keep that base number and increment the Beta counter for further builds. Match the informational version in the launcher and app, the visible version, and the package name. Reserve the plain version and stable tag for the approved release.
+[1.0.2.4](changelog/1.0.2.4.md) was released on 2026-12-30, based on Beta 13.
+
+- Increment the last component of the latest stable release by default. Keep the same base number during a trial cycle and increment the Beta counter for each build.
+- Match the Beta identifier in the informational version, About page, launcher, app, and package name. Numeric-only tool fields cannot identify a formal release by themselves.
+- Use an unsuffixed version and stable tag only after formal release approval. Rebuild and verify the package, remote tag, and assets before publishing.

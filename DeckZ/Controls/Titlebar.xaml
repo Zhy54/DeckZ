@@ -21,11 +21,11 @@
             Grid.Column="0"
             Width="16"
             Height="16"
-            Margin="16,10,10,10"
+            Margin="12,10,8,10"
             VerticalAlignment="Center" />
 
         <TextBlock
-            x:Name="TitleElement"
+            x:Name="TitleElement" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
             Grid.Column="1"
             VerticalAlignment="Center"
             Style="{ThemeResource CaptionTextBlockStyle}" />

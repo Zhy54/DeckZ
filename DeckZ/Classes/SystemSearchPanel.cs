@@ -31,6 +31,17 @@ internal static class SystemSearchPanel
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out int pid);
 
+    internal static async Task<SearchDispatch> OpenFromShortcutAsync(int trigger)
+    {
+        // The global shortcut can originate in another app. Wait for key-up without
+        // activating DeckZ, and cancel if the user has moved to a different window.
+        var foreground = GetForegroundWindow();
+        for (int i = 0; i < 60 && (KeysHeld() || Down(trigger)); i++) await Task.Delay(25);
+        if (foreground == IntPtr.Zero || foreground != GetForegroundWindow() || KeysHeld() || Down(trigger))
+            return SearchDispatch.Rejected;
+        return await SendSearchAsync(false);
+    }
+
     internal static async Task<SearchDispatch> OpenAsync(bool confirmForeground)
     {
         // Wait briefly for the key that activated a focused button or menu to be released.
@@ -38,6 +49,11 @@ internal static class SystemSearchPanel
         GetWindowThreadProcessId(GetForegroundWindow(), out int activeProcess);
         if (KeysHeld() || activeProcess != Environment.ProcessId) return SearchDispatch.Rejected;
 
+        return await SendSearchAsync(confirmForeground);
+    }
+
+    private static async Task<SearchDispatch> SendSearchAsync(bool confirmForeground)
+    {
         var keys = new[] { Stroke(0x5B, 1), Stroke(0x53, 0), Stroke(0x53, 2), Stroke(0x5B, 3) };
         int size = Marshal.SizeOf<Input>();
         uint sent = SendInput((uint)keys.Length, keys, size);

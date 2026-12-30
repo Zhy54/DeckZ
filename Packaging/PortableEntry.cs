@@ -5,12 +5,12 @@ using System.Reflection;
 using System.Security.Principal;
 using DeckZ.Classes;
 
-[assembly: AssemblyVersion("1.0.2.3")]
-[assembly: AssemblyFileVersion("1.0.2.3")]
-[assembly: AssemblyInformationalVersion("1.0.2.3")]
+[assembly: AssemblyVersion("1.0.2.4")]
+[assembly: AssemblyFileVersion("1.0.2.4")]
+[assembly: AssemblyInformationalVersion("1.0.2.4")]
 [assembly: AssemblyCompany("Zhy54")]
-[assembly: AssemblyTitle("DeckZ 1.0.2.3")]
-[assembly: AssemblyProduct("DeckZ 1.0.2.3")]
+[assembly: AssemblyTitle("DeckZ 1.0.2.4")]
+[assembly: AssemblyProduct("DeckZ 1.0.2.4")]
 
 internal static class PortableEntry
 {
@@ -28,20 +28,6 @@ internal static class PortableEntry
         return "";
     }
 
-    // Match ProfileLocation.Resolve before forwarding a conditional request.
-    private static string ProfileRoot(string app)
-    {
-        string local = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeckZ");
-        string binding = Path.Combine(local, "profile-binding.txt");
-        if (File.Exists(Path.Combine(app, "deckz-test-profile"))) return Path.Combine(app, "TrialProfile");
-        if (!File.Exists(binding)) return local;
-        string[] paths = File.ReadAllLines(binding);
-        if (paths.Length != 2 || !String.Equals(Path.GetFullPath(paths[0]).TrimEnd('\\'), app, StringComparison.OrdinalIgnoreCase)
-            || !Path.IsPathRooted(paths[1]) || !File.Exists(Path.Combine(paths[1], "UserCache", "userSettings.json")))
-            throw new IOException("Unavailable DeckZ profile");
-        return Path.GetFullPath(paths[1]);
-    }
-
     [STAThread]
     private static int Main(string[] args)
     {
@@ -56,7 +42,10 @@ internal static class PortableEntry
             if (Array.IndexOf(args, WinXAvailability.ConditionalShow) >= 0)
             {
                 if (args.Length != 1) return 2;
-                int status = WinXAvailability.Check(ProfileRoot(app));
+                string suffix;
+                bool test;
+                string local = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeckZ");
+                int status = WinXAvailability.Check(WinXAvailability.ProfileRoot(local, Path.GetFullPath(app), out suffix, out test));
                 if (status != 0) return status;
             }
             if (args.Length > 1 && Array.IndexOf(args, WinXAvailability.Home) >= 0) return 2;

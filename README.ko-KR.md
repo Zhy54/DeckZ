@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [릴리스 노트](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [버전 기록](changelog/README.md)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.4/DeckZ-1.0.2.4-x64.zip) · [릴리스 노트](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.4) · [버전 기록](changelog/README.md)
 
 DeckZ는 Windows 데스크톱 런처입니다. 앱, 파일, 폴더, 웹사이트를 색상으로 구분한 탭과 그룹에 정리하고, 아이콘 그리드, 목록, 자유 배치, 검색으로 열 수 있습니다.
 
@@ -12,9 +12,15 @@ DeckZ는 Windows 데스크톱 런처입니다. 앱, 파일, 폴더, 웹사이트
 
 이 예시에서는 자주 쓰는 앱과 함께 프로젝트 폴더, 주간 계획 파일, GitHub 링크를 홈 탭에 모았습니다.
 
-[Window Shelf 1.1.3](https://github.com/Zhy54/window-shelf)와 함께 사용하면 사이드바의 시작 버튼을 왼쪽 클릭해 홈을 열고 오른쪽 클릭해 활성화된 Win+X 탭을 열 수 있어 두 앱을 함께 사용하는 것을 권장합니다.
+[Window Shelf 1.1.4](https://github.com/Zhy54/window-shelf)와 함께 사용하면 사이드바의 시작 버튼을 왼쪽 클릭해 홈을 열고 오른쪽 클릭해 활성화된 Win+X 탭을 열 수 있어 두 앱을 함께 사용하는 것을 권장합니다.
 
-일반 권한으로 실행하세요. 바깥쪽 `DeckZ.exe` 옆에 두 `.flag` 파일과 `app` 폴더를 그대로 두고 Window Shelf의 **Settings → Desktop**에서 이 실행 파일과 양쪽 버튼 동작을 지정하세요.
+일반 권한으로 실행하세요. 바깥쪽 `DeckZ.exe` 옆에 세 `.flag` 파일과 `app` 폴더를 그대로 두고 Window Shelf의 **Settings → Desktop**에서 이 실행 파일과 양쪽 버튼 동작을 지정하세요.
+
+## 검색과 확대 비율
+
+홈에서 `vivaldi`를 입력하면 다른 탭이나 그룹에 있는 Vivaldi도 찾을 수 있습니다. 대소문자를 구분하지 않고 이름, 설명, URL, 경로, 인수, 그룹 이름과 탭 이름을 검색합니다. `/^viv.*di$/` 같은 정규 표현식도 사용할 수 있습니다.
+
+검색창 너비는 제목 표시줄의 남은 공간에 맞춰 바뀝니다. 창이 좁으면 검색 아이콘으로 별도의 검색 페이지를 열 수 있습니다. 각 결과에 탭 이름이 표시됩니다. Enter로 실행하고 Esc로 돌아갑니다. 왼쪽 아래에서 파일, 폴더, 웹사이트를 추가하고 오른쪽 아래에 `1.25` 또는 `125%`를 입력해 확대 비율을 바꿀 수 있습니다.
 
 ## 탭과 홈, 자유 배치
 
@@ -30,7 +36,7 @@ Windows x64 ZIP을 모두 압축 해제한 후 바깥쪽의 `DeckZ.exe`를 실�
 
 - **탭과 보기** — 탭 보기 설정에서 아이콘 그리드와 목록을 전환하고 열 너비, 정렬, 글꼴, 글자와 아이콘 크기를 조절할 수 있습니다. 목록의 열 수는 창 너비에 따라 바뀝니다. 고급 설정에서 탭별 설정을 켤 수 있습니다.
 - **창 크기와 실행 동작** — 행과 열에 맞춰 창 크기를 조절하고 창 크기를 최대 5개 저장할 수 있습니다. 항목을 실행한 뒤 DeckZ를 숨길지는 전체, 탭, 개별 항목 단위로 설정할 수 있습니다.
-- **Win+X 탭** — 작업 스케줄러, 장치 관리자, 디스크 관리, 터미널 등의 도구를 열 수 있습니다. 설정에서 탭 표시와 **Alt+X**를 전환하고 제거한 항목을 복원할 수 있습니다. 기본 순서로 복원할 때 직접 추가한 항목은 맨 끝에 남습니다.
+- **Win+X 탭** — 작업 스케줄러, 장치 관리자, 디스크 관리, 터미널 등의 도구를 열 수 있습니다. 새 프로필에서는 Win+Alt+Z로 DeckZ를, Win+Alt+X로 활성화된 Win+X 탭을, Win+Alt+S로 Windows 검색을 엽니다. 설정에서 단축키를 변경하고 제거한 항목을 복원할 수 있습니다. 기본 순서로 복원할 때 직접 추가한 항목은 맨 끝에 남습니다.
 
   ![작업 관리자, 터미널, 장치 관리자 등 Windows 도구를 세 열로 배치한 Win+X 탭](docs/images/winx-ko-KR.png)
 

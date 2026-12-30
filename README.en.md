@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [Release notes](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [Version history](changelog/README.md)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.4/DeckZ-1.0.2.4-x64.zip) · [Release notes](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.4) · [Version history](changelog/README.md)
 
 DeckZ is a Windows launcher for apps, files, folders, and websites. Organise shortcuts in colour-coded tabs and groups, or find them with search. Use an icon grid, an adaptive multi-column list or free placement.
 
@@ -12,9 +12,15 @@ DeckZ is a Windows launcher for apps, files, folders, and websites. Organise sho
 
 This sample Home tab keeps the Projects folder, a weekly plan and GitHub alongside the apps you use every day.
 
-We recommend pairing DeckZ with [Window Shelf 1.1.3](https://github.com/Zhy54/window-shelf) so a left-click on the shelf’s Start button opens Home and a right-click opens the enabled Win+X tab.
+We recommend pairing DeckZ with [Window Shelf 1.1.4](https://github.com/Zhy54/window-shelf) so a left-click on the shelf’s Start button opens Home and a right-click opens the enabled Win+X tab.
 
-Run as a standard user. Keep both `.flag` files and the `app` folder next to the outer `DeckZ.exe`. Select that launcher under **Settings → Desktop** in Window Shelf and choose each button action separately.
+Run as a standard user. Keep all three `.flag` files and the `app` folder next to the outer `DeckZ.exe`. Select that launcher under **Settings → Desktop** in Window Shelf and choose each button action separately.
+
+## Search and zoom
+
+Type `vivaldi` on Home to find Vivaldi in another tab or group. Search ignores case and checks names, descriptions, URLs, paths, arguments, groups and tab names. Use a regular expression such as `/^viv.*di$/` to narrow the results.
+
+The search box fits the space left by the title bar buttons. In a narrow window, select the search icon to open a separate page. Each result shows its tab. Press Enter to launch or Esc to return. Add files, folders and websites at the bottom left. Enter `1.25` or `125%` at the bottom right to change the zoom.
 
 ## Tabs, Home and free placement
 
@@ -37,7 +43,7 @@ Extract the entire Windows x64 ZIP and run the outer `DeckZ.exe`. Keep the adjac
 
 ![The Win+X tab shows Windows tools including Task Manager, Terminal and Device Manager in three columns](docs/images/winx-en-US.png)
 
-Enable the **Win+X** tab in Settings for built-in links to Task Scheduler, Device Manager, Disk Management, Terminal, and other Windows tools. The tab can be reordered, edited, or hidden, and **Alt+X** can open it when enabled. Recover removed entries in Settings. Resetting the preset list restores its default order and keeps entries you added at the end.
+Enable the **Win+X** tab in Settings for built-in links to Task Scheduler, Device Manager, Disk Management, Terminal, and other Windows tools. The tab can be reordered, edited, or hidden, and its shortcut can be changed in Settings. New profiles use Win+Alt+Z for DeckZ, Win+Alt+X for the enabled Win+X tab and Win+Alt+S for Windows Search. Recover removed entries in Settings. Resetting the preset list restores its default order and keeps entries you added at the end.
 
 The window also offers account, Windows Settings, system search, and power buttons. Toggle them individually under Advanced settings. Set a custom name or picture under Layout and appearance, or use the Windows account details.
 

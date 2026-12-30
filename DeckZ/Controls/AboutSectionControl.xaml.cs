@@ -71,7 +71,7 @@ namespace DeckZ.Controls
                 BasedOnLabel.Text = LocalizationManager.GetString("AboutBasedOn");
                 GitHubLabel.Text = LocalizationManager.GetString("AboutGitHub");
                 LicenseLabel.Text = LocalizationManager.GetString("AboutLicense");
-                LicenseLink.Content = LocalizationManager.GetString("AboutViewLicense");
+                LicenseText.Text = LocalizationManager.GetString("AboutViewLicense");
             }
             catch (Exception ex)
             {

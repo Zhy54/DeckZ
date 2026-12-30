@@ -15,7 +15,7 @@ namespace DeckZ
         /// </summary>
         private async void ExportSettingsButton_Click(object sender, RoutedEventArgs e)
         {
-            var saveFileDialog = new System.Windows.Forms.SaveFileDialog
+            using var saveFileDialog = new System.Windows.Forms.SaveFileDialog
             {
                 Filter = LocalizationManager.GetString("Backup_ExportFileFilter"),
                 FileName = $"DeckZ-Settings-{DateTime.Now:yyyy-MM-dd}.slauncherbackup"
@@ -28,7 +28,7 @@ namespace DeckZ
 
             try
             {
-                UserSettingsClass.ExportSettings(saveFileDialog.FileName);
+                ManagementClient.Current.Call(new("export", Text:saveFileDialog.FileName));
 
                 ContentDialog successDialog = new ContentDialog
                 {
@@ -57,7 +57,8 @@ namespace DeckZ
         /// </summary>
         private async void ImportSettingsButton_Click(object sender, RoutedEventArgs e)
         {
-            var openFileDialog = new System.Windows.Forms.OpenFileDialog
+            if (!CanRestore()) return;
+            using var openFileDialog = new System.Windows.Forms.OpenFileDialog
             {
                 Filter = LocalizationManager.GetString("Backup_ImportFileFilter")
             };
@@ -85,7 +86,8 @@ namespace DeckZ
 
             try
             {
-                App.MainWindow.RestoreProfile(openFileDialog.FileName);
+                ManagementClient.Current.RestoreProfile(openFileDialog.FileName);
+                Restored();
 
                 // Settings/items/tabs are only read once at startup, so the user needs to
                 // restart DeckZ themselves for the imported data to take effect

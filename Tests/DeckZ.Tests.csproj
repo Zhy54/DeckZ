@@ -7,7 +7,7 @@
     <NoWarn>CS0649;CS0169;CS0067;CA1416;CS0414</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../DeckZ/Classes/WinXAvailability.cs;../DeckZ/Classes/TabBadge.cs;../DeckZ/MainWindow.PageOptions.cs;../DeckZ/Classes/TabRowLayout.cs;../DeckZ/Classes/AlphanumComparatorFast.cs;../DeckZ/Classes/ProfileStore.cs;../DeckZ/Classes/TabData.cs;../DeckZ/Classes/TabViewOptions.cs;../DeckZ/Classes/FreeLayout.cs;../DeckZ/Classes/ProfileLocation.cs;../DeckZ/Classes/PageBook.cs;../DeckZ/Classes/LaunchRequest.cs;../DeckZ/Classes/TrayActivation.cs;../DeckZ/Classes/WinXCommands.cs;../DeckZ/Classes/LocalOptions.cs" />
+    <Compile Include="../DeckZ/Classes/LauncherSearch.cs;../DeckZ/Classes/HeaderLayout.cs;../DeckZ/Classes/SettingsFiles.cs;../DeckZ/Classes/ShortcutPlan.cs;../DeckZ/Classes/GlobalHotkeyManager.cs;../DeckZ/Classes/WinXAvailability.cs;../DeckZ/Classes/TabBadge.cs;../DeckZ/MainWindow.PageOptions.cs;../DeckZ/Classes/TabRowLayout.cs;../DeckZ/Classes/AlphanumComparatorFast.cs;../DeckZ/Classes/ProfileStore.cs;../DeckZ/Classes/TabData.cs;../DeckZ/Classes/TabViewOptions.cs;../DeckZ/Classes/FreeLayout.cs;../DeckZ/Classes/ProfileLocation.cs;../DeckZ/Classes/PageBook.cs;../DeckZ/Classes/LaunchRequest.cs;../DeckZ/Classes/TrayActivation.cs;../DeckZ/Classes/WinXCommands.cs;../DeckZ/Classes/LocalOptions.cs;../DeckZ/Classes/TrialPower.cs" />
   </ItemGroup>
   <Target Name="ExtractMethods" BeforeTargets="CoreCompile">
     <Exec Command="python -X utf8 produce_fixture.py &quot;$(IntermediateOutputPath)Persistence.cs&quot;" />

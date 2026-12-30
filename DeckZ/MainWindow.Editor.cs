@@ -15,9 +15,8 @@ namespace DeckZ;
 
 public sealed partial class MainWindow
 {
-    BatchWindow batch;
     Window singleEditor;
-    internal bool Editing => batch != null || singleEditor != null || UserSettingsClass.RestartPending;
+    internal bool Editing => BatchOpen || singleEditor != null || UserSettingsClass.RestartPending;
     internal readonly HashSet<GridViewTile> Recent = new();
     internal Tab CurrentPage => MainTabView.SelectedItem as Tab;
     internal Tab[] Pages => MainTabView.TabItems.Cast<Tab>().ToArray();
@@ -44,9 +43,9 @@ public sealed partial class MainWindow
             if (CurrentView.IsFree) Entry(ViewText("Repack"), RepackBoard, CanMoveItems);
             if (undoMove!=null) Entry(LocalizationManager.GetString("Editor_UndoMove"),UndoTransfer,!Editing);
             menu.Items.Add(new MenuFlyoutSeparator());
-            Entry(AddFileBtn.Content.ToString(),()=>AddFileBtn_Click(null,null),ShowingItems && !Editing);
-            Entry(AddFolderBtn.Content.ToString(),()=>AddFolderBtn_Click(null,null),ShowingItems && !Editing);
-            Entry(AddWebsiteBtn.Content.ToString(),()=>AddWebsiteBtn_Click(null,null),ShowingItems && !Editing);
+            Entry(Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(AddFileBtn),()=>AddFileBtn_Click(null,null),ShowingItems && !Editing);
+            Entry(Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(AddFolderBtn),()=>AddFolderBtn_Click(null,null),ShowingItems && !Editing);
+            Entry(Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(AddWebsiteBtn),()=>AddWebsiteBtn_Click(null,null),ShowingItems && !Editing);
             Entry(LocalizationManager.GetString("Editor_Settings"),()=>SettingsButton_Click(null,null));
             menu.ShowAt(GridViewBackground,e.GetPosition(GridViewBackground));
         };
@@ -99,28 +98,46 @@ public sealed partial class MainWindow
         if(!ShowingItems) return;
         if(singleEditor!=null){singleEditor.Activate();return;}
         if(LoadingDialog.Visibility==Visibility.Visible)return;
-        if(batch==null)
-        {
-            tile?.GroupParent?.CloseForEdit();
-            undoMove=null;
-            SaveCurrentTabItems();
-            batch=new BatchWindow(this);
-            batch.Closed+=(_,_)=>{batch=null;Guard();};
-            Guard();
-        }
-        batch.Activate();
-        if(tile!=null) batch.Locate(tile,seed);
+        ShowManager("batch", item:tile, seed:seed);
     }
 
-    bool quitting;
-    void QuitLauncher()
+    bool quitting, confirmingExit;
+    async void QuitLauncher()
     {
-        if (quitting) return;
-        if (batch?.Dirty == true) { batch.RequestExit(); return; }
-        ExitAfterBatch();
+        if (quitting || confirmingExit) return;
+        bool preserve = !UserSettingsClass.RestartPending && (SettingsFiles.Pending || SettingsFiles.ExternalTabs);
+        if (preserve)
+        {
+            confirmingExit = true;
+            try
+            {
+                ShowLauncher();
+                var dialog = new ContentDialog
+                {
+                    XamlRoot = Container.XamlRoot,
+                    Title = LocalizationManager.GetString("TrayMenuExit"),
+                    Content = LocalizationManager.GetString(SettingsFiles.Pending ? "SettingsRollbackError" : "SettingsDiskConflict", "tabs.json")
+                        + "\n\n" + LocalizationManager.GetString("SettingsQuitExternal"),
+                    PrimaryButtonText = LocalizationManager.GetString("Editor_Discard"),
+                    CloseButtonText = LocalizationManager.GetString("ButtonCancel"),
+                    DefaultButton = ContentDialogButton.Close
+                };
+                if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+            }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); return; }
+            finally { confirmingExit = false; }
+        }
+        if (BatchOpen || preferences?.SettingsOpen == true)
+        {
+            preferences.PreserveTabsOnExit = preserve;
+            preferences.GrantForeground();
+            preferences.Post(new("quit"));
+            return;
+        }
+        ExitAfterBatch(preserve);
     }
 
-    internal void ExitAfterBatch()
+    internal void ExitAfterBatch(bool saved = false)
     {
         if (quitting) return;
         if (LoadingDialog.Visibility == Visibility.Visible)
@@ -129,7 +146,7 @@ public sealed partial class MainWindow
             Notice(LocalizationManager.GetString("Editor_Wait"),LocalizationManager.GetString("Editor_Loading"));
             return;
         }
-        try { SaveAllTabs(true); }
+        try { if (!saved) SaveAllTabs(true); }
         catch(Exception ex)
         {
             ShowLauncher();
@@ -138,10 +155,11 @@ public sealed partial class MainWindow
         }
         // Explicit quit must not follow the title-bar hide/minimize path.
         quitting=true;
+        ReleaseShortcuts();
         weekly.Stop();
-        batch?.Close();
+        preferences?.Stop();
         singleEditor?.Close();
-        preferences?.Close();
+        preferences = null;
         Close();
         Application.Current.Exit();
     }
@@ -152,6 +170,7 @@ public sealed partial class MainWindow
         SaveAllTabs(true);
         ProfileStore.Backup("BeforeRestore",file);
         UserSettingsClass.ImportSettings(file);
+        if (UserSettingsClass.RestartPending) ReleaseShortcuts();
         Guard();
     }
 

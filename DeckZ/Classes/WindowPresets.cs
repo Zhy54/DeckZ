@@ -72,9 +72,8 @@ internal sealed class WindowPresets
 
 internal static class BalancedColumns
 {
-    internal static (int Columns, double Pitch, double Left) Measure(double width, double tile, double dpi, int previous = 0)
+    internal static (int Columns, double Pitch, double Left) Measure(double width, double tile, double dpi, int previous = 0, double gap = 4)
     {
-        const double gap = 4;
         double pitch = Math.Ceiling(tile + gap);
         // At 120 DIP, five nominal slots plus 60 DIP fill a 722 DIP window.
         // Prefer a new column beyond this point, without squeezing very wide tiles too far.

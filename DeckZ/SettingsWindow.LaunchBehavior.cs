@@ -13,38 +13,13 @@ public sealed partial class SettingsWindow
         if (UserSettingsClass.RestartPending) return;
         var body = new StackPanel { Spacing = 10 };
         LaunchOptionsCard.Content = body;
-        var options = ProfileStore.Options;
-        var launcher = App.MainWindow;
-        var error = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        var options = draft.Options;
 
         void AddFlag(FlowLine row, string label, bool value, Func<EditorOptions, bool, EditorOptions> change)
         {
-            var box = new CheckBox { Content = AccountText(label), IsChecked = value };
+            var box = new CheckBox { Template = SettingsCheck, Content = AccountText(label), IsChecked = value };
             row.Children.Add(box);
-            bool restoring = false;
-            box.Click += (_, _) =>
-            {
-                if (restoring) return;
-                bool next = box.IsChecked == true;
-                try
-                {
-                    if (UserSettingsClass.RestartPending)
-                    {
-                        box.IsChecked = !next;
-                        return;
-                    }
-                    ProfileStore.Change(change(ProfileStore.Options, next));
-                    error.Text = "";
-                    launcher.RefreshEdgeVisibility();
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    restoring = true;
-                    box.IsChecked = !next;
-                    restoring = false;
-                    error.Text = ex.Message;
-                }
-            };
+            box.Click += (_, _) => EditOptions(change(draft.Options, box.IsChecked == true));
         }
 
         FlowLine StartRow(string key)
@@ -65,64 +40,53 @@ public sealed partial class SettingsWindow
         AddFlag(search, "ShowEntry", options.ShowSystemSearch != false, (o, v) => o with { ShowSystemSearch = v });
         AddFlag(search, "HideOnSuccess", options.HideAfterSystemSearch, (o, v) => o with { HideAfterSystemSearch = v });
         AddFlag(StartRow("Power"), "ShowEntry", options.ShowPower != false, (o, v) => o with { ShowPower = v });
-
-        body.Children.Add(error);
     }
 
-    private void BuildPageLaunchOptions(TabViewItem tab)
+    ComboBox launchBehavior;
+    Button inheritView;
+    ManagedPage launchTarget;
+    string launchLanguage;
+    bool updatingLaunch;
+    private void BuildPageLaunchOptions(ManagedPage tab)
     {
-        PageLaunchOptions.Children.Clear();
-        PageLaunchField.Visibility = tab == null ? Visibility.Collapsed : Visibility.Visible;
-        if (tab == null)
+        launchTarget = tab;
+        PageLaunchField.Visibility = PageLaunchOptions.Visibility = ShowIf(tab != null);
+        if (tab == null) return;
+
+        updatingLaunch = true;
+        try
         {
-            PageLaunchField.Content = null;
-            return;
+            if (launchBehavior == null)
+            {
+                inheritView = new Button();
+                inheritView.Click += (_, _) =>
+                {
+                    if (launchTarget == null) return;
+                    if (HasInvalidView) { Error(T("SettingsInvalid")); return; }
+                    ChangePage(launchTarget, PageValue(launchTarget) with { View = null });
+                    ReadTabView();
+                };
+                launchBehavior = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
+                launchBehavior.SelectionChanged += (_, _) =>
+                {
+                    if (updatingLaunch || readingTabView || launchTarget == null || launchBehavior.SelectedIndex < 0) return;
+                    bool? value = launchBehavior.SelectedIndex switch { 1 => true, 2 => false, _ => null };
+                    ChangePage(launchTarget, PageValue(launchTarget) with { Hide = value });
+                };
+                PageLaunchField.Content = launchBehavior;
+                PageLaunchOptions.Children.Add(inheritView);
+            }
+            if (launchLanguage != LocalizationManager.GetCurrentLanguage())
+            {
+                launchLanguage = LocalizationManager.GetCurrentLanguage();
+                launchBehavior.Header = AccountText("LaunchBehavior");
+                launchBehavior.ItemsSource = new[] { AccountText("InheritGlobal"), AccountText("AlwaysHide"), AccountText("KeepVisible") };
+                inheritView.Content = SectionText("InheritView");
+            }
+            var prefs = PageValue(tab);
+            inheritView.IsEnabled = prefs.View != null && CanEdit(tab);
+            launchBehavior.SelectedIndex = prefs.Hide == null ? 0 : prefs.Hide.Value ? 1 : 2;
         }
-        var launcher = App.MainWindow;
-        var error = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        var behavior = new ComboBox { Header = AccountText("LaunchBehavior"), HorizontalAlignment = HorizontalAlignment.Stretch };
-        foreach (string key in new[] { "InheritGlobal", "AlwaysHide", "KeepVisible" }) behavior.Items.Add(AccountText(key));
-        var reset = new Button { Content = SectionText("InheritView"), IsEnabled = MainWindow.SavedView(tab) != null };
-        reset.Click += (_, _) =>
-        {
-            try { launcher.SetTabView(tab, null); ReadTabView(); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            { error.Text = ex.Message; }
-        };
-        bool syncing = false;
-        void SelectBehavior(bool? value)
-        {
-            syncing = true;
-            behavior.SelectedIndex = value == null ? 0 : value.Value ? 1 : 2;
-            syncing = false;
-        }
-        SelectBehavior(MainWindow.PageLaunchBehavior(tab));
-        behavior.SelectionChanged += (_, _) =>
-        {
-            if (syncing) return;
-            bool? previous = MainWindow.PageLaunchBehavior(tab);
-            bool? value = behavior.SelectedIndex switch { 1 => true, 2 => false, _ => null };
-            if (value == previous) return;
-            if (UserSettingsClass.RestartPending)
-            {
-                SelectBehavior(previous);
-                return;
-            }
-            try
-            {
-                MainWindow.SetPageLaunchBehavior(tab, value);
-                launcher.SaveAllTabs(true);
-                error.Text = "";
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                MainWindow.SetPageLaunchBehavior(tab, previous);
-                SelectBehavior(previous);
-                error.Text = ex.Message;
-            }
-        };
-        PageLaunchField.Content = behavior;
-        PageLaunchOptions.Children.Add(reset);
-        PageLaunchOptions.Children.Add(error);
+        finally { updatingLaunch = false; }
     }
 }

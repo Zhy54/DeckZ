@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md)
 
-[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.3/DeckZ-1.0.2.3-x64.zip) · [发行说明](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.3) · [版本历史](changelog/README.md)
+[Windows x64 · ZIP](https://github.com/Zhy54/DeckZ/releases/download/v1.0.2.4/DeckZ-1.0.2.4-x64.zip) · [发行说明](https://github.com/Zhy54/DeckZ/releases/tag/v1.0.2.4) · [版本历史](changelog/README.md)
 
 DeckZ 是一款 Windows 桌面启动器。把常用应用、文件、文件夹和网站放进彩色标签页，按工作、学习或游戏分开，也可以在 DeckZ 内搜索。每页可用图标网格、自适应多栏列表或自由放置。
 
@@ -12,9 +12,15 @@ DeckZ 是一款 Windows 桌面启动器。把常用应用、文件、文件夹�
 
 示例主页把「项目资料」文件夹、「本周计划」文档和 GitHub 放在同一页，顶部可切换到工作、阅读或游戏。
 
-推荐与 [Window Shelf 1.1.3](https://github.com/Zhy54/window-shelf) 搭配使用，在侧栏的「设置 → 桌面入口」选择外层 `DeckZ.exe`，即可将开始按钮的左键设为打开主页，右键设为打开已启用的 Win+X 页。
+推荐与 [Window Shelf 1.1.4](https://github.com/Zhy54/window-shelf) 搭配使用，在侧栏的「设置 → 桌面入口」选择外层 `DeckZ.exe`，即可将开始按钮的左键设为打开主页，右键设为打开已启用的 Win+X 页。
 
-请以普通权限启动，保留外层程序旁的两个 `.flag` 文件和 `app` 文件夹。
+请以普通权限启动，保留外层程序旁的全部 `.flag` 文件和 `app` 文件夹。
+
+## 搜索与缩放
+
+在主页输入 `vivaldi`，也能找到其他标签页或分组中的 Vivaldi。搜索忽略大小写，匹配名称、描述、网址、路径、参数、分组名和页名。用 `/^viv.*di$/` 这样的正则表达式可以限定匹配范围。
+
+搜索框随标题栏剩余空间伸缩。窄窗点搜索图标可打开独立搜索页，结果旁显示所属页。按 Enter 启动，按 Esc 返回。左下角可添加文件、文件夹和网站，右下角可以直接输入 `1.25` 或 `125%` 调整缩放。
 
 ## 标签页、主页与自由放置
 
@@ -40,7 +46,7 @@ DeckZ 是一款 Windows 桌面启动器。把常用应用、文件、文件夹�
 ![Win+X 页用三栏列表显示任务管理器、终端、设备管理器等系统工具](docs/images/winx-zh-CN.png)
 
 - **Win+X 标签页**　在「设置 → Win+X」启用。预置项包括任务计划程序、设备管理器、磁盘管理、终端等。和普通标签页一样可以排序、编辑和添加项目，也可以随时隐藏。已移除的项目可在设置中恢复。「恢复默认列表与顺序」会把自行添加的项目保留在末尾。
-- **Alt+X**　可在同一页启用这个可选快捷键，直接唤出 DeckZ 的 Win+X 标签页。设置会显示快捷键是否注册成功。
+- **全局快捷键**　新配置默认用 Win+Alt+Z 唤出 DeckZ、Win+Alt+X 打开启用的 Win+X 页、Win+Alt+S 打开 Windows 搜索。已有配置可在设置中查看和修改。
 - **账户、设置、搜索与电源**　可在「高级设置」分别显示或关闭窗口边缘入口。账户显示默认使用系统用户名和头像，可在「布局与外观」自定义。账户、Windows 设置和 Windows 搜索各自有打开后是否隐藏 DeckZ 的选项。
 
 ## 备份与迁移

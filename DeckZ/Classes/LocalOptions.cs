@@ -9,6 +9,7 @@ internal sealed record LocalOptions(bool SizeLocked = false, bool Developer = fa
 {
     private static string FileName => Path.Combine(UserSettingsClass.SettingsDir, "localOptions.json");
     internal static LocalOptions Current { get; private set; } = Read();
+    internal static void Receive(LocalOptions snapshot) => Current = snapshot;
     private static LocalOptions Read()
     {
         try
@@ -24,8 +25,10 @@ internal sealed record LocalOptions(bool SizeLocked = false, bool Developer = fa
     {
         try
         {
+            SettingsFiles.Check(SettingsFiles.Local);
             File.WriteAllText(FileName + ".tmp", JsonSerializer.Serialize(this));
             File.Move(FileName + ".tmp", FileName, true);
+            SettingsFiles.Written(SettingsFiles.Local);
             Current = this;
             return true;
         }
@@ -59,6 +62,8 @@ internal sealed class IconCacheLocation
     private static bool Owned(string path) => Directory.Exists(path) &&
         !File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint) &&
         File.Exists(Path.Combine(path, Marker));
+
+    internal void Reload() => DirectoryPath = new IconCacheLocation(UserSettingsClass.SettingsDir).DirectoryPath;
 
     internal void Choose(string parent)
     {

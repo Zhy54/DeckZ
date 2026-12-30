@@ -55,6 +55,8 @@ def package(source: Path, target: Path):
                         str(PROJECT / "DeckZ/Classes/WinXAvailability.cs")], check=True)
         (root / "deckz-show-v1.flag").touch()
         (root / "deckz-show-v2.flag").touch()
+        # Wire namespace, independent of the product version. See ProfileLocation.Resolve.
+        (root / "deckz-shelf-v1.flag").write_text("Stable1024", encoding="ascii")
         root.rename(target)
 
 

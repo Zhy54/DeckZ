@@ -33,8 +33,8 @@ public sealed class FreeBoard : Panel
         {
             child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             if (child is not GridViewItem container || container.Content is not UserControl item) continue;
-            pitchX = Math.Max(pitchX, Math.Ceiling(child.DesiredSize.Width) + 6);
-            pitchY = Math.Max(pitchY, Math.Ceiling(child.DesiredSize.Height) + 6);
+            pitchX = Math.Max(pitchX, Math.Ceiling(child.DesiredSize.Width));
+            pitchY = Math.Max(pitchY, Math.Ceiling(child.DesiredSize.Height));
             entries.Add((container, WinXItemIdentity.Ensure(item)));
         }
         if (owner?.BoardLayout is not { } layout || entries.Count == 0) return new Size(width, height);
@@ -44,7 +44,7 @@ public sealed class FreeBoard : Panel
         foreach (var (container, id) in entries)
         {
             var point = layout[id];
-            var rect = new Rect(point.X * pitchX, point.Y * pitchY, pitchX - 6, pitchY - 6);
+            var rect = new Rect(point.X * pitchX, point.Y * pitchY, pitchX, pitchY);
             rects[container] = rect;
             right = Math.Max(right, rect.Right);
             bottom = Math.Max(bottom, rect.Bottom);

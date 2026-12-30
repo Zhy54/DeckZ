@@ -46,8 +46,21 @@ namespace DeckZ
         private void AttachTabContextMenu(Microsoft.UI.Xaml.Controls.TabViewItem tab)
         {
             WireTab(tab);
-            tab.ContextFlyout = CreateTabMenu(tab);
+            tab.ContextRequested -= ShowPageCommands;
+            tab.ContextRequested += ShowPageCommands;
             tab.IsClosable = false;
+        }
+
+        // Both the hidden TabView projection and the rendered strip point to the same page.
+        // Build commands only when invoked, including the keyboard context-menu gesture.
+        private void ShowPageCommands(UIElement source, Microsoft.UI.Xaml.Input.ContextRequestedEventArgs args)
+        {
+            var page = source as TabViewItem ?? (source as FrameworkElement)?.Tag as TabViewItem;
+            if (page == null || args.Handled) return;
+            var menu = CreateTabMenu(page);
+            if (args.TryGetPosition(source, out var location)) menu.ShowAt(source, location);
+            else menu.ShowAt((FrameworkElement)source);
+            args.Handled = true;
         }
 
         MenuFlyout CreateTabMenu(TabViewItem tab)
@@ -107,6 +120,16 @@ namespace DeckZ
       }
  
        contextMenu.Items.Add(colorItem);
+
+            var viewSettings = new MenuFlyoutItem
+            {
+                Text = LocalizationManager.GetString("SectionTabViews"), Icon = new FontIcon { Glyph = "\uE8A9" }
+            };
+            viewSettings.Click += (_, _) =>
+            {
+                ShowManager("views", tab);
+            };
+            contextMenu.Items.Add(viewSettings);
 
             var toggle = new MenuFlyoutItem();
             toggle.Click += (_, _) => ToggleTabLock(tab);
@@ -262,6 +285,9 @@ XamlRoot = this.Content.XamlRoot
                 return;
             }
             if (!Pages.Contains(page)) return;
+            // Repeated requests for the visible page need only raise the window.
+            if (!book.Recovery && !book.DirectorySelected && page == CurrentPage &&
+                page == _previousTab && ReferenceEquals(MainTabView.SelectedItem, page)) return;
             book.Select(page);
             MainTabView.SelectedItem = page;
             HandleSelectedTab();
@@ -316,7 +342,7 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
     private void LoadCurrentTabItems()
    {
        ItemsGridView.Items.Clear();
-       if (showingList || CurrentView.IsList || showingBoard || CurrentView.IsFree) ApplyGridAlignment();
+       ApplyGridAlignment();
        if (showingBoard) DispatcherQueue.TryEnqueue(() =>
        {
            if (ItemsGridView.ItemsPanelRoot is DeckZ.Controls.FreeBoard panel)
@@ -331,6 +357,7 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
     {
   if (item is GridViewTile tile)
      {
+   tile.EnsureVisual();
    RefreshItem(tile);
    // Tiles persist across tab switches (they live in tab.Tag), so unsubscribe first to
    // avoid stacking duplicate handlers each time this tab is reloaded - otherwise dropping
@@ -407,7 +434,7 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
 
           // Clear existing tabs
   projectingPages = true;
-  book = new() { DirectoryVisible = !tabsData.DirectoryHidden, DirectoryBadgeHidden = tabsData.DirectoryBadgeHidden };
+  book = new() { ResumeLastPage = tabsData.ResumeLastPage, DirectoryVisible = !tabsData.DirectoryHidden, DirectoryBadgeHidden = tabsData.DirectoryBadgeHidden };
   removedWinX.Clear();
   winXPage = null;
   MainTabView.TabItems.Clear();

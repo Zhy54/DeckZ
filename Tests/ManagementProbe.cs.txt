@@ -1,0 +1,83 @@
+
+// Compiled only in the separate UI test fixture. Never part of the distributable.
+internal sealed partial class ManagementClient
+{
+    private async void TrialBatch()
+    {
+        try
+        {
+            Check(App.MainWindow == null, "editor constructed an extra launcher");
+            await Until(()=>batch?.Content is FrameworkElement el && el.IsLoaded, "batch did not load");
+            await Task.Delay(2800);
+            if (Mode=="batch")
+            {
+                Log("open");
+                await Task.Delay(2300);
+                batch.Close();
+                return;
+            }
+            var previous = state.Options;
+            batch.Exercise();
+            Log("saved");
+            OpenSettings(true);
+            await Until(()=>settings?.Content is FrameworkElement el && el.IsLoaded,"settings from batch");
+            await Task.Delay(650);
+            Check(!CanManagePages && !CanChangeWinX, "missing guard");
+            bool refused=false;
+            try { Call(new("home", Pages[1].Id)); } catch (IOException) { refused=true; }
+            Check(refused, "layout mutation during batch");
+            settings.ExerciseSettings();
+            Check(state.Options.Batch && state.Options.PerTabSettingsEnabled, "options");
+            bool stale=false;
+            try { Call(new("options", Options:previous, Expected:previous)); } catch(IOException) { stale=true; }
+            Check(stale && state.Options.Batch, "stale update");
+            SetTabView(Pages[1], state.Options.GlobalTabView is {} view ? view with {Mode="list"} :
+                new TabViewOptions { Mode="list" });
+            SetPageBehavior(Pages[1],true);
+            Check(Pages[1].Info.Saved?.Mode=="list" && Pages[1].Info.Hide==true, "view not reflected");
+            Log("shared");
+            batch.Close();
+            await Task.Delay(600);
+            Check(batch==null && settings!=null && CanManagePages,"close batch before settings");
+            ChooseHome(Pages[1],false);
+            Check(state.Home==Pages[1].Id,"new home");
+            Call(new("backup"));
+            Check(ProfileStore.List("Manual").Any(),"manual backup");
+            Log("managed");
+            settings.Close();
+        }
+        catch (Exception e) { Failed(e); }
+    }
+}
+public sealed partial class SettingsWindow
+{
+    internal void ExerciseSettings()
+    {
+        DefaultBatch.IsOn=true;
+        PerTabViewSwitch.IsOn=true;
+    }
+}
+internal sealed partial class BatchWindow
+{
+    internal void Exercise()
+    {
+        Check(rows.Count==78 && tabs.Length==9, "batch content");
+        var first=rows[0];
+        Check(first.Dirty && first.Value.Data.Name=="Seed name", "lost single edit seed");
+        Check(Save(true) && !Dirty, "first commit "+warning.Text);
+        var move=rows[1];
+        Change(move, move.Value with {Page=tabs[1], Data=move.Value.Data with {Name="Moved by test"}});
+        var fail=Path.Combine(Lab.Root,"fail-once");
+        File.WriteAllText(fail,"");
+        try
+        {
+            Check(!Save(true) && Dirty && warning.Text.Contains("injected"), "failed save lost draft "+warning.Text);
+        }
+        finally { File.Delete(fail); }
+        Check(Save(true) && !Dirty,"retry "+warning.Text);
+        bool rejected=false;
+        try { owner.Call(new("save", Changes:new[]{new BatchChange(-1,tabs[1].Id,null, new("Invalid","","","",""),null)})); }
+        catch(IOException) { rejected=true; }
+        Check(rejected,"bad edit key");
+    }
+}

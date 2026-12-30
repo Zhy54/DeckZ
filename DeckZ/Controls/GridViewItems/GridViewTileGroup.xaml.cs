@@ -29,7 +29,14 @@ namespace DeckZ.Controls.GridViewItems
             GroupPanel.Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
 
             // Subscribe to the event to notify us when new items are added/removed to the GridViewTileGroup
+            Items = new ObservableCollection<GridViewTile>();
             Items.CollectionChanged += Items_CollectionChanged;
+            Loaded += (_, _) => UpdatePreview();
+            Unloaded += (_, _) =>
+            {
+                ItemsPreviewGrid.Children.Clear();
+                for (int i = 0; i < Items.Count && i < 4; i++) Items[i].ParkIcon();
+            };
         }
 
         // Declare properties that this control will have
@@ -43,7 +50,7 @@ namespace DeckZ.Controls.GridViewItems
             set => SetValue(UniqueIdProperty, value);
         }
 
-        DependencyProperty UniqueIdProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty UniqueIdProperty = DependencyProperty.Register(
             nameof(UniqueId),
             typeof(string),
             typeof(GridViewTileGroup),
@@ -59,7 +66,7 @@ namespace DeckZ.Controls.GridViewItems
             set => SetValue(SizeProperty, value);
         }
 
-        DependencyProperty SizeProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty SizeProperty = DependencyProperty.Register(
             nameof(Size),
             typeof(double),
             typeof(GridViewTileGroup),
@@ -90,6 +97,7 @@ namespace DeckZ.Controls.GridViewItems
         {
             if (listAppearance != null)
             {
+                TileText.Text = ItemCaption.Inline(DisplayText);
                 TileAppearance.ApplyList(ControlBorder, GroupPanel, ItemsPreviewGrid, TileText, listAppearance, listWidth);
                 foreach (Image image in ItemsPreviewGrid.Children) image.Margin = new Thickness(0);
                 return;
@@ -97,7 +105,7 @@ namespace DeckZ.Controls.GridViewItems
 
             if (Size <= 0) return;
             double scale = Math.Sqrt(Size);
-            TileAppearance.Apply(ControlBorder, TileText, scale);
+            TileAppearance.Apply(ControlBorder, TileText, scale, DisplayText);
             ItemsPreviewGrid.Margin = new Thickness(0, scale * 2.5, 0, 0);
             foreach (Image image in ItemsPreviewGrid.Children)
             {
@@ -115,7 +123,7 @@ namespace DeckZ.Controls.GridViewItems
             set => SetValue(DisplayTextProperty, value);
         }
 
-        DependencyProperty DisplayTextProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty DisplayTextProperty = DependencyProperty.Register(
             nameof(DisplayText),
             typeof(string),
             typeof(GridViewTileGroup),
@@ -129,7 +137,7 @@ namespace DeckZ.Controls.GridViewItems
             if (newDisplayText != null)
             {
                 // Update textblock
-                gridViewTileGroup.TileText.Text = newDisplayText;
+                gridViewTileGroup.TileText.Text = ItemCaption.Display(newDisplayText, gridViewTileGroup.listAppearance == null && TileAppearance.Icons.Lines == 2);
 
                 // Update tooltip
                 ToolTipService.SetToolTip(gridViewTileGroup.GroupPanel, newDisplayText);
@@ -146,11 +154,11 @@ namespace DeckZ.Controls.GridViewItems
             set => SetValue(ItemsProperty, value);
         }
 
-        DependencyProperty ItemsProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty ItemsProperty = DependencyProperty.Register(
             nameof(Items),
             typeof(ObservableCollection<GridViewTile>),
             typeof(GridViewTileGroup),
-            new PropertyMetadata(new ObservableCollection<GridViewTile>()));
+            new PropertyMetadata(null));
 
         private void Items_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
@@ -164,6 +172,7 @@ namespace DeckZ.Controls.GridViewItems
         /// </summary>
         public void UpdatePreview()
         {
+            if (!IsLoaded) return;
             ItemsPreviewGrid.Children.Clear();
 
             // Create new image objects to display the first 4 items in the items collection
@@ -176,6 +185,7 @@ namespace DeckZ.Controls.GridViewItems
 
                 double ControlSize = Math.Sqrt(Size);
                 Image image = new Image();
+                _ = Items[i].EnsureIconAsync();
                 image.Source = Items[i].ImageSource;
                 image.Margin = new Thickness(listAppearance == null ? ControlSize * 2.5 : 0);
                 image.Stretch = Stretch.Uniform;
@@ -236,6 +246,7 @@ namespace DeckZ.Controls.GridViewItems
             ItemsGridView.Items.Clear();
             foreach (GridViewTile gridViewTile in Items)
             {
+                gridViewTile.EnsureVisual();
                 gridViewTile.SetListAppearance(null, 0);
                 if (gridViewTile.Size == UserSettingsClass.GridScale) gridViewTile.RefreshAppearance();
                 else gridViewTile.Size = UserSettingsClass.GridScale;

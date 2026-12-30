@@ -76,7 +76,7 @@
     <value>終了</value>
   </data>
   <data name="SearchPlaceholder" xml:space="preserve">
-    <value>DeckZのすべてを検索</value>
+    <value>すべて検索</value>
   </data>
   <data name="AddFileButton" xml:space="preserve">
     <value>ファイル追加</value>
@@ -91,7 +91,7 @@
     <value>何もありません。</value>
   </data>
   <data name="EmptyNoticeMessage" xml:space="preserve">
-    <value>アイテムを追加するには、上のボタンをクリックするか、このウィンドウにドラッグしてください。</value>
+    <value>アイテムを追加するには、左下のボタンをクリックするか、このウィンドウにドラッグしてください。</value>
   </data>
   <data name="LoadingMessage" xml:space="preserve">
     <value>アイテムを読み込んでいます。お待ちください...</value>
@@ -189,7 +189,7 @@
     <value>設定</value>
   </data>
   <data name="SettingsSubtitle" xml:space="preserve">
-    <value>設定は変更されると自動的に保存されます。</value>
+    <value>すべてのページの変更を適用します。</value>
   </data>
   
   <!-- Settings - General -->
@@ -245,16 +245,16 @@
     <value>Windowsの起動時にDeckZを自動的に起動します。</value>
   </data>
   <data name="SettingsGlobalHotkeyHeader" xml:space="preserve">
-    <value>グローバルホットキー</value>
+    <value>グローバルショートカット</value>
   </data>
   <data name="SettingsGlobalHotkeyDescription" xml:space="preserve">
-    <value>どこからでもホットキーを押してDeckZを表示/非表示。クリックして変更。</value>
+    <value>DeckZ の起動時に登録し、トレイに格納した後も使えます。終了時に解除します。</value>
   </data>
   <data name="SettingsLanguageHeader" xml:space="preserve">
     <value>言語</value>
   </data>
   <data name="HotkeyTooltip" xml:space="preserve">
-    <value>クリックしてホットキーを変更</value>
+    <value>キーを管理</value>
   </data>
   
   <!-- Settings - Backup & Restore -->
@@ -268,7 +268,7 @@
     <value>設定のエクスポート</value>
   </data>
   <data name="SettingsExportDescription" xml:space="preserve">
-    <value>設定、アイテム、タブを1つのファイルに保存します。</value>
+    <value>保存済みの設定、項目、タブをエクスポートします。未適用の変更は含まれません。</value>
   </data>
   <data name="SettingsExportButton" xml:space="preserve">
     <value>エクスポート...</value>
@@ -432,7 +432,7 @@
     <value>言語</value>
 </data>
   <data name="SettingsLanguageDescription" xml:space="preserve">
-  <value>お好みの言語を選択してください</value>
+  <value>適用後に表示言語が切り替わります。</value>
   </data>
   <data name="SettingsRestartRequired" xml:space="preserve">
     <value>言語変更を適用するには再起動が必要です</value>
@@ -1154,10 +1154,10 @@
   <data name="SectionLayout" xml:space="preserve"><value>レイアウト</value></data>
   <data name="SectionEditing" xml:space="preserve"><value>編集</value></data>
   <data name="SectionBackup" xml:space="preserve"><value>バックアップ</value></data>
-  <data name="SectionCache" xml:space="preserve"><value>キャッシュ</value></data>
+  <data name="SectionCache" xml:space="preserve"><value>アイコンキャッシュ</value></data>
   <data name="SectionAbout" xml:space="preserve"><value>情報</value></data>
   <data name="SectionSnap" xml:space="preserve"><value>グリッドに合わせる</value></data>
-  <data name="SectionSnapHint" xml:space="preserve"><value>サイズ変更時に吸着した辺が光ります。距離は詳細設定で変更できます。</value></data>
+  <data name="SectionSnapHint" xml:space="preserve"><value>サイズ変更時に行と列の境界に合わせます。吸着すると端が光ります。</value></data>
   <data name="SnapWidth" xml:space="preserve"><value>幅を固定</value></data>
   <data name="SnapHeight" xml:space="preserve"><value>高さを固定</value></data>
   <data name="SnapBoth" xml:space="preserve"><value>幅と高さを固定</value></data>
@@ -1204,11 +1204,11 @@
   <data name="WinXPerformance" xml:space="preserve"><value>パフォーマンス モニター</value></data>
   <data name="WinXEnvironment" xml:space="preserve"><value>環境変数</value></data>
   <data name="WinXUpdate" xml:space="preserve"><value>Windows Update</value></data>
-  <data name="WinXUseAltX" xml:space="preserve"><value>Alt+X で Win+X タブを開く</value></data>
+  <data name="WinXUseAltX" xml:space="preserve"><value>Win+X タブのキー</value></data>
   <data name="WinXTryAltX" xml:space="preserve"><value>Alt+X の登録を再試行</value></data>
   <data name="WinXAltXOccupied" xml:space="preserve"><value>Alt+X は使用中です。</value></data>
   <data name="WinXAltXRegistered" xml:space="preserve"><value>Alt+X は登録済みです。</value></data>
-  <data name="WinXAltXHidden" xml:space="preserve"><value>Win+X タブを表示すると Alt+X が登録されます。</value></data>
+  <data name="WinXAltXHidden" xml:space="preserve"><value>このタブを閉じるとキーを解放します。</value></data>
   <data name="WinXAltXTrialOff" xml:space="preserve"><value>試用版では Alt+X は既定でオフです。</value></data>
   <data name="WinXAltXOff" xml:space="preserve"><value>Alt+X はオフです。</value></data>
   <data name="WinXAltXSaveFailed" xml:space="preserve"><value>Alt+X の設定を保存できませんでした。</value></data>
@@ -1251,7 +1251,7 @@
   <data name="EdgeAlwaysHide" xml:space="preserve"><value>DeckZ を非表示</value></data>
   <data name="EdgeKeepVisible" xml:space="preserve"><value>DeckZ を表示したままにする</value></data>
   <data name="SectionTabViews" xml:space="preserve"><value>タブ表示</value></data>
-  <data name="SectionPerTabOptions" xml:space="preserve"><value>タブごとの設定を有効にする</value></data>
+  <data name="SectionPerTabOptions" xml:space="preserve"><value>タブごとに設定する</value></data>
   <data name="TabViewMenu" xml:space="preserve"><value>表示</value></data>
   <data name="TabViewGrid" xml:space="preserve"><value>アイコングリッド</value></data>
   <data name="TabViewList" xml:space="preserve"><value>リスト</value></data>
@@ -1302,8 +1302,97 @@
   <data name="PagesArtGames" xml:space="preserve"><value>ゲーム</value></data>
   <data name="PagesArtEdit" xml:space="preserve"><value>編集</value></data>
   <data name="PagesArtWork" xml:space="preserve"><value>仕事</value></data>
-  <data name="PagesHome" xml:space="preserve"><value>ホームタブ</value></data>
-  <data name="PagesAutomatic" xml:space="preserve"><value>自動 · 表示中の最初の通常タブ</value></data>
-  <data name="PagesHomeHint" xml:space="preserve"><value>ホームタブを閉じている間は、表示中の最初の通常タブを使用します。復元すると元のホームタブに戻ります。</value></data>
+  <data name="PagesHome" xml:space="preserve"><value>DeckZ を開くとき</value></data>
+  <data name="PagesAutomatic" xml:space="preserve"><value>最初の表示中の通常タブ</value></data>
+  <data name="PagesHomeHint" xml:space="preserve"><value>通常起動とトレイからの表示に適用します。指定タブを閉じると復元まで先頭の通常タブを使います。Win+X 用キーはツールタブを直接開きます。</value></data>
   <data name="PagesNoHome" xml:space="preserve"><value>すべての通常タブが閉じています</value></data>
+  <data name="OpenLast" xml:space="preserve"><value>前回選択したタブ</value></data>
+  <data name="OpenSpecific" xml:space="preserve"><value>指定したタブ</value></data>
+  <data name="KeysTitle" xml:space="preserve"><value>ショートカット</value></data>
+  <data name="KeysHint" xml:space="preserve"><value>Ctrl+Alt+Z などを選択または入力し、「適用」を押します。空欄にすると無効になります。</value></data>
+  <data name="KeysLauncher" xml:space="preserve"><value>DeckZ を開く</value></data>
+  <data name="KeysWinX" xml:space="preserve"><value>Win+X タブを開く</value></data>
+  <data name="KeysSearch" xml:space="preserve"><value>Windows 検索</value></data>
+  <data name="KeysApply" xml:space="preserve"><value>適用</value></data>
+  <data name="KeysReset" xml:space="preserve"><value>既定に戻す</value></data>
+  <data name="KeysReserved" xml:space="preserve"><value>Alt+Space はウィンドウメニューと競合します。Win を含む組み合わせは OS が予約している場合があります。</value></data>
+  <data name="KeysChoose" xml:space="preserve"><value>選択</value></data>
+  <data name="KeysIdle" xml:space="preserve"><value>未登録</value></data>
+  <data name="KeysOff" xml:space="preserve"><value>オフ</value></data>
+  <data name="KeysOn" xml:space="preserve"><value>登録済み</value></data>
+  <data name="KeysHidden" xml:space="preserve"><value>DeckZ の設定で Win+X タブを表示してください。</value></data>
+  <data name="KeysPending" xml:space="preserve"><value>上記のキーを登録できません。設定で変更、再試行、または初期値に戻してください。</value></data>
+  <data name="KeysState" xml:space="preserve"><value>現在</value></data>
+  <data name="KeysConflict" xml:space="preserve"><value>重複または使用中です。変更は未適用です。別のキーを選ぶか、再試行またはリセットしてください。</value></data>
+  <data name="KeysInvalid" xml:space="preserve"><value>無効な組み合わせです。別のキーを選ぶかリセットしてください。</value></data>
+  <data name="KeysFailed" xml:space="preserve"><value>失敗しました。アプリのファイルとキー設定を確認して再試行してください。</value></data>
+  <data name="KeysSearchFailed" xml:space="preserve"><value>検索を送信できませんでした。キーを離して再試行してください。</value></data>
+  <data name="SectionTabBar" xml:space="preserve"><value>タブとホーム</value></data>
+  <data name="TabViewLines" xml:space="preserve"><value>名前の行数</value></data>
+  <data name="TabViewOneLine" xml:space="preserve"><value>1 行</value></data>
+  <data name="TabViewTwoLines" xml:space="preserve"><value>最大 2 行で折り返す</value></data>
+  <data name="TabViewGapX" xml:space="preserve"><value>横の間隔（DIP）</value></data>
+  <data name="TabViewGapY" xml:space="preserve"><value>縦の間隔（DIP）</value></data>
+  <data name="TabViewAllHint" xml:space="preserve"><value>個別設定のないタブに適用されます。</value></data>
+  <data name="TabViewPageHint" xml:space="preserve"><value>選択したタブだけに適用されます。</value></data>
+  <data name="TabViewCaptionHint" xml:space="preserve"><value>長い名前は自動で折り返せます。表示テキストの編集時に Enter で改行できます。</value></data>
+  <data name="TabViewListSize" xml:space="preserve"><value>リストの文字サイズ（DIP）</value></data>
+  <data name="CaptionBreakHint" xml:space="preserve"><value>Enter で改行。アイコンの下に最大 2 行表示します。</value></data>
+  <data name="BatchBreakHint" xml:space="preserve"><value>Shift+Enter で改行、Enter で次の項目へ</value></data>
+  <data name="PagesIcons" xml:space="preserve"><value>アイコン</value></data>
+  <data name="PagesEmoji" xml:space="preserve"><value>絵文字</value></data>
+  <data name="PagesClear" xml:space="preserve"><value>クリア</value></data>
+  <data name="PagesSearchArt" xml:space="preserve"><value>アイコンや絵文字を検索</value></data>
+  <data name="PagesNoArt" xml:space="preserve"><value>この種類に一致する項目がありません。別の語を試してください。</value></data>
+  <data name="PagesTint0" xml:space="preserve"><value>タブの文字色に合わせる</value></data>
+  <data name="PagesTint1" xml:space="preserve"><value>白黒</value></data>
+  <data name="PagesTint2" xml:space="preserve"><value>赤</value></data>
+  <data name="PagesTint3" xml:space="preserve"><value>オレンジ</value></data>
+  <data name="PagesTint4" xml:space="preserve"><value>金</value></data>
+  <data name="PagesTint5" xml:space="preserve"><value>緑</value></data>
+  <data name="PagesTint6" xml:space="preserve"><value>青</value></data>
+  <data name="PagesTint7" xml:space="preserve"><value>紫</value></data>
+  <data name="PagesTint8" xml:space="preserve"><value>ピンク</value></data>
+  <data name="ManagerLost" xml:space="preserve"><value>設定または一括編集の接続が切れました。ウィンドウを開き直し、直前の変更を確認してください。</value></data>
+  <data name="DevPower" xml:space="preserve"><value>電源操作を実行する</value></data>
+  <data name="DevPowerHint" xml:space="preserve"><value>このベータ版のみに適用されます。開発者モードをオフにするとシミュレーションに戻ります。ショートカットは変わりません。</value></data>
+  <data name="DevPowerEnable" xml:space="preserve"><value>有効にする</value></data>
+  <data name="DevPowerWarning" xml:space="preserve"><value>ロック、スリープ、休止状態はすぐに実行されます。サインアウト、シャットダウン、再起動には確認が必要です。</value></data>
+  <data name="EdgeLiveMode" xml:space="preserve"><value>実際に実行</value></data>
+  <data name="EdgeTestMode" xml:space="preserve"><value>シミュレーションのみ</value></data>
+  <data name="SettingsReload" xml:space="preserve"><value>再読み込み</value></data>
+  <data name="SettingsPending" xml:space="preserve"><value>未適用の変更があります</value></data>
+  <data name="SettingsIndependent" xml:space="preserve"><value>エディターで個別に保存します。</value></data>
+  <data name="SettingsCloseQuestion" xml:space="preserve"><value>変更を破棄して設定を閉じますか？</value></data>
+  <data name="SettingsQuitQuestion" xml:space="preserve"><value>設定の変更を破棄して DeckZ を終了しますか？</value></data>
+  <data name="SettingsReloadQuestion" xml:space="preserve"><value>変更を破棄して再読み込みしますか？</value></data>
+  <data name="SettingsDiscardNote" xml:space="preserve"><value>すべてのページの未適用の変更が失われます。実行済みの操作と個別に保存した内容は残ります。</value></data>
+  <data name="SettingsDiscard" xml:space="preserve"><value>変更を破棄</value></data>
+  <data name="SettingsContinue" xml:space="preserve"><value>編集を続ける</value></data>
+  <data name="SettingsConflict" xml:space="preserve"><value>設定またはタブが変更されました。編集内容を確認するか、再読み込みしてください。</value></data>
+  <data name="SettingsDiskConflict" xml:space="preserve"><value>他のプログラムが {0} を変更しました。ファイルを確認し、DeckZ を再起動してください。</value></data>
+  <data name="SettingsRollbackError" xml:space="preserve"><value>一部のファイルを復元できませんでした。試用フォルダーをコピーしてから DeckZ を再起動してください。</value></data>
+  <data name="SettingsInvalid" xml:space="preserve"><value>数値の範囲と必須項目を確認してください。</value></data>
+  <data name="SettingsDisconnected" xml:space="preserve"><value>接続が切れ、保存結果を確認できません。変更を控えて DeckZ を開き直してください。</value></data>
+  <data name="SettingsRestoreBlocked" xml:space="preserve"><value>復元の前に変更を適用するか、再読み込みで破棄してください。</value></data>
+  <data name="SettingsRecoveryNotice" xml:space="preserve"><value>一覧の表示切り替えとタブの復元はすぐに反映されます。</value></data>
+  <data name="SettingsWinXNotice" xml:space="preserve"><value>タブの表示切り替え、ツールの追加、削除、復元はすぐに反映されます。</value></data>
+  <data name="SettingsCacheNotice" xml:space="preserve"><value>キャッシュの消去と移動はすぐに実行されます。</value></data>
+  <data name="SettingsBackupNotice" xml:space="preserve"><value>バックアップとエクスポートはすぐに実行され、未適用の変更は含まれません。バックアップの間隔を保存するには「適用」を選択してください。</value></data>
+  <data name="SettingsDevNotice" xml:space="preserve"><value>開発者向けの設定は個別に反映されます。電源操作の有効化には確認が必要です。</value></data>
+  <data name="SettingsApplied" xml:space="preserve"><value>適用しました</value></data>
+  <data name="SettingsReloaded" xml:space="preserve"><value>DeckZ のメインプロセスから保存済みの設定を再読み込みしました</value></data>
+  <data name="SettingsQuitExternal" xml:space="preserve"><value>今終了すると、ディスク上のファイルはそのまま残り、タブと項目の未保存の変更は破棄されます。</value></data>
+  <data name="SettingsTrialBackup" xml:space="preserve"><value>試用版の設定とバックアップは app\TrialProfile に保存されます。移行前にバックアップをエクスポートしてください。</value></data>
+  <data name="SettingsReloadSource" xml:space="preserve"><value>DeckZ のメインプロセスから保存済みの設定を読み込みます。</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>全タブ、グループ、項目を大文字と小文字を区別せずに検索。正規表現の例 /vi.*di/</value></data>
+  <data name="InvalidRegex" xml:space="preserve"><value>無効な正規表現です</value></data>
+  <data name="RegexTimeout" xml:space="preserve"><value>検索がタイムアウトしました。式を短くしてください。</value></data>
+  <data name="ResultsTitle" xml:space="preserve"><value>検索結果</value></data>
+  <data name="ResultName" xml:space="preserve"><value>名前</value></data>
+  <data name="ResultSource" xml:space="preserve"><value>タブ / グループ</value></data>
+  <data name="ResultCount" xml:space="preserve"><value>{0} 件</value></data>
+  <data name="ResultEmpty" xml:space="preserve"><value>一致する項目がありません</value></data>
+  <data name="SearchBack" xml:space="preserve"><value>戻る (Esc)</value></data>
+  <data name="ScaleInput" xml:space="preserve"><value>倍率 (0.25–6)、Enter で適用</value></data>
 </root>

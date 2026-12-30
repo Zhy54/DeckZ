@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using DeckZ.Classes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -32,35 +31,13 @@ public sealed partial class MainWindow
         var home = new ToggleMenuFlyoutItem { Text = PageText("SetHome") };
         home.Click += (_, _) => ChooseHome(home.IsChecked ? page : null);
         menu.Items.Add(home);
-        var artwork = new MenuFlyoutSubItem { Text = PageText("Badge"), Icon = new SymbolIcon(Symbol.Pictures) };
-        var showArt = new ToggleMenuFlyoutItem { Text = PageText("ShowBadge") };
-        showArt.Click += (_, _) =>
-        {
-            if (BadgeFor(page) is { } old) ChangeBadge(page, old with { Hidden = !showArt.IsChecked });
-        };
-        artwork.Items.Add(showArt);
-        var choose = new MenuFlyoutItem { Text = PageText("ChooseBadge"), Icon = new SymbolIcon(Symbol.OpenFile) };
-        choose.Click += (_, _) => PickBadge(page);
-        artwork.Items.Add(choose);
-        artwork.Items.Add(new MenuFlyoutSeparator());
-        foreach (var (id, glyph) in TabBadge.Symbols)
-        {
-            var option = new MenuFlyoutItem { Text = PageText("Art" + id), Icon = new FontIcon { Glyph = glyph } };
-            option.Click += (_, _) => ChangeBadge(page, new TabBadge { Art = id });
-            artwork.Items.Add(option);
-        }
-        artwork.Items.Add(new MenuFlyoutSeparator());
-        var clear = new MenuFlyoutItem { Text = PageText("ClearBadge") };
-        clear.Click += (_, _) => ChangeBadge(page, null);
-        artwork.Items.Add(clear);
+        var artwork = new MenuFlyoutItem { Text = PageText("Badge") + "…", Icon = new SymbolIcon(Symbol.Pictures) };
+        artwork.Click += (_, _) => OpenBadgeGallery(page);
         menu.Items.Add(artwork);
         void RefreshOptions()
         {
-            var badge = BadgeFor(page);
             home.IsChecked = book.Home == page;
             home.IsEnabled = artwork.IsEnabled = CanManagePages;
-            showArt.IsEnabled = clear.IsEnabled = badge != null;
-            showArt.IsChecked = badge is { Hidden: false };
         }
         RefreshOptions();
         menu.Opening += (_, _) => RefreshOptions();
@@ -82,7 +59,7 @@ public sealed partial class MainWindow
                 await Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(stream);
             }
             if (!CanManagePages || !pageOrder.Contains(page)) return;
-            string name = Path.GetFileName(ProfileStore.KeepIcon(file.Path));
+            string name = System.IO.Path.GetFileName(ProfileStore.KeepIcon(file.Path));
             ChangeBadge(page, new TabBadge { Art = name });
         }
         catch (Exception error) { Notice(PageText("Badge"), error.Message); }
@@ -93,9 +70,11 @@ public sealed partial class MainWindow
         if (!HasBadge(page)) return null;
         if (IsWinXPage(page))
             return new Image { Source = WinXCommands.Artwork("WinX"), Width = 16, Height = 16 };
-        string art = BadgeFor(page)?.Art;
+        var badge = BadgeFor(page);
+        string art = badge?.Art;
         string glyph = page == directory ? "\uE8FD" : TabBadge.Glyph(art);
-        if (glyph != null) return new FontIcon { Glyph = glyph, FontSize = 15, Width = 16, Foreground = ink };
+        if (glyph != null)
+            return BadgeMark(glyph, TabBadge.IsEmoji(art), 16, BadgeInk(badge?.Tint ?? 0, ink));
         var path = TabBadge.FilePath(ProfileLocation.Current.Settings, art);
         if (path == null) return null;
         var image = new BitmapImage { DecodePixelWidth = 48, UriSource = new Uri(path) };

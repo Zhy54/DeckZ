@@ -26,7 +26,23 @@ namespace DeckZ.Controls.GridViewItems
     {
         public GridViewTile()
         {
+            UniqueId = Guid.NewGuid().ToString();
+            Loading += (_, _) => EnsureVisual();
+            Loaded += async (_, _) => await EnsureIconAsync();
+            Unloaded += (_, _) => ParkIcon();
+        }
+
+        private Brush labelBrush;
+        internal void EnsureVisual()
+        {
+            if (TilePanel != null) return;
             this.InitializeComponent();
+            TileText.Text = DisplayText ?? "";
+            if (labelBrush != null) TileText.Foreground = labelBrush;
+            LinkedFolderImage.Visibility = IsLinkedFolder ? Visibility.Visible : Visibility.Collapsed;
+            UpdateTooltip();
+            TileImage.Source = ImageSource;
+            RefreshAppearance();
 
             // For some reason, StackPanel needs a background for right tap to work
             TilePanel.Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
@@ -38,8 +54,6 @@ namespace DeckZ.Controls.GridViewItems
                 UnhighlightControl();
             };
 
-            // Set the unique id to some guid
-            this.UniqueId = System.Guid.NewGuid().ToString();
         }
 
         // Declare properties that this control will have
@@ -53,7 +67,7 @@ namespace DeckZ.Controls.GridViewItems
             set => SetValue(UniqueIdProperty, value);
         }
 
-        DependencyProperty UniqueIdProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty UniqueIdProperty = DependencyProperty.Register(
             nameof(UniqueId),
             typeof(string),
             typeof(GridViewTile),
@@ -69,7 +83,7 @@ namespace DeckZ.Controls.GridViewItems
             set => SetValue(SizeProperty, value);
         }
 
-        DependencyProperty SizeProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty SizeProperty = DependencyProperty.Register(
             nameof(Size),
             typeof(double),
             typeof(GridViewTile),
@@ -85,7 +99,7 @@ namespace DeckZ.Controls.GridViewItems
         {
             if (listAppearance == view && listWidth == width) return;
             if (listAppearance == null && view == null) return;
-            if (listAppearance != null && view == null)
+            if (TilePanel != null && listAppearance != null && view == null)
                 TileAppearance.RestoreGrid(TilePanel, TileIconPanel, TileText);
             listAppearance = view;
             listWidth = width;
@@ -94,8 +108,10 @@ namespace DeckZ.Controls.GridViewItems
 
         internal void RefreshAppearance()
         {
+            if (TilePanel == null) return;
             if (listAppearance != null)
             {
+                TileText.Text = ItemCaption.Inline(DisplayText);
                 TileAppearance.ApplyList(ControlBorder, TilePanel, TileIconPanel, TileText, listAppearance, listWidth);
                 TileImage.Margin = new Thickness(0);
                 LinkedFolderImage.Margin = new Thickness(0);
@@ -104,7 +120,7 @@ namespace DeckZ.Controls.GridViewItems
 
             if (Size <= 0) return;
             double scale = Math.Sqrt(Size);
-            TileAppearance.Apply(ControlBorder, TileText, scale);
+            TileAppearance.Apply(ControlBorder, TileText, scale, DisplayText);
             TileImage.Margin = new Thickness(0, scale * 5, 0, 0);
             TileImage.Stretch = Stretch.Uniform;
             LinkedFolderImage.Margin = new Thickness(scale * 10, scale * 5, scale * 22.5, 0);
@@ -116,14 +132,18 @@ namespace DeckZ.Controls.GridViewItems
         /// <summary>
         /// ImageSource object to be rendered in the control
         /// </summary>
-        internal void PaintLabel(Microsoft.UI.Xaml.Media.Brush ink) => TileText.Foreground = ink;
+        internal void PaintLabel(Microsoft.UI.Xaml.Media.Brush ink)
+        {
+            labelBrush = ink;
+            if (TileText != null) TileText.Foreground = ink;
+        }
         public BitmapImage ImageSource
         {
             get => (BitmapImage)GetValue(ImageSourceProperty);
             set => SetValue(ImageSourceProperty, value);
         }
 
-        DependencyProperty ImageSourceProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty ImageSourceProperty = DependencyProperty.Register(
             nameof(ImageSource),
             typeof(BitmapImage),
             typeof(GridViewTile),
@@ -134,7 +154,10 @@ namespace DeckZ.Controls.GridViewItems
             GridViewTile gridViewTile = d as GridViewTile;
             BitmapImage newImageSource = e.NewValue as BitmapImage;
 
-            if (newImageSource != null)
+            gridViewTile.generated = null;
+            if (gridViewTile.TileImage == null) return;
+            if (newImageSource == null) gridViewTile.TileImage.Source = null;
+            else
             {
                 // Manually set DecodePixelWidth for anti-aliased rendering
                 newImageSource.DecodePixelWidth = (int)gridViewTile.ControlBorder.Width;
@@ -152,7 +175,7 @@ namespace DeckZ.Controls.GridViewItems
             set => SetValue(CustomImagePathProperty, value);
         }
 
-        DependencyProperty CustomImagePathProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty CustomImagePathProperty = DependencyProperty.Register(
             nameof(CustomImagePath),
             typeof(string),
             typeof(GridViewTile),
@@ -167,7 +190,7 @@ namespace DeckZ.Controls.GridViewItems
             set => SetValue(DisplayTextProperty, value);
         }
 
-        DependencyProperty DisplayTextProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty DisplayTextProperty = DependencyProperty.Register(
             nameof(DisplayText),
             typeof(string),
             typeof(GridViewTile),
@@ -178,10 +201,10 @@ namespace DeckZ.Controls.GridViewItems
             GridViewTile gridViewTile = d as GridViewTile;
             string newDisplayText = e.NewValue as string;
 
-            if (newDisplayText != null)
+            if (newDisplayText != null && gridViewTile.TileText != null)
             {
                 // Update textblock
-                gridViewTile.TileText.Text = newDisplayText;
+                gridViewTile.TileText.Text = ItemCaption.Display(newDisplayText, gridViewTile.listAppearance == null && TileAppearance.Icons.Lines == 2);
             }
         }
 
@@ -199,7 +222,7 @@ namespace DeckZ.Controls.GridViewItems
         private void UpdateTooltip()
         {
             string target = string.IsNullOrWhiteSpace(Link) ? ExecutingPath : Link;
-            ToolTipService.SetToolTip(TilePanel, _description.Length > 0 ? _description : target);
+            if (TilePanel != null) ToolTipService.SetToolTip(TilePanel, _description.Length > 0 ? _description : target);
         }
 
         /// <summary>
@@ -211,7 +234,7 @@ namespace DeckZ.Controls.GridViewItems
             set => SetValue(LinkProperty, value);
         }
 
-        DependencyProperty LinkProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty LinkProperty = DependencyProperty.Register(
             nameof(Link),
             typeof(string),
             typeof(GridViewTile),
@@ -232,7 +255,7 @@ namespace DeckZ.Controls.GridViewItems
             set => SetValue(ExecutingPathProperty, value);
         }
 
-        DependencyProperty ExecutingPathProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty ExecutingPathProperty = DependencyProperty.Register(
             nameof(ExecutingPath),
             typeof(string),
             typeof(GridViewTile),
@@ -250,7 +273,7 @@ namespace DeckZ.Controls.GridViewItems
             set => SetValue(ExecutingArgumentsProperty, value);
         }
 
-        DependencyProperty ExecutingArgumentsProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty ExecutingArgumentsProperty = DependencyProperty.Register(
             nameof(ExecutingArguments),
             typeof(string),
             typeof(GridViewTile),
@@ -266,7 +289,7 @@ namespace DeckZ.Controls.GridViewItems
             set => SetValue(GroupParentProperty, value);
         }
 
-        DependencyProperty GroupParentProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty GroupParentProperty = DependencyProperty.Register(
             nameof(GroupParent),
             typeof(GridViewTileGroup),
             typeof(GridViewTile),
@@ -281,7 +304,7 @@ namespace DeckZ.Controls.GridViewItems
             set => SetValue(IsLinkedFolderProperty, value);
         }
 
-        DependencyProperty IsLinkedFolderProperty = DependencyProperty.Register(
+        private static readonly DependencyProperty IsLinkedFolderProperty = DependencyProperty.Register(
             nameof(IsLinkedFolder),
             typeof(bool),
             typeof(GridViewTile),
@@ -290,24 +313,8 @@ namespace DeckZ.Controls.GridViewItems
         private static void OnIsLinkedFolderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             GridViewTile gridViewTile = d as GridViewTile;
-            bool? newIsLinkedFolder = e.NewValue as bool?;
-
-            if (newIsLinkedFolder == null)
-            {
-                return;
-            }
-            else if (newIsLinkedFolder == true)
-            {
-                gridViewTile.LinkedFolderImage.Visibility = Visibility.Visible;
-                gridViewTile.MenuUnlinkOption.Visibility = Visibility.Visible;
-                gridViewTile.MenuRemoveOption.Visibility = Visibility.Collapsed;
-            }
-            else if (newIsLinkedFolder == false)
-            {
-                gridViewTile.LinkedFolderImage.Visibility = Visibility.Collapsed;
-                gridViewTile.MenuUnlinkOption.Visibility = Visibility.Collapsed;
-                gridViewTile.MenuRemoveOption.Visibility = Visibility.Visible;
-            }
+            if (gridViewTile.LinkedFolderImage != null)
+                gridViewTile.LinkedFolderImage.Visibility = (bool)e.NewValue ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // Methods
@@ -317,6 +324,7 @@ namespace DeckZ.Controls.GridViewItems
         /// </summary>
         public void HighlightControl()
         {
+            EnsureVisual();
             ControlBorder.BorderBrush = Application.Current.Resources["AccentFillColorDefaultBrush"] as SolidColorBrush;
         }
 
@@ -325,27 +333,28 @@ namespace DeckZ.Controls.GridViewItems
         /// </summary>
         public void UnhighlightControl()
         {
-            ControlBorder.BorderBrush = null;
+            if (ControlBorder != null) ControlBorder.BorderBrush = null;
         }
 
         /// <summary>
         /// Show the flyout to indicate that a new group can be created and highlight the control
         /// </summary>
+        private MenuFlyout createIndicator;
         public void ShowCreateGroupIndicator()
         {
-            CreateGroupIndicator.Text = LocalizationManager.GetString("Group_CreateIndicator");
-            MenuFlyout flyoutBase = (MenuFlyout)FlyoutBase.GetAttachedFlyout(GridViewTileControl);
-            flyoutBase.ShowAt(GridViewTileControl);
+            if (createIndicator == null)
+            {
+                createIndicator = new MenuFlyout();
+                createIndicator.Items.Add(new MenuFlyoutItem());
+            }
+            ((MenuFlyoutItem)createIndicator.Items[0]).Text = LocalizationManager.GetString("Group_CreateIndicator");
+            createIndicator.ShowAt(this);
             HighlightControl();
         }
 
-        /// <summary>
-        /// Hide the flyout that indicates that a new group can be created and unhighlight the control
-        /// </summary>
         public void HideCreateGroupIndicator()
         {
-            MenuFlyout flyoutBase = (MenuFlyout)FlyoutBase.GetAttachedFlyout(GridViewTileControl);
-            flyoutBase.Hide();
+            createIndicator?.Hide();
             UnhighlightControl();
         }
 
@@ -355,7 +364,6 @@ namespace DeckZ.Controls.GridViewItems
         public void AssociateGroup(GridViewTileGroup gridViewTileGroup)
         {
             this.GroupParent = gridViewTileGroup;
-            MenuRemoveGroupOption.Visibility = Visibility.Visible;
         }
 
         /// <summary>
@@ -364,7 +372,6 @@ namespace DeckZ.Controls.GridViewItems
         public void UnassociateGroup()
         {
             this.GroupParent = null;
-            MenuRemoveGroupOption.Visibility = Visibility.Collapsed;
         }
 
         // Helper functions
@@ -492,6 +499,37 @@ namespace DeckZ.Controls.GridViewItems
 
         private void GridViewTileControl_RightTapped(object sender, RightTappedRoutedEventArgs e)
         {
+            var menu = new MenuFlyout();
+            MenuFlyoutItem Add(RoutedEventHandler click, IconElement icon = null)
+            {
+                var option = new MenuFlyoutItem { Icon = icon };
+                option.Click += click;
+                menu.Items.Add(option);
+                return option;
+            }
+            var MenuOpenOptionIcon = new FontIcon();
+            var MenuOpenOption = Add(MenuOpenOption_Click, MenuOpenOptionIcon);
+            var MenuAlternateOpenOption = Add(MenuAlternateOpenOption_Click);
+            var MenuLaunchBehavior = new MenuFlyoutSubItem();
+            menu.Items.Add(MenuLaunchBehavior);
+            for (int index = 0; index < 3; index++)
+            {
+                var option = new RadioMenuFlyoutItem { Tag = index };
+                option.Click += SetLaunchBehavior_Click;
+                MenuLaunchBehavior.Items.Add(option);
+            }
+            var MenuAdminOption = Add(MenuAdminOption_Click, new FontIcon { Glyph = "\uE7EF" });
+            var MenuOpenLocOption = Add(MenuOpenLocOption_Click, new FontIcon { Glyph = "\uE838" });
+            var MenuEditOption = Add(MenuEditOption_Click, new SymbolIcon(Symbol.Edit));
+            var MenuRemoveGroupOption = Add(MenuRemoveGroupOption_Click, new SymbolIcon(Symbol.Remove));
+            var MenuUnlinkOption = Add(MenuUnlinkOption_Click, new SymbolIcon(Symbol.UnSyncFolder));
+            menu.Items.Add(new MenuFlyoutSeparator());
+            var red = new SolidColorBrush(Microsoft.UI.Colors.Red);
+            var MenuRemoveOption = Add(MenuRemoveOption_Click, new FontIcon { Foreground = red, Glyph = "\uE74D" });
+            MenuRemoveOption.Foreground = red;
+            MenuRemoveGroupOption.Visibility = GroupParent == null ? Visibility.Collapsed : Visibility.Visible;
+            MenuUnlinkOption.Visibility = IsLinkedFolder ? Visibility.Visible : Visibility.Collapsed;
+            MenuRemoveOption.Visibility = IsLinkedFolder ? Visibility.Collapsed : Visibility.Visible;
             MenuRemoveGroupOption.IsEnabled = MenuRemoveOption.IsEnabled = App.MainWindow.CanMoveItems;
             // Implement right click menu
      // Rename options based on the ExecutingPath
@@ -542,14 +580,13 @@ namespace DeckZ.Controls.GridViewItems
 MenuEditOption.Text = LocalizationManager.GetString("ContextMenu_EditItem");
             MenuUnlinkOption.Text = LocalizationManager.GetString("LinkedFolder_UnlinkParent");
 
-            MenuFlyout flyoutBase = (MenuFlyout)FlyoutBase.GetAttachedFlyout(TilePanel);
-            flyoutBase.ShowAt(TilePanel, e.GetPosition(TilePanel));
+            menu.ShowAt(TilePanel, e.GetPosition(TilePanel));
         }
 
         private void SetLaunchBehavior_Click(object sender, RoutedEventArgs e)
         {
             if (UserSettingsClass.RestartPending) return;
-            HideAfterLaunch = MenuLaunchBehavior.Items.IndexOf((RadioMenuFlyoutItem)sender) switch
+            HideAfterLaunch = ((int)((RadioMenuFlyoutItem)sender).Tag) switch
             {
                 1 => true,
                 2 => false,
@@ -638,11 +675,13 @@ MenuEditOption.Text = LocalizationManager.GetString("ContextMenu_EditItem");
         // This section handles events for the EditItemWindow and its associated functions
         private string TempCustomImagePath = "";
         private EditItemWindow editItemWindow;
-        private void MenuEditOption_Click(object sender, RoutedEventArgs e)
+        private async void MenuEditOption_Click(object sender, RoutedEventArgs e)
         {
          if (App.MainWindow.Editing || ProfileStore.Options.Batch)
          { App.MainWindow.OpenBatch(this); return; }
-         // Show the EditItemWindow
+            await EnsureIconAsync(true);
+            if (!IsLoaded || App.MainWindow.Editing) return;
+            // Show the EditItemWindow
 editItemWindow = new EditItemWindow();
   editItemWindow.EditDialogImage.Source = this.ImageSource;
             editItemWindow.EditDescriptionTextBox.Text = Description;

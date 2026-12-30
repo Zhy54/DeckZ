@@ -37,13 +37,12 @@ namespace DeckZ
     {
         // Dynamically created controls for icon scale slider
         private Slider IconScaleSlider;
-        private TextBlock ScaleValueText;
+        private TextBox ScaleValueText;
 
         // System tray icon
         private SystemTrayIcon trayIcon;
 
         // Global hotkey manager
-        private GlobalHotkeyManager hotkeyManager;
 
         // Tab management - track previous tab for saving
         private Microsoft.UI.Xaml.Controls.TabViewItem _previousTab;
@@ -181,6 +180,7 @@ namespace DeckZ
 
        // Create settings directories
    UserSettingsClass.CreateSettingsDirectories();
+   bool newTrial;
    
             {
                 UserSettingsClass.TryReadSettingsFile();
@@ -192,6 +192,9 @@ namespace DeckZ
 
       // Try to load saved tabs
      var tabsData = UserSettingsClass.LoadTabs();
+     newTrial = tabsData == null && controls.Count == 0 &&
+         !System.IO.File.Exists(System.IO.Path.Combine(UserSettingsClass.SettingsDir, "tabs.json")) &&
+         !System.IO.File.Exists(System.IO.Path.Combine(UserSettingsClass.SettingsDir, "userSettings.json"));
       if (tabsData != null && tabsData.Tabs.Count > 0)
       {
    // Load tabs from saved data
@@ -237,23 +240,37 @@ namespace DeckZ
       InitializeEditorFeatures();
       SyncDirectory();
       Guard();
-      InitializeGlobalHotkey();
+      // A new isolated profile has a usable Win+X page. Respect saved hidden pages.
+      if (newTrial) SetWinXVisible(true);
+      InitializeShortcuts();
       if (launchQueue.Loaded() is { } request) RequestShow(request);
       InitializeSnap();
+      Container.AddHandler(UIElement.KeyDownEvent, new Microsoft.UI.Xaml.Input.KeyEventHandler((_, e) =>
+      {
+          if (showingResults && e.Key == Windows.System.VirtualKey.Escape)
+          {
+              e.Handled = true;
+              LeaveSearch(null, null);
+          }
+      }), true);
+      var find = new Microsoft.UI.Xaml.Input.KeyboardAccelerator {
+          Key = Windows.System.VirtualKey.F, Modifiers = Windows.System.VirtualKeyModifiers.Control };
+      find.Invoked += (_, e) => { e.Handled = true; OpenSearch(null, null); };
+      Container.KeyboardAccelerators.Add(find);
       // Set focus to SearchBox
-            if (SearchBox.IsEnabled) SearchBox.Focus(FocusState.Programmatic);
+            FocusSearch();
       }
 
         // The last event handler - save items when the window is closed
         private void WindowEx_Closed(object sender, WindowEventArgs args)
         {
             if (Container.XamlRoot != null) Container.XamlRoot.Changed -= Root_Changed;
+            ReleaseShortcuts();
             weekly.Stop();
             if (!quitting) SaveAllTabs();
 
        // Dispose resources
        trayIcon?.Dispose();
-            hotkeyManager?.Dispose();
         }
     }
 }

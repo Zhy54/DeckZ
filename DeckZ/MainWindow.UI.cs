@@ -13,15 +13,15 @@ namespace DeckZ
     public sealed partial class MainWindow
   {
         // Track if settings window is already open
-        private SettingsWindow preferences;
-        private FontIcon _iconScaleIcon;
+        
+        private bool restoringScale;
         private DeckZ.Controls.WindowEdgeActions edgeActions;
 
         private void InitializeEdgeActions()
         {
             edgeActions = new DeckZ.Controls.WindowEdgeActions();
             EdgeActionsHost.Content = edgeActions;
-            SearchHeader.SizeChanged += (_, args) => edgeActions.Resize(args.NewSize.Width);
+            TitleBarRow.SizeChanged += (_, _) => UpdateCaptionLayout();
             EdgeActionsHost.Loaded += async (_, _) => await RefreshEdgeAccountAsync();
             Activated += async (_, args) =>
             {
@@ -36,7 +36,7 @@ namespace DeckZ
             }
         }
 
-        internal void RefreshEdgeVisibility() => edgeActions.Resize(SearchHeader.ActualWidth);
+        internal void RefreshEdgeVisibility() => UpdateCaptionLayout();
 
         internal System.Threading.Tasks.Task RefreshEdgeAccountAsync()
         {
@@ -49,9 +49,10 @@ namespace DeckZ
             var title = LocalizationManager.GetString("AppTitle");
             var suffix = ProfileStore.Options.WindowTitleSuffix?.Trim();
             if (!string.IsNullOrEmpty(suffix)) title += " - " + suffix;
-            if (ProfileLocation.Current.IsTest) title += $" {ProfileLocation.TrialVersion} [TEST]";
-            Title = title;
+            if (ProfileLocation.Current.IsTest) title += " " + ProfileLocation.TrialVersion;
             AppTitleBar.Title = title;
+            Title = ProfileLocation.Current.IsTest ? title + " [TEST]" : title;
+            ToolTipService.SetToolTip(AppTitleBar, Title);
         }
 
         /// <summary>
@@ -71,12 +72,30 @@ namespace DeckZ
   string searchPlaceholder = LocalizationManager.GetString("SearchPlaceholder");
       System.Diagnostics.Debug.WriteLine($"[MainWindow.UI] SearchPlaceholder: {searchPlaceholder}");
        SearchBox.PlaceholderText = searchPlaceholder;
+       ToolTipService.SetToolTip(FindButton, searchPlaceholder + " (Ctrl+F)");
+       Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(FindButton, searchPlaceholder);
+       var back = LocalizationManager.GetString("SearchBack");
+       ToolTipService.SetToolTip(BackSearch, back);
+       Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(BackSearch, back);
+       ResultsTitle.Text = LocalizationManager.GetString("ResultsTitle");
+       ResultName.Text = LocalizationManager.GetString("ResultName");
+       ResultSource.Text = LocalizationManager.GetString("ResultSource");
+       if (showingResults) RenderSearch();
+       var hint = LocalizationManager.GetString("SearchHint");
+       ToolTipService.SetToolTip(SearchBox, hint);
+       Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(SearchBox, searchPlaceholder);
+       Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(SearchBox, hint);
        
- // Set button contents
-    AddFileBtn.Content = LocalizationManager.GetString("AddFileButton");
-     AddFolderBtn.Content = LocalizationManager.GetString("AddFolderButton");
-       AddWebsiteBtn.Content = LocalizationManager.GetString("AddWebsiteButton");
-  
+       static void LabelAddButton(Button button, string key)
+       {
+           var label = LocalizationManager.GetString(key);
+           ToolTipService.SetToolTip(button, label);
+           Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, label);
+       }
+       LabelAddButton(AddFileBtn, "AddFileButton");
+       LabelAddButton(AddFolderBtn, "AddFolderButton");
+       LabelAddButton(AddWebsiteBtn, "AddWebsiteButton");
+
       // Set tooltips
 Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, LocalizationManager.GetString("TooltipSettings"));
    Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(CloseButton, LocalizationManager.GetString("TooltipClose"));
@@ -145,34 +164,14 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
         {
             RefreshGridItems();
 
-         // Set windowing mode to fullscreen if applicable (Update from UseFullscreen)
-            if (UserSettingsClass.UseFullscreen == true)
-            {
-       // Hide custom titlebar
-      this.ExtendsContentIntoTitleBar = false;
-           TitleBarRow.Visibility = Visibility.Collapsed;
-
- // Adjust controls
-       CloseButton.Visibility = Visibility.Visible;
-   ControlsGrid.Margin = new Thickness(20, 10, 20, 0);
-
-         // Set fullscreen
-   this.AppWindow.SetPresenter(Microsoft.UI.Windowing.AppWindowPresenterKind.FullScreen);
-    }
-    else
-  {
-        // Set custom titlebar
-              this.ExtendsContentIntoTitleBar = true;
-           TitleBarRow.Visibility = Visibility.Visible;
-     this.SetTitleBar(AppTitleBar);
-
-  // Adjust controls
-  CloseButton.Visibility = Visibility.Collapsed;
-   ControlsGrid.Margin = new Thickness(20, 0, 20, 0);
-
-          // Set normal windowing mode
-   this.AppWindow.SetPresenter(Microsoft.UI.Windowing.AppWindowPresenterKind.Default);
-            }
+            bool full = UserSettingsClass.UseFullscreen == true;
+            ExtendsContentIntoTitleBar = !full;
+            AppTitleBar.Visibility = PinButton.Visibility = full ? Visibility.Collapsed : Visibility.Visible;
+            CloseButton.Visibility = full ? Visibility.Visible : Visibility.Collapsed;
+            SearchHeader.Margin = full ? new Thickness(12, 0, 12, 0) : new Thickness(8, 0, 0, 0);
+            if (!full) SetTitleBar(AppTitleBar);
+            AppWindow.SetPresenter(full ? Microsoft.UI.Windowing.AppWindowPresenterKind.FullScreen
+                                        : Microsoft.UI.Windowing.AppWindowPresenterKind.Default);
 
             // Apply after switching presenter, including when leaving fullscreen.
             UpdateCaptionLayout();
@@ -191,18 +190,33 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
         private void UpdateCaptionLayout()
         {
-            if (Container.XamlRoot == null || TitleBarRow.Visibility != Visibility.Visible) return;
+            if (Container.XamlRoot == null || edgeActions == null || TitleBarRow.ActualWidth <= 0) return;
             var bar = AppWindow.TitleBar;
             double scale = Container.XamlRoot.RasterizationScale;
-            CaptionInset.Width = new GridLength(Math.Ceiling(bar.RightInset / scale));
-            if (bar.Height > 0) PinButton.Height = Math.Min(AppTitleBar.Height, bar.Height / scale);
+            bool full = CloseButton.Visibility == Visibility.Visible;
+            double inset = full ? 0 : Math.Ceiling(bar.RightInset / scale);
+            CaptionInset.Width = new GridLength(inset);
+            if (!full && bar.Height > 0) PinButton.Height = Math.Min(AppTitleBar.Height, bar.Height / scale);
+
+            // Budget from the whole row, never from a previous measurement of the search box.
+            var margin = SearchHeader.Margin;
+            double available = TitleBarRow.ActualWidth - inset - margin.Left - margin.Right
+                - (full ? 0 : PinButton.Width);
+            double titleLimit = edgeActions.Resize(available, full);
+            AppTitleBar.MaxWidth = titleLimit;
         }
 
         private void PinButton_Click(object sender, RoutedEventArgs e)
         {
             UserSettingsClass.AlwaysOnTop = PinButton.IsChecked == true;
             ApplyPinState();
-            UserSettingsClass.WriteSettingsFile();
+            try { UserSettingsClass.WriteSettingsFile(); preferences?.QueuePageRefresh(); }
+            catch (Exception error)
+            {
+                UserSettingsClass.AlwaysOnTop = !UserSettingsClass.AlwaysOnTop;
+                ApplyPinState();
+                Notice(LocalizationManager.GetString("SettingsTitle"), error.Message);
+            }
         }
 
         private void ApplyPinState()
@@ -226,6 +240,9 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
         private void RefreshItem(object item)
         {
+            if (item is UserControl control && control.Content is Border frame)
+                frame.MaxWidth = CurrentView.IsList || CurrentView.IsFree || CurrentIcons.Alignment != "FixedColumns"
+                    ? double.PositiveInfinity : tileLimit;
             if (item is GridViewTile tile)
             {
                 tile.SetListAppearance(CurrentView.IsList ? CurrentView : null, listColumnWidth);
@@ -283,7 +300,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             }
 
             LeaveListLayout();
-            if (UserSettingsClass.GridPosition == "FixedColumns")
+            if (CurrentIcons.Alignment == "FixedColumns")
             {
                 ItemsGridView.HorizontalAlignment = HorizontalAlignment.Stretch;
                 ItemsGridView.Width = double.NaN;
@@ -303,9 +320,9 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
                 ItemsGridView.ClearValue(ItemsControl.ItemsPanelProperty);
                 ItemsGridView.ClearValue(Control.PaddingProperty);
             }
-            ItemsGridView.Margin = new Thickness(20, 10, 20, ToolbarClearance);
+            ItemsGridView.Margin = new Thickness(20, 10, 20 - CurrentIcons.GapX, ToolbarClearance);
 
-            if (UserSettingsClass.GridPosition == "Center")
+            if (CurrentIcons.Alignment == "Center")
                 AlignGridViewCenter();
             else
                 AlignGridViewLeft();
@@ -323,9 +340,9 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             if (CurrentView.IsFree) { ItemsGridView.ItemsPanelRoot?.InvalidateMeasure(); return; }
             if (CurrentView.IsList)
                 ApplyListLayout();
-            else if (UserSettingsClass.GridPosition == "FixedColumns" && _fixedColumnsPanel != null)
+            else if (CurrentIcons.Alignment == "FixedColumns" && _fixedColumnsPanel != null)
                 SizeFixedColumns(_fixedColumnsPanel);
-            else if (UserSettingsClass.GridPosition == "Center") AlignGridViewCenter();
+            else if (CurrentIcons.Alignment == "Center") AlignGridViewCenter();
         }
 
         private void SizeFixedColumns(ItemsWrapGrid panel)
@@ -333,18 +350,20 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             double width = GridViewBackground.ActualWidth;
             if (width <= 0) return;
 
-            double tileWidth = UserSettingsClass.ScaledTileWidth;
+            var icons = CurrentIcons;
+            double tileWidth = icons.TileWidth(UserSettingsClass.GridScale);
             var layout = BalancedColumns.Measure(width, tileWidth,
                 GridViewBackground.XamlRoot?.RasterizationScale ?? 1,
-                previousTile == tileWidth ? previousColumns : 0);
+                previousTile == tileWidth + icons.GapX ? previousColumns : 0, icons.GapX);
             previousColumns = layout.Columns;
-            previousTile = tileWidth;
+            previousTile = tileWidth + icons.GapX;
             double left = layout.Left;
-            SetTileLimit(layout.Pitch - 4);
+            SetTileLimit(layout.Pitch - icons.GapX);
             panel.ItemWidth = layout.Pitch;
             panel.MaximumRowsOrColumns = layout.Columns;
-            // Leave the unused space on the right available to the scrollbar.
-            ItemsGridView.Margin = new Thickness(left, 10, 0, ToolbarClearance);
+            // The trailing margin belongs to the spacing between tiles. Do not
+            // wrap a whole column just because the final empty margin overhangs.
+            ItemsGridView.Margin = new Thickness(left, 10, -icons.GapX, ToolbarClearance);
         }
 
         /// <summary>
@@ -355,7 +374,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
     ItemsGridView.HorizontalAlignment = HorizontalAlignment.Stretch;
 
      // Fix the width of the ItemsGridView to take up the entire space available
-    ItemsGridView.Width = ControlsGrid.Width;
+    ItemsGridView.Width = double.NaN;
 
  // Adjust scrollbar margins as well
         ScrollViewerExtensions.SetVerticalScrollBarMargin(ItemsGridView, new Thickness(0, 0, 0, 0));
@@ -367,9 +386,9 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
             // Fix the width of the ItemsGridView to perfectly match the row of GridViewTiles/GridViewTileGroups
             // Since the ItemsGridView has HorizontalAlignment = Center, this will thus center the ItemsGridView
-  // +4 is because by default, a GridViewItem has a right margin of 4
-            double cell = Math.Ceiling(UserSettingsClass.ScaledTileWidth + 4);
-            double available = Math.Max(0, GridViewBackground.ActualWidth - 40);
+  // Use the same horizontal step as snapping and fixed columns.
+            double cell = CurrentIcons.Pitch(UserSettingsClass.GridScale);
+            double available = Math.Max(0, GridViewBackground.ActualWidth - 40 + CurrentIcons.GapX);
             ItemsGridView.Width = available < cell ? double.NaN : Math.Floor(available / cell) * cell;
 
        // Adjust scrollbar margins as well
@@ -381,76 +400,81 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
  /// </summary>
         private void UpdateIconScaleTooltips()
         {
-            if (_iconScaleIcon != null)
-                ToolTipService.SetToolTip(_iconScaleIcon, LocalizationManager.GetString("IconScale_Tooltip"));
             if (IconScaleSlider != null)
                 ToolTipService.SetToolTip(IconScaleSlider, LocalizationManager.GetString("IconScale_AdjustTooltip"));
             if (ScaleValueText != null)
-                ToolTipService.SetToolTip(ScaleValueText, LocalizationManager.GetString("IconScale_CurrentTooltip"));
+            {
+                var tip = LocalizationManager.GetString("ScaleInput");
+                ToolTipService.SetToolTip(ScaleValueText, tip);
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ScaleValueText, tip);
+            }
         }
 
         private void CreateIconScaleSlider()
-    {
-            try
         {
-     // Create icon FontIcon
-          var icon = new FontIcon
-                {
-              Glyph = "\xE71E", // Zoom icon
-   FontSize = 16,
-           VerticalAlignment = VerticalAlignment.Center,
-           Opacity = 0.7
-        };
-   _iconScaleIcon = icon;
+            IconScaleSlider = new Slider
+            {
+                Width = 88, MinWidth = 0, VerticalAlignment = VerticalAlignment.Center,
+                Minimum = 0.25, Maximum = 6, Value = UserSettingsClass.GridScale,
+                StepFrequency = 0.05, SmallChange = 0.05, TickFrequency = 0.05
+            };
+            ScaleValueText = new TextBox
+            {
+                Width = 88, Height = 32, MinWidth = 0, FontSize = 13,
+                Padding = new Thickness(6,4,4,4), VerticalAlignment = VerticalAlignment.Center,
+                Text = $"{IconScaleSlider.Value:F2}×"
+            };
+            ScaleValueText.GotFocus += (_,_) => {
+                ScaleValueText.Text = $"{IconScaleSlider.Value:F2}";
+                ScaleValueText.SelectAll();
+            };
+            ScaleValueText.LostFocus += (_,_) => CommitScale();
+            ScaleValueText.KeyDown += (_,e) => {
+                if (e.Key is not (Windows.System.VirtualKey.Enter or Windows.System.VirtualKey.Escape)) return;
+                e.Handled = true;
+                if (e.Key == Windows.System.VirtualKey.Escape) ScaleValueText.Text = $"{IconScaleSlider.Value:F2}×";
+                else CommitScale();
+                IconScaleSlider.Focus(FocusState.Programmatic);
+            };
+            IconScaleSlider.ValueChanged += IconScaleSlider_ValueChanged;
+            UpdateIconScaleTooltips();
+            IconScaleContainer.Children.Add(IconScaleSlider);
+            IconScaleContainer.Children.Add(ScaleValueText);
+            CreateSizePresets();
+        }
 
-    // Create Slider
-         IconScaleSlider = new Slider
-           {
-  Width = 150,
-     VerticalAlignment = VerticalAlignment.Center,
-             Minimum = 0.25,
-  Maximum = 6.00,
-   Value = UserSettingsClass.GridScale,
-       SmallChange = 0.05,
-    StepFrequency = 0.05,
-      TickFrequency = 0.05
-          };
-  IconScaleSlider.ValueChanged += IconScaleSlider_ValueChanged;
+        private void CommitScale()
+        {
+            var text = ScaleValueText.Text.Trim().TrimEnd('x','X','×').Replace(',', '.');
+            bool percent = text.EndsWith('%');
+            if (double.TryParse(percent ? text[..^1] : text, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var value))
+            {
+                if (percent) value /= 100;
+                if (value >= 0.25 && value <= 6) IconScaleSlider.Value = Math.Round(value,2);
+            }
+            ScaleValueText.Text = $"{IconScaleSlider.Value:F2}×";
+        }
 
-
-      // Create scale value TextBlock
-              ScaleValueText = new TextBlock
-      {
-      VerticalAlignment = VerticalAlignment.Center,
-  FontSize = 12,
-     Opacity = 0.7,
-        Text = $"{UserSettingsClass.GridScale:F2}x",
-              MinWidth = 40
-          };
-       UpdateIconScaleTooltips();
-
- // Add controls to container
-       IconScaleContainer.Children.Add(icon);
-     IconScaleContainer.Children.Add(IconScaleSlider);
-                IconScaleContainer.Children.Add(ScaleValueText);
-                CreateSizePresets();
-       }
-   catch (Exception ex)
-       {
-        System.Diagnostics.Debug.WriteLine($"Error creating icon scale slider: {ex}");
-         }
-  }
-
-        // Icon Scale Slider event handler
         private void IconScaleSlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
         {
-       // Update scale value text
-       double scale = Math.Round(IconScaleSlider.Value, 2);
-            ScaleValueText.Text = $"{scale:F2}x";
- 
+            double scale = Math.Round(IconScaleSlider.Value, 2);
+            ScaleValueText.Text = $"{scale:F2}×";
+            if (restoringScale || scale == UserSettingsClass.GridScale) return;
+
         // Update UserSettingsClass
+        double previous = UserSettingsClass.GridScale;
         UserSettingsClass.GridScale = scale;
-            UserSettingsClass.WriteSettingsFile();
+        try { UserSettingsClass.WriteSettingsFile(); }
+        catch (Exception error)
+        {
+            UserSettingsClass.GridScale = previous;
+            restoringScale = true;
+            try { IconScaleSlider.Value = previous; }
+            finally { restoringScale = false; }
+            Notice(LocalizationManager.GetString("SettingsTitle"), error.Message);
+            return;
+        }
     
             RefreshGridItems();
 
@@ -509,19 +533,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
     private void SettingsButton_Click(object sender, RoutedEventArgs e) => OpenSettings();
 
-    internal void OpenSettings(bool pageView = false)
-    {
-        SetUpSettingsWindow();
-        if (pageView) preferences?.ShowPageViewSettings();
-    }
-
-    private void SetUpSettingsWindow()
-    {
-        if (preferences != null) { preferences.Activate(); return; }
-        preferences = new SettingsWindow();
-        preferences.Closed += (_, _) => { preferences = null; if (!quitting) { UpdateUIFromSettings(); PaintTabs(); } };
-        preferences.Activate();
-      }
+    internal void OpenSettings(bool pageView = false) => ShowManager(pageView ? "views" : "settings");
 
         // Close button in fullscreen mode
         private void CloseButton_Click(object sender, RoutedEventArgs e)

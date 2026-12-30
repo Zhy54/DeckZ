@@ -1387,7 +1387,7 @@
   <data name="SettingsContinue" xml:space="preserve"><value>继续编辑</value></data>
   <data name="SettingsConflict" xml:space="preserve"><value>设置或标签页已变化，无法应用。请检查更改，或重新加载后再编辑。</value></data>
   <data name="SettingsDiskConflict" xml:space="preserve"><value>{0} 已被其他程序修改。为保留文件内容，请先核对文件，再重启 DeckZ。</value></data>
-  <data name="SettingsRollbackError" xml:space="preserve"><value>配置文件未能全部还原。请先保留试用目录副本，再重启 DeckZ 完成恢复。</value></data>
+  <data name="SettingsRollbackError" xml:space="preserve"><value>部分配置文件未能还原。请先备份当前的 DeckZ 配置文件夹，再重启 DeckZ 完成恢复。</value></data>
   <data name="SettingsInvalid" xml:space="preserve"><value>请检查数值范围和必填项。</value></data>
   <data name="SettingsDisconnected" xml:space="preserve"><value>与 DeckZ 的连接已中断，保存结果无法确认。请记下修改内容，重开后核对。</value></data>
   <data name="SettingsRestoreBlocked" xml:space="preserve"><value>还原前请先应用更改，或用“重新加载”放弃更改。</value></data>
@@ -1395,7 +1395,7 @@
   <data name="SettingsWinXNotice" xml:space="preserve"><value>显示或隐藏标签页、增减和恢复工具会立即生效。</value></data>
   <data name="SettingsCacheNotice" xml:space="preserve"><value>清理或迁移缓存会立即执行。</value></data>
   <data name="SettingsBackupNotice" xml:space="preserve"><value>备份和导出使用已保存的配置，不含未应用的更改。操作立即执行，备份周期需点“应用”。</value></data>
-  <data name="SettingsDevNotice" xml:space="preserve"><value>开发者选项单独生效。开启真实电源操作需要确认。</value></data>
+  <data name="SettingsDevNotice" xml:space="preserve"><value>开发者选项的更改会立即生效。</value></data>
   <data name="SettingsApplied" xml:space="preserve"><value>已应用</value></data>
   <data name="SettingsReloaded" xml:space="preserve"><value>已从 DeckZ 主进程重新加载设置</value></data>
   <data name="SettingsQuitExternal" xml:space="preserve"><value>现在退出将保留磁盘上的文件，放弃本次尚未保存的页签和项目改动。</value></data>

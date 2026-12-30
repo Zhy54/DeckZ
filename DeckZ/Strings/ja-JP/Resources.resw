@@ -1371,7 +1371,7 @@
   <data name="SettingsContinue" xml:space="preserve"><value>編集を続ける</value></data>
   <data name="SettingsConflict" xml:space="preserve"><value>設定またはタブが変更されました。編集内容を確認するか、再読み込みしてください。</value></data>
   <data name="SettingsDiskConflict" xml:space="preserve"><value>他のプログラムが {0} を変更しました。ファイルを確認し、DeckZ を再起動してください。</value></data>
-  <data name="SettingsRollbackError" xml:space="preserve"><value>一部のファイルを復元できませんでした。試用フォルダーをコピーしてから DeckZ を再起動してください。</value></data>
+  <data name="SettingsRollbackError" xml:space="preserve"><value>一部の設定ファイルを復元できませんでした。現在の DeckZ プロファイルフォルダーをバックアップしてから、DeckZ を再起動して復元を完了してください。</value></data>
   <data name="SettingsInvalid" xml:space="preserve"><value>数値の範囲と必須項目を確認してください。</value></data>
   <data name="SettingsDisconnected" xml:space="preserve"><value>接続が切れ、保存結果を確認できません。変更を控えて DeckZ を開き直してください。</value></data>
   <data name="SettingsRestoreBlocked" xml:space="preserve"><value>復元の前に変更を適用するか、再読み込みで破棄してください。</value></data>
@@ -1379,7 +1379,7 @@
   <data name="SettingsWinXNotice" xml:space="preserve"><value>タブの表示切り替え、ツールの追加、削除、復元はすぐに反映されます。</value></data>
   <data name="SettingsCacheNotice" xml:space="preserve"><value>キャッシュの消去と移動はすぐに実行されます。</value></data>
   <data name="SettingsBackupNotice" xml:space="preserve"><value>バックアップとエクスポートはすぐに実行され、未適用の変更は含まれません。バックアップの間隔を保存するには「適用」を選択してください。</value></data>
-  <data name="SettingsDevNotice" xml:space="preserve"><value>開発者向けの設定は個別に反映されます。電源操作の有効化には確認が必要です。</value></data>
+  <data name="SettingsDevNotice" xml:space="preserve"><value>開発者向けオプションの変更はすぐに反映されます。</value></data>
   <data name="SettingsApplied" xml:space="preserve"><value>適用しました</value></data>
   <data name="SettingsReloaded" xml:space="preserve"><value>DeckZ のメインプロセスから保存済みの設定を再読み込みしました</value></data>
   <data name="SettingsQuitExternal" xml:space="preserve"><value>今終了すると、ディスク上のファイルはそのまま残り、タブと項目の未保存の変更は破棄されます。</value></data>

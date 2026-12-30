@@ -1387,7 +1387,7 @@
   <data name="SettingsContinue" xml:space="preserve"><value>Keep editing</value></data>
   <data name="SettingsConflict" xml:space="preserve"><value>Settings or tabs changed. Review your edits or reload before applying again.</value></data>
   <data name="SettingsDiskConflict" xml:space="preserve"><value>Another program changed {0}. Check the file and restart DeckZ to keep the changes.</value></data>
-  <data name="SettingsRollbackError" xml:space="preserve"><value>Some files could not be restored. Copy the trial folder before restarting DeckZ to finish recovery.</value></data>
+  <data name="SettingsRollbackError" xml:space="preserve"><value>Some settings files could not be restored. Back up your current DeckZ profile folder, then restart DeckZ to finish recovery.</value></data>
   <data name="SettingsInvalid" xml:space="preserve"><value>Check the numeric ranges and required fields.</value></data>
   <data name="SettingsDisconnected" xml:space="preserve"><value>Connection lost. Save status is unknown. Note your edits and check after reopening DeckZ.</value></data>
   <data name="SettingsRestoreBlocked" xml:space="preserve"><value>Apply your changes or discard them with Reload before restoring.</value></data>
@@ -1395,7 +1395,7 @@
   <data name="SettingsWinXNotice" xml:space="preserve"><value>Showing or hiding this tab and changing or restoring tools take effect immediately.</value></data>
   <data name="SettingsCacheNotice" xml:space="preserve"><value>Clearing or moving the cache takes effect immediately.</value></data>
   <data name="SettingsBackupNotice" xml:space="preserve"><value>Backups and exports use saved settings and exclude unapplied changes. Actions run immediately. Choose Apply to save the schedule.</value></data>
-  <data name="SettingsDevNotice" xml:space="preserve"><value>Developer controls take effect separately. Enabling real power actions requires confirmation.</value></data>
+  <data name="SettingsDevNotice" xml:space="preserve"><value>Changes to developer options take effect immediately.</value></data>
   <data name="SettingsApplied" xml:space="preserve"><value>Changes applied</value></data>
   <data name="SettingsReloaded" xml:space="preserve"><value>Reloaded saved settings from the main DeckZ process</value></data>
   <data name="SettingsQuitExternal" xml:space="preserve"><value>Quitting now keeps the files on disk and discards any unsaved tab and item changes.</value></data>

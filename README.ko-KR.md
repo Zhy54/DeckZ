@@ -54,4 +54,4 @@ python Packaging/compact.py DeckZ/bin/x64/Release/net8.0-windows10.0.22621.0/win
 
 DeckZ는 Zhy54가 관리하는 SLauncher-ChS 기반 프로젝트입니다. 추가 번역에는 AI를 사용했습니다.
 
-[LauncherX](https://github.com/Apollo199999999/LauncherX) → [SLauncher](https://github.com/siriz/SLauncher) → [SLauncher-ChS](https://github.com/Zhy54/SLauncher-ChS) → **DeckZ** · [MIT](LICENSE) · [Notices](NOTICE.txt)
+[LauncherX](https://github.com/Apollo199999999/LauncherX) → [SLauncher](https://github.com/siriz/SLauncher) → [SLauncher-ChS](https://github.com/Zhy54/SLauncher-ChS) → **DeckZ** → [Tabbed Start](https://github.com/Zhy54/Tabbed.Start)

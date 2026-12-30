@@ -62,4 +62,4 @@ python Packaging/compact.py DeckZ/bin/x64/Release/net8.0-windows10.0.22621.0/win
 
 DeckZ is maintained by Zhy54 and is derived from SLauncher-ChS. Added translations were AI-assisted. Corrections are welcome.
 
-[LauncherX](https://github.com/Apollo199999999/LauncherX) → [SLauncher](https://github.com/siriz/SLauncher) → [SLauncher-ChS](https://github.com/Zhy54/SLauncher-ChS) → **DeckZ** · [MIT](LICENSE) · [Notices](NOTICE.txt)
+[LauncherX](https://github.com/Apollo199999999/LauncherX) → [SLauncher](https://github.com/siriz/SLauncher) → [SLauncher-ChS](https://github.com/Zhy54/SLauncher-ChS) → **DeckZ** → [Tabbed Start](https://github.com/Zhy54/Tabbed.Start)

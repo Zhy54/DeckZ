@@ -62,14 +62,6 @@ dotnet build DeckZ/DeckZ.csproj -c Release -p:Platform=x64
 python Packaging/compact.py DeckZ/bin/x64/Release/net8.0-windows10.0.22621.0/win-x64 dist/DeckZ
 ```
 
-### 提交署名
-
-仅在 Codex 实际参与本次改动时将其列为共同作者。保留原作者信息，在提交说明末尾附上以下署名，与正文之间空一行。每次提交只写一次。
-
-```text
-Co-authored-by: Codex <codex@openai.com>
-```
-
 DeckZ 由 Zhy54 维护，从 SLauncher-ChS 独立发展而来。中文及新增的英文文案使用了 AI 辅助。新增的日语和韩语文案欢迎校对反馈。
 
-[LauncherX](https://github.com/Apollo199999999/LauncherX) → [SLauncher](https://github.com/siriz/SLauncher) → [SLauncher-ChS](https://github.com/Zhy54/SLauncher-ChS) → **DeckZ** · [MIT](LICENSE) · [Notices](NOTICE.txt)
+[LauncherX](https://github.com/Apollo199999999/LauncherX) → [SLauncher](https://github.com/siriz/SLauncher) → [SLauncher-ChS](https://github.com/Zhy54/SLauncher-ChS) → **DeckZ** → [Tabbed Start](https://github.com/Zhy54/Tabbed.Start)
